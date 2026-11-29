@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a1917">
+<meta name="robots" content="noindex">
+<title>Informes de Seguridad · Pallancata – Selene</title>
+<link rel="icon" type="image/png" href="assets/img/logo-mark.png">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/informe.css">
+</head>
+<body class="adm">
+<div id="app">
+ <aside class="side">
+  <div class="brand"><img src="assets/img/logo-hochschild-blanco.png" alt="Hochschild Mining"><span>Informes de<br><b>Seguridad</b></span></div>
+  <nav>
+   <button data-t="semanal" class="on">📊 <span class="lbl2">Informe semanal</span></button>
+   <button data-t="historial">🗂 <span class="lbl2">Historial</span></button>
+   <button data-t="config">⚙ <span class="lbl2">Configuración</span></button>
+   <button disabled title="Próximamente">📅 <span class="lbl2">Informe mensual</span><span class="soon">Pronto</span></button>
+  </nav>
+  <div class="acct" id="acct"></div>
+ </aside>
+ <main class="main">
+  <header class="mhero">
+   <div class="row">
+    <div><span class="chip" id="chipModo">Safety HOC · U.M. Pallancata – Selene</span>
+     <h1 id="hTit" style="margin-top:14px">Informe <span>semanal</span> de seguridad</h1>
+     <p id="hSub">Carga las 4 exportaciones de Safety HOC y descarga el Resumen de Reportes Consolidado con todas sus hojas actualizadas.</p></div>
+    <div class="wk" aria-live="polite"><small id="wkL">Semana</small><b id="wkW">Sin datos</b><span id="wkR">Carga ConsultaEvento para empezar</span></div>
+   </div>
+  </header>
+  <div class="body">
+
+   <!-- ===== INFORME SEMANAL ===== -->
+   <div class="tab" id="t-semanal">
+    <div class="g2c">
+     <div class="card">
+      <span class="lbl">1 · Archivos de Safety HOC</span>
+      <div class="drop" id="drop"><input type="file" id="file" multiple accept=".xls,.xlsx" aria-label="Seleccionar archivos">
+       <div class="ic">⇪</div><b>Arrastra aquí los 4 archivos</b><span class="small muted">o toca para elegirlos · .xls / .xlsx en cualquier orden</span></div>
+      <div class="slots" id="slots"></div>
+      <span class="lbl" style="margin-top:18px">2 · Opciones</span>
+      <div class="opts">
+       <label class="small" for="corte">Fecha de corte (define la semana del informe)</label>
+       <input type="date" id="corte" class="inp sm">
+       <label class="chk" style="margin-top:4px"><input type="checkbox" id="extras" checked><span>Incluir hojas semanales y de herramientas (IGE, OPT, OTO)</span></label>
+      </div>
+      <button class="btn btn-gold btn-block" id="go" style="margin-top:16px" disabled>⬇ Generar y descargar Excel</button>
+      <div class="small" id="msg" role="status" style="margin-top:10px;min-height:1.4em"></div>
+     </div>
+     <div>
+      <div class="card empty" id="empty">
+       <div class="ic">▦</div><h3 class="osw" style="text-transform:uppercase">Vista previa del informe</h3>
+       <ul class="steps">
+        <li><span class="ic2">1</span><div>Exporta de Safety HOC: <b>ConsultaEvento, IGE, OPT y OTO</b>.</div></li>
+        <li><span class="ic2">2</span><div>Arrástralos aquí. Solo <b>ConsultaEvento</b> es obligatorio.</div></li>
+        <li><span class="ic2">3</span><div>Revisa los números y descarga el Excel: las <b>7 hojas del consolidado</b> + resumen semanal y herramientas.</div></li>
+       </ul>
+      </div>
+      <div id="prev" class="hide">
+       <div id="warns"></div>
+       <div class="kpis" id="kpis"></div>
+       <div class="g2e" style="margin-top:14px">
+        <div class="card"><h3 class="ttl">Abiertos por nivel de riesgo <small id="riskN"></small></h3><div style="overflow:auto"><table class="tbl" id="risk"></table></div></div>
+        <div class="card"><h3 class="ttl">Reportes por empresa <small>contratistas · acumulado</small></h3><div class="hbars" id="emp"></div></div>
+       </div>
+       <div class="card"><h3 class="ttl">Reportes de compañía por área <small>acumulado del año</small></h3><div class="hbars" id="area"></div></div>
+       <div class="card"><h3 class="ttl">Hojas del Excel <small>dorado = nuevas del informe semanal</small></h3><div class="sheets" id="sheets"></div></div>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <!-- ===== HISTORIAL ===== -->
+   <div class="tab hide" id="t-historial">
+    <div class="card"><h3 class="ttl">Informes semanales guardados <small id="hInfo"></small></h3>
+     <div id="hist"></div></div>
+   </div>
+
+   <!-- ===== CONFIGURACIÓN ===== -->
+   <div class="tab hide" id="t-config">
+    <div class="card"><span class="lbl">Plazos de atención por nivel de riesgo (días)</span><div class="plz" id="plz"></div>
+     <p class="small muted" id="cfgDonde" style="margin:10px 0 0"></p></div>
+    <div class="g2e">
+     <div class="card"><h3 class="ttl">Personal de compañía y su área <small id="pInfo"></small></h3>
+      <input id="q" class="inp sm" placeholder="🔎 Buscar persona o área…" style="margin-bottom:10px">
+      <div class="cfgt"><table class="tbl"><thead><tr><th>Nombre</th><th>Área</th><th></th></tr></thead><tbody id="pTb"></tbody></table></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn btn-line small" id="addP">＋ Agregar persona</button><button class="btn btn-line small" id="rst">Restaurar valores del v21</button></div></div>
+     <div class="card"><h3 class="ttl">Nombres de empresa unificados <small>como viene en HOC → como sale</small></h3>
+      <div class="cfgt"><table class="tbl"><thead><tr><th>En HOC</th><th>En el informe</th><th></th></tr></thead><tbody id="eTb"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn btn-line small" id="addE">＋ Agregar empresa</button></div></div>
+    </div>
+   </div>
+
+  </div>
+ </main>
+</div>
+
+<div class="modal hide" id="mLogin"><form class="box" id="fLogin">
+ <h3>Iniciar <span style="color:var(--gold)">sesión</span></h3>
+ <p class="small muted" style="margin:0 0 14px">Misma cuenta de Seguridad Industrial del panel de evaluaciones. Con sesión, la configuración y el historial se guardan en Supabase.</p>
+ <label class="lbl" for="mail">Correo</label><input id="mail" type="email" class="inp" autocomplete="username" placeholder="cuenta@gmail.com">
+ <label class="lbl" for="pin" style="margin-top:12px">Contraseña</label><input id="pin" type="password" class="inp" autocomplete="current-password" placeholder="••••••••">
+ <div class="row" style="margin-top:16px"><button type="button" class="btn btn-line grow" id="bCancel">Cancelar</button><button class="btn btn-gold grow" id="bLogin">Ingresar</button></div>
+</form></div>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/jszip.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
