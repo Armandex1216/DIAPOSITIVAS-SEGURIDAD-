@@ -118,3 +118,9 @@ assets/img/                fotos y logos del PPT original
 - `data-go="s-agenda"`: al hacer clic salta a esa lámina.
 
 > Las presentaciones contienen datos internos con nombres de trabajadores. No publicarlas en un sitio abierto sin protección de acceso.
+
+## Informe semanal de seguridad (`/informes/`)
+Panel para generar el **Resumen de Reportes Consolidado** (Excel) a partir de las exportaciones de Safety HOC: ConsultaEvento (obligatorio), IGEListaExcel, OPTListaExcel y OTOListaExcel.
+- Se arrastran los archivos en cualquier orden; el sistema reconoce cada uno. Descarga el Excel con las 7 hojas del consolidado (misma estructura y fórmulas del v21) más Resumen Semanal, Herramientas de Gestión y la data de IGE/OPT/OTO.
+- Con la cuenta de Seguridad Industrial (la misma del panel de evaluaciones) la configuración (áreas del personal, empresas, plazos) y el historial de informes se guardan en Supabase: tablas `inf_config` e `inf_informes` (`supabase/informes.sql`).
+- El motor está en `informes/js/engine.js` (sin dependencias del resto del sitio). El informe mensual se construirá sobre `inf_informes`.

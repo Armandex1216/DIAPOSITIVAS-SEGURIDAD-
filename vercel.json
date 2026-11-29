@@ -37,5 +37,12 @@
       "source": "/navidad/",
       "destination": "/navidad-2026.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/informes",
+      "destination": "/informes/",
+      "permanent": false
+    }
   ]
 }

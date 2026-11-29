@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: e17d6aaf8a */
-const VERSION = 'e17d6aaf8a';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: 29c7756c2a */
+const VERSION = '29c7756c2a';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
@@ -220,7 +220,24 @@ const FILES = [
 "data/csst-2026-11-cambios.js",
 "data/gum-2026-10-cambios.js",
 "data/gum-data.js",
-"data/nube.js"
+"data/nube.js",
+"informes/index.html",
+"informes/assets/fonts/montserrat-latin-400-normal.woff2",
+"informes/assets/fonts/montserrat-latin-500-normal.woff2",
+"informes/assets/fonts/montserrat-latin-600-normal.woff2",
+"informes/assets/fonts/montserrat-latin-700-normal.woff2",
+"informes/assets/fonts/montserrat-latin-800-normal.woff2",
+"informes/assets/fonts/montserrat-latin-ext-400-normal.woff2",
+"informes/assets/fonts/oswald-latin-600-normal.woff2",
+"informes/assets/fonts/oswald-latin-700-normal.woff2",
+"informes/assets/img/logo-hochschild-blanco.png",
+"informes/assets/img/logo-mark.png",
+"informes/css/app.css",
+"informes/css/informe.css",
+"informes/js/app.js",
+"informes/js/engine.js",
+"informes/lib/jszip.min.js",
+"informes/lib/xlsx.full.min.js"
 ];
 
 self.addEventListener('install', e => {
