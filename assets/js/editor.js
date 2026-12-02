@@ -159,6 +159,7 @@
 
   /* ================= elementos libres (texto, imagen, gráfico, tabla) ================= */
   const layerOf = sl => $('.free-layer', sl) || sl.appendChild(Object.assign(document.createElement('div'), { className: 'free-layer' }));
+  const esc = x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const KINDS = { bar: 'Barras', hbar: 'Barras horizontales', line: 'Líneas', donut: 'Dona', stack: 'Barras apiladas' };
   function chartMake(kind) {
     const pal = ['#c39531', '#2f6db5', '#1f9d5c', '#d23c3c', '#e6a316', '#6b46c1', '#8d8a83'];
@@ -198,6 +199,12 @@
     if (f.t === 'box') { el.innerHTML = `<div class="fbox" style="background:${f.bg || '#1a1917'}"><div class="ftx">${f.html || 'Comentario'}</div></div>`; const tx = $('.ftx', el); tx.addEventListener('input', () => { f.html = tx.innerHTML; saveSoon(); }); }
     if (f.t === 'viz') { el.innerHTML = `<div class="vizbox" id="vz-${fid}"></div><button class="data-btn viz-ed" data-noedit contenteditable="false">✎ Datos del gráfico</button>`; $('.viz-ed', el).onclick = e => { e.stopPropagation(); vizEdit(fid); }; }
     if (f.t === 'bubble') { el.innerHTML = `<div class="bub"><div class="ftx">${f.html || 'Escriba aquí'}</div></div>`; const tx = $('.ftx', el); tx.addEventListener('input', () => { f.html = tx.innerHTML; saveSoon(); }); }
+    if (f.t === 'card') { const v = f.v || 'plain', fx = (k, c, d) => `<div class="ftx ${c}" data-k="${k}">${f[k] != null && f[k] !== '' ? f[k] : d}</div>`;
+      el.innerHTML = `<div class="fcd v-${v} tone-${f.tone || (v === 'alert' ? 'orange' : v === 'num' ? 'red' : 'ink')}">${v === 'stat' ? fx('num', 'fc-num', '0') + fx('html', 'fc-body', 'Descripción')
+        : v === 'num' ? `<div class="fc-head">${fx('num', 'fc-badge', '1')}${fx('title', 'fc-title', 'Título')}</div>${f.meta ? fx('meta', 'fc-meta', '') : ''}${fx('html', 'fc-body', 'Descripción')}`
+        : v === 'alert' ? `<div class="fc-ico" contenteditable="false">${esc(f.num || '!')}</div>${fx('html', 'fc-body', 'Mensaje')}`
+        : `${f.title != null ? fx('title', 'fc-title', 'Título') : ''}${fx('html', 'fc-body', 'Texto')}`}</div>`;
+      el.addEventListener('input', ev => { const k = ev.target.closest && ev.target.closest('[data-k]'); if (!k) return; f[k.dataset.k] = k.innerHTML; saveSoon(); }); }
     el.insertAdjacentHTML('beforeend', '<i class="fgrip" data-noedit contenteditable="false" title="Arrastre para mover">✥</i><i class="frz" data-noedit contenteditable="false" title="Arrastre para cambiar el tamaño"></i>');
     layerOf(sl).appendChild(el); applyStyle(el, f);
     D.applyLayout(el, store.layout['free:' + fid]);
@@ -258,7 +265,7 @@
   const cloudSvg = (fill, stroke, sw) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 150' preserveAspectRatio='none'><path d='M58 132c-30 2-50-18-44-42-18-10-12-40 12-44 0-24 28-38 50-26 12-20 46-24 62-6 18-14 50-8 56 16 26 0 42 26 30 48 16 16 4 46-22 46-8 18-36 22-50 8-16 14-44 14-58 0-12 8-28 8-36 0z' fill='${fill}' stroke='${stroke}' stroke-width='${sw}' vector-effect='non-scaling-stroke'/></svg>`)}")`;
   const burstSvg = (fill, stroke, sw) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'><polygon points='100,4 118,52 168,22 150,74 198,80 156,108 190,150 138,144 140,196 104,160 70,198 66,148 14,162 46,116 2,88 52,72 30,24 82,48' fill='${fill}' stroke='${stroke}' stroke-width='${sw}' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>`)}")`;
   function applyStyle(el, f) {
-    const st = f.st || {}, tx = $('.ftx', el) || (f.t === 'table' ? $('table', el) : null);
+    const st = f.st || {}, tx = f.t === 'card' ? $('.fc-body', el) : ($('.ftx', el) || (f.t === 'table' ? $('table', el) : null));
     if (tx) { tx.style.fontFamily = st.ff || ''; tx.style.fontSize = st.fs ? st.fs + 'px' : ''; tx.style.color = st.color || ''; tx.style.textAlign = st.al || ''; tx.style.fontWeight = st.bold ? '800' : st.bold === false ? '400' : ''; tx.style.fontStyle = st.it ? 'italic' : ''; tx.style.lineHeight = st.lh || ''; }
     el.style.opacity = st.op != null && st.op < 1 ? st.op : '';
     if (f.t === 'box') { const b = $('.fbox', el); if (b) { b.style.background = st.bg || f.bg || '#1a1917'; b.style.border = st.bw ? `${st.bw}px solid ${st.bc || '#c39531'}` : ''; } }
@@ -294,9 +301,9 @@
   function setStyle(fid, patch) { const f = fOf(fid); if (!f) return; f.st = Object.assign({}, f.st, patch); const el = $(`.free[data-fid="${fid}"]`); if (el) applyStyle(el, f); if (f.t === 'chart' && window.HC && HC.builders['fc-' + fid]) HC.builders['fc-' + fid](false); saveSoon(); if (fid === selF) paintProps(); }
   function paintProps() {
     const f = fOf(selF); if (!f) return; const st = f.st || {}, el = $(`.free[data-fid="${selF}"]`), tx = el && $('.ftx', el);
-    const hasText = ['text', 'box', 'bubble', 'table'].includes(f.t);
+    const hasText = ['text', 'box', 'bubble', 'table', 'card'].includes(f.t);
     fprops.classList.toggle('no-text', !hasText); fprops.classList.toggle('is-bub', f.t === 'bubble'); fprops.classList.toggle('no-bg', !['text', 'box', 'bubble'].includes(f.t));
-    $('.fp-t', fprops).textContent = { text: 'Texto', box: 'Recuadro', bubble: 'Nube / forma', img: 'Imagen', chart: 'Gráfico', table: 'Tabla' }[f.t] || 'Elemento';
+    $('.fp-t', fprops).textContent = { text: 'Texto', box: 'Recuadro', bubble: 'Nube / forma', img: 'Imagen', chart: 'Gráfico', table: 'Tabla', card: 'Tarjeta' }[f.t] || 'Elemento';
     $('[data-p=ff]', fprops).value = st.ff || ''; $('[data-p=fs]', fprops).value = st.fs || (tx ? Math.round(parseFloat(getComputedStyle(tx).fontSize)) : '');
     $('[data-p=color]', fprops).value = st.color || (f.t === 'box' ? '#ffffff' : '#1a1917'); $('[data-p=bg]', fprops).value = st.bg || (f.t === 'box' ? (f.bg || '#1a1917') : '#ffffff'); $('[data-p=bc]', fprops).value = st.bc || '#c39531';
     $('[data-p=bw]', fprops).value = String(st.bw == null ? (f.t === 'bubble' ? 4 : 0) : st.bw); $('[data-p=shape]', fprops).value = st.shape || 'globo'; $('[data-p=tail]', fprops).value = st.tail || 'abajo-izq'; $('[data-p=op]', fprops).value = st.op == null ? 1 : st.op;
@@ -484,8 +491,30 @@
     if (!ed) $$('[data-tbl]').forEach(paintTable);
   };
   new MutationObserver(sync).observe(body, { attributes: true, attributeFilter: ['class'] }); sync();
-  // aparición suave de los elementos libres al entrar a la lámina
-  D.slides.forEach(sl => D.on(sl.id, 'enter', () => { if (D.editing()) return; const els = $$('.free', sl); if (els.length && window.gsap) gsap.fromTo(els, { opacity: 0, marginTop: 30 }, { opacity: 1, marginTop: 0, duration: .7, delay: .35, stagger: .08, ease: 'power3.out', clearProps: 'opacity,marginTop' }); })); // sin tocar «translate», que guarda la posición del elemento
+  // entrada animada de los elementos agregados (cuadros, textos, tarjetas, tablas, imágenes y gráficos):
+  // empieza al terminar el cambio de lámina y entran uno por uno en orden de lectura; las filas de las tablas
+  // caen en cascada y las cifras de las tarjetas cuentan desde 0. Solo al presentar (al editar se ve todo quieto).
+  const numFmt = (txt) => { const m = String(txt).match(/^(\D*?)(-?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d+)?|-?\d+(?:[.,]\d+)?)(.*)$/s); if (!m) return null; let raw = m[2], dec = 0, n;
+    if (/^-?\d{1,3}([.,]\d{3})+$/.test(raw)) n = parseFloat(raw.replace(/[.,]/g, '')); else { const p = raw.split(/[.,]/); dec = p[1] ? p[1].length : 0; n = parseFloat(raw.replace(',', '.')); }
+    return isNaN(n) ? null : { pre: m[1], n, dec, post: m[3], sep: /,/.test(raw) && !/\./.test(raw) ? 'es' : 'en' }; };
+  function entrar(sl) {
+    if (D.editing() || !window.gsap) return; const L = e => store.layout['free:' + e.dataset.fid] || {};
+    const els = $$('.free', sl).filter(e => !e.classList.contains('el-off') && getComputedStyle(e).display !== 'none').sort((a, b) => Math.round((L(a).y || 0) / 80) - Math.round((L(b).y || 0) / 80) || (L(a).x || 0) - (L(b).x || 0));
+    if (!els.length) return; salir(sl); const tl = sl._ftl = gsap.timeline({ delay: .62 });
+    els.forEach((e, i) => { const t = Math.min(i * .13, 1.6), img = e.classList.contains('fimg');
+      // la posición del elemento está en «translate»: se anima con margin-top y opacidad (GSAP no toca translate) y el zoom va en el contenido
+      tl.fromTo(e, { opacity: 0, marginTop: img ? 0 : 48 }, { opacity: 1, marginTop: 0, duration: img ? 1 : .8, ease: 'power3.out', clearProps: 'opacity,marginTop' }, t);
+      const inn = e.firstElementChild; if (inn && !inn.matches('.fgrip,.frz,.frot')) tl.fromTo(inn, { scale: img ? 1.08 : .96 }, { scale: 1, duration: img ? 1.2 : .8, ease: 'power3.out', clearProps: 'transform' }, t);
+      const rows = $$('tbody tr', e); if (rows.length) tl.fromTo(rows, { opacity: 0, x: -34 }, { opacity: 1, x: 0, duration: .5, stagger: .07, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .22);
+      const parts = $$('.fc-badge,.fc-ico', e); if (parts.length) tl.fromTo(parts, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2.2)', clearProps: 'opacity,transform' }, t + .2);
+      const txt = $$('.fc-title,.fc-meta,.fcd .fc-body,.fbox .ftx', e); if (txt.length) tl.fromTo(txt, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .25);
+      $$('.fc-num', e).forEach(nEl => { const orig = nEl.innerHTML, f = numFmt(nEl.textContent.trim()); if (!f) return; const o = { v: 0 }, fmt = v => f.pre + (f.sep === 'es' ? v.toFixed(f.dec).replace('.', ',') : v.toLocaleString('es-PE', { minimumFractionDigits: f.dec, maximumFractionDigits: f.dec })) + f.post;
+        nEl.textContent = fmt(0); tl.to(o, { v: f.n, duration: 1.4, ease: 'power2.out', onUpdate: () => { nEl.textContent = fmt(o.v); }, onComplete: () => { nEl.innerHTML = orig; } }, t + .15); nEl._orig = orig; });
+      const bar = $('.fcd', e); if (bar) tl.fromTo(bar, { '--fcw': '0%' }, { '--fcw': '100%', duration: .9, ease: 'power2.inOut' }, t + .1);
+    });
+  }
+  function salir(sl) { if (sl._ftl) { sl._ftl.kill(); sl._ftl = null; } $$('.free', sl).forEach(e => { gsap.set(e, { clearProps: 'opacity,marginTop' }); const inn = [...e.children].filter(c => !c.matches('.fgrip,.frz,.frot')), sub = $$('tbody tr,.fc-badge,.fc-ico,.fc-title,.fc-meta,.fc-body,.fbox .ftx,.fcd', e); if (inn.length || sub.length) gsap.set([...inn, ...sub], { clearProps: 'opacity,transform,--fcw' }); $$('.fc-num', e).forEach(n => { if (n._orig != null) { n.innerHTML = n._orig; n._orig = null; } }); }); }
+  D.slides.forEach(sl => { D.on(sl.id, 'enter', () => entrar(sl)); D.on(sl.id, 'edit', () => window.gsap && salir(sl)); D.on(sl.id, 'print', () => window.gsap && salir(sl)); D.on(sl.id, 'leave', () => setTimeout(() => window.gsap && !sl.classList.contains('active') && salir(sl), 950)); });
 
   /* ================= presentación nueva: plantilla limpia con indicaciones («Coloca el título aquí»…) ================= */
   // Solo en las plantillas con data-limpiar (GUM, riesgos OPT y riesgos corporativo), al crearlas sin copiar la anterior (?limpia=1).
