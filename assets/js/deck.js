@@ -94,7 +94,7 @@
   /* ---------- UI ---------- */
   const ui = document.createElement('div'); ui.className = 'ui';
   ui.innerHTML = `<button data-k="prev" title="Anterior (←)">◀</button><span class="num"></span><button data-k="next" title="Siguiente (→)">▶</button>
-  <button data-k="ov" title="Ver, ir u ocultar láminas (O)">▦ Láminas</button><button data-k="dl" title="Descargar la presentación en UN archivo que se abre con doble clic, sin internet, con animaciones, Lucho y video">⬇ Descargar</button><button data-k="proy" title="Modo proyector: más contraste, colores más vivos y letras más gruesas (tecla L)">☀ Proyector</button><button data-k="edit" title="Editar textos, cifras, gráficos e imágenes (E)">✎ Editar</button><button data-k="undo" class="ed-only" title="Deshacer el último cambio (Ctrl+Z)">↶ Deshacer</button><button data-k="redo" class="ed-only" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button data-k="move" title="Mover y cambiar tamaño de los elementos, como en Canva (M)">✥ Mover</button>
+  <button data-k="dl" title="Descargar la presentación en UN archivo que se abre con doble clic, sin internet, con animaciones, Lucho y video">⬇ Descargar</button><button data-k="proy" title="Modo proyector: más contraste, colores más vivos y letras más gruesas (tecla L)">☀ Proyector</button><button data-k="edit" title="Editar textos, cifras, gráficos e imágenes (E)">✎ Editar</button><button data-k="undo" class="ed-only" title="Deshacer el último cambio (Ctrl+Z)">↶ Deshacer</button><button data-k="redo" class="ed-only" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button data-k="move" title="Mover y cambiar tamaño de los elementos, como en Canva (M)">✥ Mover</button>
   <button data-k="save" title="Descargar los cambios para llevarlos a otra PC">💾 Guardar cambios</button><button data-k="load" title="Cargar un archivo de cambios">📂 Abrir</button>
   <button data-k="fs" title="Pantalla completa (F)">⛶</button><button data-k="pdf" title="Guardar PDF (P)">PDF</button>`;
   document.body.appendChild(ui);
@@ -104,7 +104,11 @@
   const tst = document.createElement('div'); tst.className = 'toast'; document.body.appendChild(tst);
   function toast(m, t = 2600) { tst.textContent = m; tst.classList.add('on'); clearTimeout(tst._t); tst._t = setTimeout(() => tst.classList.remove('on'), t); }
   D.toast = toast; D.compress = (f, cb) => compress(f, cb);
-  if (!body.dataset.nohome && !SOLO_VER) { const h = document.createElement('a'); h.className = 'home'; h.href = 'index.html'; h.textContent = '← Presentaciones'; document.body.appendChild(h); }
+  if (!body.dataset.nohome && !SOLO_VER) { const h = document.createElement('button'); h.dataset.k = 'home'; h.className = 'ui-home'; h.title = 'Volver al menú con todas las presentaciones (se guarda antes de salir)'; h.innerHTML = '⌂ Menú'; ui.prepend(h); }
+  // volver al menú: si hay cambios sin subir, se guardan en la nube primero (máx. 8 s; si no hay internet quedan en el equipo y se suben después)
+  async function irAlMenu() { const b = ui.querySelector('[data-k=home]'); try { if (D.editing && D.editing()) commitEdits(slides[D.i]); } catch (e) { } persist();
+    if (D.guardarYa && localStorage.getItem(LSK + ':pendiente') && navigator.onLine) { if (b) b.textContent = 'Guardando…'; try { D.guardarYa(); const t0 = Date.now(); while (localStorage.getItem(LSK + ':pendiente') && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 300)); } catch (e) { } }
+    location.href = 'index.html'; }
   const ov = document.createElement('div'); ov.className = 'overview'; document.body.appendChild(ov);
   const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<img alt="">'; document.body.appendChild(lb);
   const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.js,.json'; fileIn.hidden = true; document.body.appendChild(fileIn);
@@ -119,7 +123,7 @@
   const tab = document.createElement('button'); tab.className = 'ui-tab'; tab.title = 'Mostrar los controles (tecla H)'; tab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; tab.onclick = e => { e.stopPropagation(); setUiHidden(false); }; document.body.appendChild(tab);
   hideB.addEventListener('click', e => { e.stopPropagation(); setUiHidden(true); });
   addEventListener('keydown', e => { if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey && !(document.activeElement && (document.activeElement.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))) setUiHidden(!body.classList.contains('ui-hidden')); });
-  ui.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const f = ({ prev, next, ov: toggleOv, edit: toggleEdit, move: () => toggleMove(), fs: toggleFs, pdf: () => printDeck(), save: exportEdits, load: () => fileIn.click(), undo: () => undo(), redo: () => redo(), proy: () => setProy(!body.classList.contains('proyector')), dl: () => openDownloads() })[b.dataset.k]; if (typeof f === 'function') f(); };
+  ui.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const f = ({ prev, next, ov: toggleOv, edit: toggleEdit, move: () => toggleMove(), fs: toggleFs, pdf: () => printDeck(), save: exportEdits, load: () => fileIn.click(), undo: () => undo(), redo: () => redo(), proy: () => setProy(!body.classList.contains('proyector')), dl: () => openDownloads(), home: irAlMenu })[b.dataset.k]; if (typeof f === 'function') f(); };
 
   /* ---------- números ---------- */
   function parseNum(t) {
@@ -296,7 +300,7 @@
   function pintarTira(todas) {
     if (!body.classList.contains('editing') && !body.classList.contains('moving')) return;
     if (todas || strip.children.length !== slides.length + 1) {
-      strip.innerHTML = slides.map((sl, i) => `<div class="fs-it ${isHidden(sl) ? 'off' : ''}" data-n="${i}" draggable="true" title="${(sl.dataset.title || '').replace(/"/g, '')}"><div class="fs-th"></div><span class="fs-n">${i + 1}</span>${isHidden(sl) ? '<span class="fs-oc">oculta</span>' : ''}<span class="fs-b"><button data-f="dup" title="Duplicar">⧉</button><button data-f="del" title="Eliminar u ocultar">🗑</button></span></div>`).join('') + '<button class="fs-add" title="Agregar una lámina en blanco después de la actual">＋</button>';
+      strip.innerHTML = slides.map((sl, i) => `<div class="fs-it ${isHidden(sl) ? 'off' : ''}" data-n="${i}" draggable="true" title="${(sl.dataset.title || '').replace(/"/g, '')}"><div class="fs-th"></div><span class="fs-n">${i + 1}</span>${isHidden(sl) ? '<span class="fs-oc">oculta</span>' : ''}<span class="fs-b"><button data-f="eye" title="${isHidden(sl) ? 'Mostrar esta lámina al presentar' : 'Ocultar esta lámina al presentar (no se borra)'}">${isHidden(sl) ? '👁' : '🚫'}</button><button data-f="dup" title="Duplicar">⧉</button><button data-f="del" title="Eliminar u ocultar">🗑</button></span></div>`).join('') + '<button class="fs-add" title="Agregar una lámina en blanco después de la actual">＋</button>';
       const its = $$('.fs-it', strip); let k = 0; const next = () => { const t = performance.now(); while (k < its.length && performance.now() - t < 30) { const it = its[k]; miniatura(slides[+it.dataset.n], $('.fs-th', it)); k++; } if (k < its.length) requestAnimationFrame(next); }; requestAnimationFrame(next);
     } else { const it = strip.querySelector(`.fs-it[data-n="${D.i}"]`); if (it) miniatura(slides[D.i], $('.fs-th', it)); }
     strip.mark();
@@ -306,6 +310,7 @@
   strip.addEventListener('click', e => { const b = e.target.closest('[data-f]'), it = e.target.closest('.fs-it');
     if (e.target.closest('.fs-add')) { if (D.editor) D.editor.newSlide('blank'); return; }
     if (!it) return; const n = +it.dataset.n;
+    if (b && b.dataset.f === 'eye') { e.stopPropagation(); const sl = slides[n]; store.hidden[sl.id] = !isHidden(sl); persist(); applyHidden(); update(); strip.refrescar(true); toast(isHidden(sl) ? 'Lámina oculta: no sale al presentar ni en el PDF' : 'Lámina visible otra vez', 2200); return; }
     if (b) { e.stopPropagation(); if (n !== D.i) go(n); setTimeout(() => D.editor && D.editor.newSlide(b.dataset.f), n !== D.i ? 350 : 0); return; }
     if (n !== D.i) go(n); });
   strip.addEventListener('dragstart', e => { const it = e.target.closest('.fs-it'); if (it) e.dataTransfer.setData('text/plain', it.dataset.n); });

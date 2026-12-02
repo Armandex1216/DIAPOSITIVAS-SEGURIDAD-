@@ -45,6 +45,8 @@ En el análisis estadístico se eligen los gráficos con «Agregar a la presenta
 Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos del gráfico») y un recuadro con su lectura.
 
 ## Editor Pro (diciembre 2026)
+- **⌂ Menú** (arriba en la barra derecha): guarda en la nube y vuelve al menú con todas las presentaciones.
+- La **tira de láminas** de abajo (en modo edición) reemplaza a «▦ Láminas» y «⧉ Duplicar»: clic para ir, arrastrar para ordenar, 🚫/👁 ocultar o mostrar, ⧉ duplicar y 🗑 eliminar. La tecla O sigue abriendo la vista de todas las láminas.
 - **T Texto**: pulse «T Texto» y haga clic en cualquier punto de la lámina; ahí aparece el cuadro.
 - **Copiar formato (brocha)**: 🖌 en el panel del elemento o **Ctrl+Shift+C**; luego clic en otro elemento (o **Ctrl+Shift+V**). En un texto seleccionado también funciona (🖌 / 📋 en la barra de texto).
 - **Varios a la vez**: Shift + clic o arrastrar un recuadro en un espacio vacío; se mueven juntos y la barra **Alinear** los alinea, distribuye o iguala de tamaño. Guías rojas al alinear con otros elementos.
@@ -56,7 +58,11 @@ Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos
 ## Importar PPT o contenido de Claude al formato de la plantilla
 - En el inicio: **＋ Nueva presentación → 📥 Desde un PPT o de Claude**. En una presentación abierta: **＋ Insertar → 📥 Importar…**.
 - **PPT (.pptx)**: se lee en el navegador (no se sube a ningún servidor). Cada lámina queda con el encabezado (sección + título), letras, colores, tablas y animaciones de la plantilla; los gráficos quedan editables y las fotos comprimidas. La primera lámina va a la portada si la presentación es nueva. Los .ppt antiguos se guardan antes como .pptx.
-- **Contenido de Claude**: pegue texto en Markdown (`#` lámina, `##` sección, viñetas, tablas `| a | b |`, bloques ```` ```grafico barras ```` con datos tipo CSV, `>` conclusión). El diálogo trae las indicaciones para copiarlas en Claude.
+- Ventana en 3 pasos: **Elegir** (arrastrar el .pptx o pegar el texto de Claude) → **Revisar** (vista previa de cada lámina, elegir cuáles y corregir títulos) → **Crear** (con barra de avance).
+- La **portada de la plantilla no se toca**: en una GUM queda «Reunión GUM» con la fecha de la reunión; la portada del PPT se omite (se puede marcar para incluirla). El botón del inicio usa la plantilla elegida.
+- **Diseño**: las cifras grandes pasan a **tarjetas de cifra** (cuentan desde 0 al presentar), los recuadros con número a **tarjetas numeradas**, los círculos «!» a un **aviso** destacado. También se agregan desde ＋ Insertar → Tarjetas, y el color se cambia en el panel del elemento.
+- **Animaciones**: todo lo agregado (cuadros, textos, tarjetas, tablas, fotos y gráficos) entra uno por uno al terminar el cambio de lámina; las filas de las tablas caen en cascada. Vale para todas las reuniones.
+- **Contenido de Claude**: pegue texto en Markdown (`#` lámina, `##` sección, viñetas, `- **56** texto` = tarjetas de cifra, `1. **Título** — fecha · lugar — texto` = tarjetas numeradas, `> !` = aviso, tablas `| a | b |`, bloques ```` ```grafico barras ```` con datos tipo CSV, `>` conclusión). El diálogo trae las indicaciones para copiarlas en Claude.
 - **✨ Ordenar con IA (opcional)**: manda solo el texto a `api/ordenar` (Claude Haiku 5.5, menos de 1 centavo por presentación). Se activa poniendo `ANTHROPIC_API_KEY` en Vercel → Settings → Environment Variables. Sin la clave, el importador funciona igual sin IA.
 
 ## Consumo de Supabase y Vercel
