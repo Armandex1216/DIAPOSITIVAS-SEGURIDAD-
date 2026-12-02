@@ -206,7 +206,7 @@
       el.addEventListener('load', ev => { const im = ev.target; if (im.tagName !== 'IMG' || !im.naturalWidth) return; const L = store.layout['free:' + fid] || (store.layout['free:' + fid] = {}); let w = L.w || el.offsetWidth, h = Math.round(w * im.naturalHeight / im.naturalWidth); if (L.fit && L.h && h > L.h + 3) { const w2 = Math.round(L.h * im.naturalWidth / im.naturalHeight); L.x = Math.round((L.x || 0) + (w - w2) / 2); L.w = w = w2; h = L.h; D.applyLayout(el, L); D.persist(); } delete L.fit;
         if (L.ar === im.currentSrc.slice(-40)) return; L.ar = im.currentSrc.slice(-40); if (Math.abs((L.h || el.offsetHeight) - h) > 3) { L.h = h; D.applyLayout(el, L); D.persist(); } }, true); }
     if (f.t === 'viz' && window.VIZ) { const L = store.layout['free:' + fid] || {}; VIZ.mount(f.s, $('.vizbox', el), f.kind, Object.assign({}, f.def, { w: L.w || (f.def || {}).w, h: L.h || (f.def || {}).h })); }
-    if (f.t === 'chart' && window.HC) { HC.bind(f.s, 'fc-' + fid, KINDS[f.kind] ? chartMake(f.kind) : HC.maker(f.kind), f.def); HC.colorable['fc-' + fid] = ['donut', 'pie', 'polar', 'split', 'waffle', 'gauge'].includes(f.kind) || (f.def && f.def.porBarra) ? 'label' : 'series'; }
+    if (f.t === 'chart' && window.HC) { HC.bind(f.s, 'fc-' + fid, KINDS[f.kind] ? chartMake(f.kind) : HC.maker(f.kind), f.def); HC.colorable['fc-' + fid] = (HC.LABEL_KINDS || []).includes(f.kind) || (f.def && f.def.porBarra) ? 'label' : 'series'; }
     if (D.editing()) setEditable(el, true);
     return el;
   }
@@ -234,9 +234,19 @@
 
   /* ================= lienzo tipo Canva: estilos, nubes, mover y capas ================= */
   const FONTS = [['', 'Montserrat (de la plantilla)'], ['Montserrat, sans-serif', 'Montserrat'], ['Poppins, sans-serif', 'Poppins'], ['"Bebas Neue", Impact, sans-serif', 'Bebas Neue (títulos)'], ['Anton, Impact, sans-serif', 'Anton (impacto)'], ['Oswald, sans-serif', 'Oswald'], ['"Roboto Slab", Georgia, serif', 'Roboto Slab'], ['Lobster, cursive', 'Lobster (elegante)'], ['Pacifico, cursive', 'Pacifico (a mano)'], ['Arial, Helvetica, sans-serif', 'Arial'], ['"Segoe UI", Tahoma, sans-serif', 'Segoe UI'], ['Georgia, "Times New Roman", serif', 'Georgia'], ['"Trebuchet MS", sans-serif', 'Trebuchet'], ['Impact, "Arial Black", sans-serif', 'Impact'], ['"Courier New", monospace', 'Courier'], ['"Comic Sans MS", "Comic Sans", cursive', 'Comic Sans']];
-  const CH15 = [['bar', '▮', 'Barras'], ['hbar', '▬', 'Barras horizontales'], ['stack', '▤', 'Barras apiladas'], ['hstack', '☰', 'Apiladas horizontales'], ['stack100', '▥', 'Apiladas al 100 %'], ['line', '⟋', 'Líneas'], ['area', '◭', 'Área'], ['combo', '⫶', 'Barras + línea'], ['donut', '◍', 'Dona'], ['pie', '◕', 'Pastel'], ['gauge', '◠', 'Medidor'], ['polar', '✺', 'Área polar'], ['radar', '⬡', 'Radar'], ['split', '▭', 'Barra de proporción'], ['waffle', '▦', 'Cuadrícula de 100']];
+  const CH15 = [['bar', '▮', 'Barras'], ['hbar', '▬', 'Barras horizontales'], ['stack', '▤', 'Barras apiladas'], ['hstack', '☰', 'Apiladas horizontales'], ['stack100', '▥', 'Apiladas al 100 %'], ['line', '⟋', 'Líneas'], ['area', '◭', 'Área'], ['combo', '⫶', 'Barras + línea'], ['donut', '◍', 'Dona'], ['pie', '◕', 'Pastel'], ['gauge', '◠', 'Medidor'], ['polar', '✺', 'Área polar'], ['radar', '⬡', 'Radar'], ['split', '▭', 'Barra de proporción'], ['waffle', '▦', 'Cuadrícula de 100'], ['pareto', '⫽', 'Pareto (80/20)'], ['waterfall', '⧉', 'Cascada'], ['scatter', '⁘', 'Dispersión'], ['bubble', '◌', 'Burbujas'], ['funnel', '⏷', 'Embudo'], ['heatmap', '▩', 'Mapa de calor'], ['treemap', '▧', 'Mapa de árbol'], ['stackarea', '◮', 'Área apilada'], ['bullet', '⊢', 'Real vs meta'], ['histogram', '▙', 'Histograma']];
   const chartDef = k => { const u = ['Pallancata', 'Selene', 'Presa'];
     if (['donut', 'pie', 'polar', 'split', 'waffle'].includes(k)) return { labels: ['Opción A', 'Opción B', 'Opción C'], series: [{ name: 'Valores', values: [50, 30, 20] }] };
+    if (k === 'pareto') return { labels: ['Caída de rocas', 'Manipulación', 'Tránsito', 'Herramientas', 'Otros'], series: [{ name: 'Eventos', values: [18, 12, 7, 4, 2] }] };
+    if (k === 'waterfall') return { labels: ['Inicio del mes', 'Nuevas', 'Cerradas', 'Reabiertas'], series: [{ name: 'Observaciones abiertas', values: [40, 25, -32, 4] }], totalLabel: 'Fin del mes' };
+    if (k === 'scatter') return { labels: ['Mina', 'Planta', 'Superficie', 'Taller', 'Almacén'], series: [{ name: 'Horas de capacitación', values: [120, 80, 60, 40, 20] }, { name: 'Incidentes', values: [3, 5, 6, 8, 9] }] };
+    if (k === 'bubble') return { labels: ['Mina', 'Planta', 'Superficie', 'Taller'], series: [{ name: 'Inspecciones', values: [40, 25, 18, 10] }, { name: 'Hallazgos', values: [30, 22, 12, 9] }, { name: 'Trabajadores', values: [400, 220, 150, 60] }] };
+    if (k === 'funnel') return { labels: ['Reportados', 'Evaluados', 'Con acción', 'Cerrados'], series: [{ name: 'Hallazgos', values: [120, 95, 70, 52] }] };
+    if (k === 'heatmap') return { labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'], series: [{ name: 'Mina', values: [8, 6, 9, 4, 3, 5] }, { name: 'Planta', values: [3, 4, 2, 5, 6, 2] }, { name: 'Superficie', values: [1, 2, 4, 3, 1, 2] }] };
+    if (k === 'treemap') return { labels: ['Mina', 'Planta', 'Superficie', 'Taller', 'Almacén', 'Campamento'], series: [{ name: 'Hallazgos', values: [48, 26, 18, 12, 7, 5] }] };
+    if (k === 'stackarea') return { labels: ['Semana 1', 'Semana 2', 'Semana 3', 'Semana 4'], series: [{ name: 'Pallancata', values: [12, 15, 14, 18] }, { name: 'Selene', values: [6, 8, 7, 9] }] };
+    if (k === 'bullet') return { labels: ['Pallancata', 'Selene', 'Presa'], series: [{ name: 'Real', values: [92, 78, 100] }, { name: 'Meta', values: [90, 90, 90] }], pct: true };
+    if (k === 'histogram') return { labels: ['0-5', '6-10', '11-15', '16-20', '21-25', '26+'], series: [{ name: 'Trabajadores', values: [4, 12, 22, 18, 9, 3] }] };
     if (k === 'gauge') return { labels: ['Avance'], series: [{ name: 'Avance', values: [75] }], pct: true };
     if (k === 'radar') return { labels: ['Liderazgo', 'Riesgos', 'Contratistas', 'Emergencias', 'Eventos'], series: [{ name: 'Puntaje', values: [80, 65, 70, 90, 60] }] };
     if (k === 'combo') return { labels: u, series: [{ name: 'Reportes', values: [12, 8, 15] }, { name: 'Meta', values: [10, 10, 10] }] };
@@ -445,7 +455,7 @@
     <h5>En esta lámina</h5>
     <button data-i="img">🖼 Imagen</button>
     <h5>🧑‍🏭 Minero animado 3D</h5><div class="sub-ins"><button data-i="miner" data-pose="wave">👋 Saludando</button><button data-i="miner" data-pose="point">👉 Señalando</button><button data-i="miner" data-pose="thumbs">👍 Pulgar arriba</button><button data-i="miner" data-pose="wave" data-santa="1">🎅 Navideño</button></div>
-    <h5>📊 Gráficos · 15 tipos (luego escriba sus datos)</h5><div class="sub-ins charts">${CH15.map(([k, ic, v]) => `<button data-i="chart" data-kind="${k}"><i>${ic}</i>${v}</button>`).join('')}</div>
+    <h5>📊 Gráficos · 25 tipos (luego escriba o pegue sus datos)</h5><div class="sub-ins charts">${CH15.map(([k, ic, v]) => `<button data-i="chart" data-kind="${k}"><i>${ic}</i>${v}</button>`).join('')}</div>
     <button data-i="table">▦ Tabla</button>
     <h5>Láminas</h5>
     <button data-i="empty">＋ Lámina vacía (diseñar desde cero)</button><button data-i="blank">＋ Lámina en blanco con título (clara)</button><button data-i="dark">＋ Lámina en blanco (oscura)</button><button data-i="dup">⧉ Duplicar esta lámina</button>${(store.meta && (store.meta.borradas || []).length) ? `<button data-i="restaurar">↺ Restaurar láminas eliminadas (${store.meta.borradas.length})</button>` : ''}${document.getElementById('r-cia') ? '<button data-i="opt">＋ Lámina con cuadro de OPT (tabla con avance %)</button>' : ''}

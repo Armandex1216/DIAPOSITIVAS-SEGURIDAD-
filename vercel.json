@@ -26,6 +26,9 @@
   "functions": {
     "api/tts.py": {
       "maxDuration": 60
+    },
+    "api/ordenar.py": {
+      "maxDuration": 60
     }
   },
   "rewrites": [

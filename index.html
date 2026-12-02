@@ -139,19 +139,20 @@ h1 span{color:#c39531}
       <label>Fecha de la reunión<input type="date" name="fecha" required></label>
       <label>Título<input name="t" required maxlength="120"></label>
       <label class="chk"><input type="checkbox" name="copy" checked> Copiar el contenido de la última presentación de esta carpeta (tablas, textos e imágenes) para solo actualizarla</label>
-      <p class="nerr"></p><div class="nacts"><button type="button" data-x>Cancelar</button><button type="button" data-cero title="Una presentación sin contenido para diseñarla desde cero (se abre en modo edición)">＋ Vacía (desde cero)</button><button class="ok">Crear y abrir</button></div></form>`;
+      <p class="nerr"></p><div class="nacts"><button type="button" data-x>Cancelar</button><button type="button" data-cero title="Una presentación sin contenido para diseñarla desde cero (se abre en modo edición)">＋ Vacía (desde cero)</button><button type="button" data-traer title="Suba un PPT (.pptx) o pegue lo que le dio Claude: queda con la portada, el encabezado, las letras y las animaciones de la plantilla">📥 Desde un PPT o de Claude</button><button class="ok">Crear y abrir</button></div></form>`;
     const fm = $('form', m), sync = () => { const pl = P[fm.p.value] || P.blanco; fm.fecha.value = fm.fecha.value || nextDay(pl.dia); fm.t.value = `${pl.titulo} · ${fdate(fm.fecha.value)}`; };
     fm.p.onchange = () => { fm.fecha.value = ''; sync(); }; fm.fecha.onchange = () => { const pl = P[fm.p.value] || P.blanco; fm.t.value = `${pl.titulo} · ${fdate(fm.fecha.value)}`; }; sync();
     const prev = itemsOf(f).sort((a, b) => ((b.cloud || {}).fecha || '').localeCompare((a.cloud || {}).fecha || ''))[0]; if (prev && f.plantilla === 'diario') fm.copy.checked = false; if (!prev) { fm.copy.checked = false; fm.copy.closest('label').style.display = 'none'; }
     const copyTxt = () => { const lab = fm.copy.closest('label'); lab.lastChild.textContent = fm.p.value === 'diario' ? ' Copiar los textos del último reporte diario (responsables, tabla de hallazgos, etc.). Las fotos no se copian: cada día se ponen las nuevas.' : fm.p.value === 'gum' ? ' Copiar los acuerdos y pedidos del CSST (y textos) de la última GUM para solo actualizarlos. La GUM empieza con portada, momento ambiental, índices por unidad, pedidos del CSST del mes, campaña del mes y cierre; los gráficos de Safety HOC se agregan después.' : ' Copiar el contenido de la última presentación de esta carpeta (tablas, textos e imágenes) para solo actualizarla'; };
     const LIMPIAS = ['gum', 'riesgos-corp']; const defCopy = () => { fm.copy.checked = !LIMPIAS.includes(fm.p.value); };
     fm.p.addEventListener('change', copyTxt); fm.p.addEventListener('change', defCopy); copyTxt(); defCopy();
+    $('[data-traer]', m).onclick = () => { window._traer = 1; $('[data-cero]', m).onclick(); };
     $('[data-cero]', m).onclick = () => { fm.p.value = 'blanco'; fm.copy.checked = false; const pl = P.blanco; fm.t.value = `Presentación nueva · ${fdate(fm.fecha.value)}`; fm.requestSubmit ? fm.requestSubmit() : fm.onsubmit(new Event('submit')); };
     m.classList.add('on'); $('[data-x]', m).onclick = () => m.classList.remove('on');
     fm.onsubmit = async e => { e.preventDefault(); const err = $('.nerr', m); if (!cloud) { err.textContent = 'La nube no está configurada.'; return; }
       const pl = fm.p.value, fecha = fm.fecha.value, id = `${pl}-${fecha.replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6)}`;
       err.textContent = 'Creando…';
-      const abrir = () => location.href = `${(P[pl] || P.blanco).archivo}?d=${encodeURIComponent(id)}&fecha=${fecha}${importId ? '&importar=' + encodeURIComponent(importId) : ''}${fm.copy.checked && prev ? '' : '&limpia=1'}${pl === 'blanco' ? '&editar=1' : ''}`;
+      const abrir = () => location.href = `${(P[pl] || P.blanco).archivo}?d=${encodeURIComponent(id)}&fecha=${fecha}${importId ? '&importar=' + encodeURIComponent(importId) : ''}${fm.copy.checked && prev ? '' : '&limpia=1'}${pl === 'blanco' ? '&editar=1' : ''}${window._traer ? '&traer=1' : ''}`;
       if (!navigator.onLine) { // sin internet: se crea en este equipo y se sube a la nube al volver la conexión
         const row = { id, carpeta: f.id, plantilla: pl, titulo: fm.t.value.trim(), fecha, borrado: false, creado: new Date().toISOString() };
         const pend = JSON.parse(localStorage.getItem('decks-pend') || '[]'); pend.push(row); localStorage.setItem('decks-pend', JSON.stringify(pend));
