@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: e17d6aaf8a */
-const VERSION = 'e17d6aaf8a';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: 0732d815ba */
+const VERSION = '0732d815ba';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
@@ -17,6 +17,7 @@ const FILES = [
 "requirements.txt",
 "riesgos-corp.html",
 "riesgos-opt.html",
+"api/ordenar.py",
 "api/tts.py",
 "assets/css/deck.css",
 "assets/css/gerencia.css",
@@ -201,10 +202,12 @@ const FILES = [
 "assets/js/csst-build.js",
 "assets/js/csst.js",
 "assets/js/deck.js",
+"assets/js/editor-pro.js",
 "assets/js/editor.js",
 "assets/js/export.js",
 "assets/js/gum-build.js",
 "assets/js/gum.js",
+"assets/js/importar.js",
 "assets/js/lucho-voz.js",
 "assets/js/miner-ref.js",
 "assets/js/miner3d.js",
@@ -214,6 +217,8 @@ const FILES = [
 "assets/lib/chart.umd.min.js",
 "assets/lib/chartjs-plugin-datalabels.min.js",
 "assets/lib/gsap.min.js",
+"assets/lib/pptxtojson.LICENSE.txt",
+"assets/lib/pptxtojson.min.js",
 "assets/lib/supabase.min.js",
 "assets/lib/three.min.js",
 "data/catalogo.js",

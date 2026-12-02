@@ -44,6 +44,26 @@ En el análisis estadístico se eligen los gráficos con «Agregar a la presenta
 
 Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos del gráfico») y un recuadro con su lectura.
 
+## Editor Pro (diciembre 2026)
+- **T Texto**: pulse «T Texto» y haga clic en cualquier punto de la lámina; ahí aparece el cuadro.
+- **Copiar formato (brocha)**: 🖌 en el panel del elemento o **Ctrl+Shift+C**; luego clic en otro elemento (o **Ctrl+Shift+V**). En un texto seleccionado también funciona (🖌 / 📋 en la barra de texto).
+- **Varios a la vez**: Shift + clic o arrastrar un recuadro en un espacio vacío; se mueven juntos y la barra **Alinear** los alinea, distribuye o iguala de tamaño. Guías rojas al alinear con otros elementos.
+- **Ctrl+C / Ctrl+X / Ctrl+V** copian, cortan y pegan elementos (también a otra lámina o presentación). **Ctrl+A** selecciona todo. **Ctrl+L** bloquea. Asa redonda ⟳ para girar.
+- **Clic derecho**: menú del elemento (copiar, formato, capas, bloquear, eliminar) y de la lámina.
+- **Tablas**: clic derecho en una celda → insertar fila arriba/abajo, columna izquierda/derecha, eliminar, unir y separar celdas, alinear columna, fila de encabezado. Arrastre el borde derecho de una celda para el ancho. Pegue celdas de Excel dentro de la tabla (agrega filas y columnas) o en la lámina (crea una tabla). «▦ Tabla (elegir filas y columnas)» en ＋ Insertar.
+- **25 gráficos**: a los 15 de antes se suman Pareto (80/20), cascada, dispersión, burbujas, embudo, mapa de calor, mapa de árbol, área apilada, real vs meta (viñeta) e histograma. En «✎ Datos del gráfico»: **+ Serie / − Serie** y **📋 Pegar desde Excel**.
+
+## Importar PPT o contenido de Claude al formato de la plantilla
+- En el inicio: **＋ Nueva presentación → 📥 Desde un PPT o de Claude**. En una presentación abierta: **＋ Insertar → 📥 Importar…**.
+- **PPT (.pptx)**: se lee en el navegador (no se sube a ningún servidor). Cada lámina queda con el encabezado (sección + título), letras, colores, tablas y animaciones de la plantilla; los gráficos quedan editables y las fotos comprimidas. La primera lámina va a la portada si la presentación es nueva. Los .ppt antiguos se guardan antes como .pptx.
+- **Contenido de Claude**: pegue texto en Markdown (`#` lámina, `##` sección, viñetas, tablas `| a | b |`, bloques ```` ```grafico barras ```` con datos tipo CSV, `>` conclusión). El diálogo trae las indicaciones para copiarlas en Claude.
+- **✨ Ordenar con IA (opcional)**: manda solo el texto a `api/ordenar` (Claude Haiku 5.5, menos de 1 centavo por presentación). Se activa poniendo `ANTHROPIC_API_KEY` en Vercel → Settings → Environment Variables. Sin la clave, el importador funciona igual sin IA.
+
+## Consumo de Supabase y Vercel
+- Fotos en WebP (≈30 % menos que JPEG). Guardado agrupado (2,5 s) y sin escribir si nada cambió; al guardar se consulta solo la fecha, no la presentación completa.
+- `supabase/optimizar-historial.sql` (ejecutar una vez): una versión del historial cada 3 minutos como máximo, en vez de una por cada guardado.
+- El lector de PPT (`assets/lib/pptxtojson.min.js`, MIT) y el importador se cargan solo cuando se usan.
+
 ## Guardado en la nube (Supabase)
 - Edición libre: no hay inicio de sesión. Todo lo que se edita (textos, cifras, gráficos, imágenes, posiciones, láminas ocultas) se guarda solo en la nube y todos lo ven al abrir.
 - Botón **☁ Guardado**: muestra el estado y permite **restaurar una versión anterior** (se guardan las últimas 300 por presentación).

@@ -88,8 +88,11 @@
       await uploadImages();
       // si otro equipo (u otra pestaña) guardó mientras tanto, se juntan los cambios: lo editado aquí gana y lo demás se toma de la nube
       let out = D.store, merged = false;
-      const cur = await sb.from(TABLE).select('data,updated_at').eq('deck_id', id).maybeSingle();
-      if (!cur.error && cur.data && cur.data.updated_at !== localStorage.getItem(STAMP) && base) { out = merge3(base, D.store, cur.data.data || {}); merged = canon(out) !== canon(D.store); }
+      // primero solo la fecha (unos bytes); la presentación completa se baja únicamente si otro equipo guardó algo
+      const stamp = await sb.from(TABLE).select('updated_at').eq('deck_id', id).maybeSingle();
+      if (!stamp.error && stamp.data && stamp.data.updated_at !== localStorage.getItem(STAMP) && base) { const cur = await sb.from(TABLE).select('data,updated_at').eq('deck_id', id).maybeSingle();
+        if (!cur.error && cur.data) { out = merge3(base, D.store, cur.data.data || {}); merged = canon(out) !== canon(D.store); } }
+      if (!merged && base && canon(out) === canon(base)) { localStorage.removeItem(DIRTY); paint(); busy = false; if (again) { again = false; push(); } return; } // nada cambió: no se escribe
       localStorage.setItem(D.LSK, JSON.stringify(out));
       const now = new Date().toISOString();
       const { error } = await sb.from(TABLE).upsert({ deck_id: id, data: out, updated_at: now, updated_by: 'web' });
@@ -103,7 +106,7 @@
     } catch (e) { console.warn(e); paint('err'); if (navigator.onLine) { D.toast('No se pudo guardar en la nube (' + String((e && (e.message || e.code)) || e).slice(0, 80) + '); queda guardado en este equipo y se reintentará', 5000); setTimeout(push, 15000); } else D.toast('Sin internet: los cambios quedan en este equipo y se suben solos al volver la conexión', 4000); }
     busy = false; if (again) { again = false; push(); }
   }
-  D.onPersist = () => { localStorage.setItem(DIRTY, '1'); if (!user) return; clearTimeout(t); t = setTimeout(push, 1200); };
+  D.onPersist = () => { localStorage.setItem(DIRTY, '1'); if (!user) return; clearTimeout(t); t = setTimeout(push, 2500); }; // se juntan los cambios seguidos en un solo guardado
   addEventListener('online', () => { paint(); if (user && localStorage.getItem(DIRTY)) push(); });
   addEventListener('offline', () => paint('err')); if (!navigator.onLine) setTimeout(() => paint('err'), 0);
 

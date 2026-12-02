@@ -353,7 +353,7 @@
 
   /* ---------- casillas de imagen (pegar / soltar / elegir) ---------- */
   function compress(file, cb) {
-    const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', .8)); }; img.src = r.result; }; r.readAsDataURL(file);
+    const r = new FileReader(); r.onload = () => { const img = new Image(); img.onload = () => { const max = 1600, sc = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height); let u = c.toDataURL('image/webp', .8); /* WebP: ~30 % menos peso en la nube que JPEG */ if (!/^data:image\/webp/.test(u)) { x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); u = c.toDataURL('image/jpeg', .8); } cb(u); }; img.src = r.result; }; r.readAsDataURL(file);
   }
   function setSlot(slot, src) { const im = $('img', slot); delete slot.dataset.ref;
     if (src && src.startsWith('dbimg:')) { slot.dataset.ref = src; slot.classList.add('has'); if (D.resolveImg) D.resolveImg(src).then(u => { if (u && slot.dataset.ref === src) im.src = u; }); return; } // imagen guardada en la nube

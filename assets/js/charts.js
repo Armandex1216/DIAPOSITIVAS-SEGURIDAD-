@@ -134,7 +134,7 @@
     /* ---------- tipo de gráfico elegido por el usuario: la misma data en otra forma ---------- */
     KINDS: { split: ['▭', 'Barra de proporción'], waffle: ['▦', 'Cuadrícula de 100'], donut: ['◍', 'Dona'], pie: ['◕', 'Pastel'], polar: ['✺', 'Área polar'], bar: ['▮', 'Barras'], hbar: ['▬', 'Barras horizontales'], line: ['⟋', 'Líneas'], radar: ['⬡', 'Radar'], stack: ['▤', 'Barras apiladas'], hstack: ['☰', 'Apiladas horizontales'], stack100: ['▥', 'Apiladas al 100 %'], area: ['◭', 'Área'], combo: ['⫶', 'Barras + línea'], gauge: ['◠', 'Medidor (semicírculo)'] },
     kindOf(id) { const t = DECK.store.meta && DECK.store.meta.tipos; return (t && t[id]) || null; },
-    setKind(id, k) { const m = DECK.store.meta; m.tipos = Object.assign({}, m.tipos || {}); if (k) m.tipos[id] = k; else delete m.tipos[id]; HC.colorable[id] = ['donut', 'pie', 'polar', 'split', 'waffle', 'gauge'].includes(k) ? 'label' : HC.colorable0[id] || HC.colorable[id]; DECK.persist(); if (HC.builders[id]) HC.builders[id](true); },
+    setKind(id, k) { const m = DECK.store.meta; m.tipos = Object.assign({}, m.tipos || {}); if (k) m.tipos[id] = k; else delete m.tipos[id]; HC.colorable[id] = (HC.LABEL_KINDS || []).includes(k) ? 'label' : HC.colorable0[id] || HC.colorable[id]; DECK.persist(); if (HC.builders[id]) HC.builders[id](true); },
     colorable0: {},
     kindMenu(id, btn) {
       let m = document.querySelector('.kind-pop'); if (m) { m.remove(); if (m.dataset.id === id) return; }
@@ -180,6 +180,7 @@
             options: { maintainAspectRatio: false, circumference: 180, rotation: -90, cutout: '70%', layout: { padding: { top: 10, bottom: 10, left: 20, right: 20 } }, hcShadow: false, hcCenter: false,
               plugins: { legend: { display: false }, tooltip: { enabled: false }, datalabels: { display: false } }, hcGauge: { txt: fmt(v) + pc, lab: d.labels[0] || '', col } } };
         }
+        const ex = HC.maker2(kind, d, C, perLabel, fmt, pc); if (ex) return ex;
         const horiz = kind === 'hbar' || kind === 'hstack', stack = kind === 'stack' || kind === 'hstack' || kind === 'stack100';
         if (kind === 'stack100') { const tot = d.labels.map((_, j) => d.series.reduce((a, s) => a + (+s.values[j] || 0), 0)); d = Object.assign({}, d, { pct: true, series: d.series.map(s => ({ name: s.name, values: s.values.map((x, j) => tot[j] ? Math.round((+x || 0) / tot[j] * 1000) / 10 : 0) })) }); pc = ' %'; }
         const ds = d.series.map((s, i) => ({ label: s.name, data: s.values, borderColor: one && kind !== 'line' && kind !== 'radar' ? perLabel : C[i % C.length],
@@ -204,7 +205,7 @@
       const cm = HC.colorable[id], dc = HC.defColors[id] || ['#c39531', '#2f6db5', '#1f9d5c', '#d23c3c', '#e6a316', '#6b46c1', '#8d8a83']; const col = i => (data.colors && data.colors[i]) || dc[i % dc.length];
       const render = () => {
         m.innerHTML = `<div class="mbox"><h4 class="mdrag">Datos del gráfico <small>· arrastre aquí para mover el panel</small></h4><p>El gráfico se actualiza mientras escribe. Use punto para decimales (ej. 95.07).</p><div class="mpal"><span>Paletas</span>${HC.PALETAS.map((p, k) => `<button data-pal="${k}" title="${p.n}">${p.c.slice(0, 6).map(c => `<i style="background:${c}"></i>`).join('')}<small>${p.n}</small></button>`).join('')}</div><div class="mtab"><table><thead><tr><th>Etiqueta</th>${data.series.map((s, j) => `<th><input data-sn="${j}" value="${s.name.replace(/"/g, '&quot;')}">${cm === 'series' ? `<button class="msw" data-cs="${j}" data-val="${col(j)}" style="background:${col(j)}" title="Color de la serie"></button>` : ''}</th>`).join('')}${cm === 'label' ? '<th>Color</th>' : ''}${data.dentro ? '<th>Texto dentro</th>' : ''}<th></th></tr></thead><tbody>${data.labels.map((l, i) => `<tr><td><input data-l="${i}" value="${String(l).replace(/"/g, '&quot;')}"></td>${data.series.map((s, j) => `<td><input data-v="${i}:${j}" value="${s.values[i] ?? ''}" inputmode="decimal"></td>`).join('')}${cm === 'label' ? `<td><button class="msw" data-cl="${i}" data-val="${col(i)}" style="background:${col(i)}" title="Color"></button></td>` : ''}${data.dentro ? `<td><input data-in="${i}" value="${String(data.dentro[i] ?? '').replace(/"/g, '&quot;')}"></td>` : ''}<td><button data-del="${i}" title="Quitar fila">✕</button></td></tr>`).join('')}</tbody></table></div>
-        <div class="macts"><button data-m="add">+ Fila</button><span style="flex:1"></span><button data-m="reset">Restablecer</button><button data-m="cancel">Cancelar</button><button data-m="ok" class="ok">Guardar</button></div></div>`;
+        <div class="macts"><button data-m="add">+ Fila</button><button data-m="sadd" title="Agregar una columna de datos (serie)">+ Serie</button>${data.series.length > 1 ? '<button data-m="sdel" title="Quitar la última serie">− Serie</button>' : ''}<button data-m="paste" title="Copie las celdas en Excel (con encabezados) y péguelas aquí">📋 Pegar desde Excel</button><span style="flex:1"></span><button data-m="reset">Restablecer</button><button data-m="cancel">Cancelar</button><button data-m="ok" class="ok">Guardar</button></div></div>`;
       };
       const read = () => { m.querySelectorAll('[data-l]').forEach(i => data.labels[+i.dataset.l] = i.value); m.querySelectorAll('[data-sn]').forEach(i => data.series[+i.dataset.sn].name = i.value); m.querySelectorAll('[data-v]').forEach(i => { const [r, c] = i.dataset.v.split(':').map(Number); const t = i.value.trim().replace(',', '.'); data.series[c].values[r] = t === '' ? null : parseFloat(t); }); const cs = [...m.querySelectorAll('[data-cl],[data-cs]')]; if (cs.length) data.colors = cs.map(i => i.dataset.val || i.value); m.querySelectorAll('[data-in]').forEach(i => { data.dentro[+i.dataset.in] = i.value; }); };
       const live = () => { read(); HC.builders[id](false, JSON.parse(JSON.stringify(data))); };
@@ -218,6 +219,11 @@
         if (b.classList.contains('msw')) { m.querySelectorAll('.msw-pop').forEach(x => x.remove()); const pop = document.createElement('div'); pop.className = 'msw-pop'; pop.innerHTML = HC.COLORES.map(c => `<button data-pick="${c}" style="background:${c}" title="${c}"></button>`).join(''); m.appendChild(pop); const rr = b.getBoundingClientRect(); pop.style.left = Math.min(innerWidth - 200, rr.left) + 'px'; pop.style.top = Math.min(innerHeight - 150, rr.bottom + 6) + 'px'; pop._sw = b; return; }
         if (b.dataset.pick) { const pop = b.closest('.msw-pop'); setSw(pop._sw, b.dataset.pick); pop.remove(); live(); return; }
         if (b.dataset.del != null) { read(); const i = +b.dataset.del; data.labels.splice(i, 1); data.series.forEach(s => s.values.splice(i, 1)); if (cm === 'label' && data.colors) data.colors.splice(i, 1); if (data.dentro) data.dentro.splice(i, 1); render(); live(); }
+        else if (b.dataset.m === 'sadd') { read(); data.series.push({ name: 'Serie ' + (data.series.length + 1), values: data.labels.map(() => 0) }); render(); live(); }
+        else if (b.dataset.m === 'sdel') { read(); if (data.series.length > 1) data.series.pop(); render(); live(); }
+        else if (b.dataset.m === 'paste') { const go = t => { const g = HC.parseGrid(t); if (!g) { DECK.toast('No se reconocieron los datos: copie desde Excel incluyendo la fila de encabezados', 4200); return; } data.labels = g.labels; data.series = g.series; if (data.dentro) data.dentro = g.labels.map(() => ''); if (cm === 'label' && data.colors) data.colors = g.labels.map((_, i) => data.colors[i] || dc[i % dc.length]); render(); live(); DECK.toast('Datos pegados: ' + g.labels.length + ' filas · ' + g.series.length + ' series', 2400); };
+          const ask = () => { const v = prompt('Pegue aquí las celdas copiadas de Excel (Ctrl+V) y pulse Aceptar.\nPrimera fila: nombres de las series · primera columna: etiquetas'); if (v) go(v); };
+          if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => HC.parseGrid(t) ? go(t) : ask(), ask); else ask(); }
         else if (b.dataset.m === 'add') { read(); data.labels.push('Nuevo'); data.series.forEach(s => s.values.push(0)); render(); live(); }
         else if (b.dataset.m === 'cancel') { m.classList.remove('on'); HC.builders[id](false); }
         else if (b.dataset.m === 'reset') { delete DECK.store.charts[id]; DECK.persist(); m.classList.remove('on'); HC.builders[id](false); DECK.toast('Datos originales restablecidos'); }
@@ -230,4 +236,97 @@
         x.fillStyle = color; x.font = '800 19px Montserrat'; if (horizontal) { x.textAlign = 'center'; x.fillText(label, p, a.top - 14); } else { x.textAlign = 'left'; x.textBaseline = 'middle'; const parts = String(label).split('|'); parts.forEach((t, k) => x.fillText(t, a.right + 14, p + (k - (parts.length - 1) / 2) * 24)); } x.restore(); } };
     }
   };
+  /* ================= 10 gráficos más (25 en total) =================
+     pareto, cascada, dispersión, burbujas, embudo, mapa de calor, mapa de árbol, área apilada, viñeta (real vs meta) e histograma.
+     Usan el mismo formato de datos {labels, series:[{name, values}]} y se editan en «✎ Datos del gráfico». */
+  Object.assign(HC.KINDS, { pareto: ['⫽', 'Pareto (80/20)'], waterfall: ['⧉', 'Cascada'], scatter: ['⁘', 'Dispersión'], bubble: ['◌', 'Burbujas'], funnel: ['⏷', 'Embudo'], heatmap: ['▩', 'Mapa de calor'], treemap: ['▧', 'Mapa de árbol'], stackarea: ['◮', 'Área apilada'], bullet: ['⊢', 'Real vs meta (viñeta)'], histogram: ['▙', 'Histograma'] });
+  HC.LABEL_KINDS = ['donut', 'pie', 'polar', 'split', 'waffle', 'gauge', 'funnel', 'treemap'];
+  const easeT = (c, key, ms) => { if (c.config.options.animation === false) return 1; if (!c[key]) c[key] = performance.now(); return Math.min(1, (performance.now() - c[key]) / ms); };
+  const rr = (x, px, py, w, h, r) => { r = Math.max(0, Math.min(r, w / 2, h / 2)); x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
+  const fitTxt = (x, t, w) => { t = String(t == null ? '' : t); if (x.measureText(t).width <= w) return t; while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; };
+  // mapa de calor: filas = series, columnas = etiquetas; color más intenso = valor más alto
+  Chart.register({ id: 'hcHeat', afterDraw(c) { const o = c.config.options.hcHeat; if (!o) return; const a = c.chartArea || { left: 0, top: 0, right: c.width, bottom: c.height }, x = c.ctx;
+    const R = o.rows.length, K = o.cols.length; if (!R || !K) return; const all = o.rows.flatMap(r => r.values.map(v => +v || 0)), mx = Math.max(1, ...all), mn = Math.min(0, ...all);
+    const lw = Math.min(260, (a.right - a.left) * .22), th = 44, gw = (a.right - a.left - lw) / K, gh = (a.bottom - a.top - th) / R, t = easeT(c, '$hcH0', 1200);
+    x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
+    o.cols.forEach((l, j) => { x.font = `700 ${Math.min(18, gw * .2)}px Montserrat, sans-serif`; x.fillStyle = '#4c4a46'; x.fillText(fitTxt(x, l, gw - 6), a.left + lw + gw * (j + .5), a.top + th / 2); });
+    o.rows.forEach((r, i) => { const y = a.top + th + i * gh; x.textAlign = 'right'; x.font = `800 ${Math.min(20, gh * .3)}px Montserrat, sans-serif`; x.fillStyle = '#1a1917'; x.fillText(fitTxt(x, r.name, lw - 16), a.left + lw - 14, y + gh / 2); x.textAlign = 'center';
+      o.cols.forEach((_, j) => { const v = r.values[j], k = Math.max(0, Math.min(1, ((+v || 0) - mn) / (mx - mn || 1))), show = Math.min(1, Math.max(0, t * 2 - (i * K + j) / (R * K)));
+        x.globalAlpha = show; x.fillStyle = o.scale ? o.scale(k) : shade(o.color, .92 - k * .92); rr(x, a.left + lw + gw * j + 3, y + 3, gw - 6, gh - 6, 8); x.fill();
+        x.fillStyle = o.scale ? '#1a1917' : (k > .55 ? '#fff' : '#1a1917'); x.font = `900 ${Math.min(26, gh * .36, gw * .3)}px Montserrat, sans-serif`; if (v != null && v !== '') x.fillText((+v).toLocaleString('es-PE') + (o.pct ? '%' : ''), a.left + lw + gw * (j + .5), y + gh / 2); x.globalAlpha = 1; }); });
+    x.restore(); if (t < 1) requestAnimationFrame(() => { try { c.draw(); } catch (e) { } }); } });
+  // mapa de árbol: rectángulos proporcionales al valor (algoritmo «squarify»)
+  function squarify(items, X, Y, W, H) { const out = [], tot = items.reduce((s, i) => s + i.v, 0); if (!tot || W <= 0 || H <= 0) return out; const sc = W * H / tot; let rest = items.map(i => Object.assign({}, i, { a: i.v * sc }));
+    const worst = (row, w) => { const s = row.reduce((p, q) => p + q.a, 0), mx = Math.max(...row.map(r => r.a)), mn = Math.min(...row.map(r => r.a)); return Math.max(w * w * mx / (s * s), s * s / (w * w * mn)); };
+    while (rest.length) { const w = Math.min(W, H); const row = [rest[0]]; let k = 1; while (k < rest.length && worst(row.concat(rest[k]), w) <= worst(row, w)) row.push(rest[k++]);
+      const s = row.reduce((p, q) => p + q.a, 0); if (W >= H) { const cw = s / H; let yy = Y; row.forEach(r => { const hh = r.a / cw; out.push(Object.assign(r, { x: X, y: yy, w: cw, h: hh })); yy += hh; }); X += cw; W -= cw; }
+      else { const ch = s / W; let xx = X; row.forEach(r => { const ww = r.a / ch; out.push(Object.assign(r, { x: xx, y: Y, w: ww, h: ch })); xx += ww; }); Y += ch; H -= ch; } rest = rest.slice(k); }
+    return out; }
+  Chart.register({ id: 'hcTree', afterDraw(c) { const o = c.config.options.hcTree; if (!o) return; const a = c.chartArea || { left: 0, top: 0, right: c.width, bottom: c.height }, x = c.ctx;
+    const items = o.labels.map((l, i) => ({ l, v: Math.max(0, +o.values[i] || 0), c: o.colors[i % o.colors.length] })).filter(i => i.v > 0).sort((p, q) => q.v - p.v), tot = items.reduce((s, i) => s + i.v, 0);
+    const rects = squarify(items, a.left, a.top, a.right - a.left, a.bottom - a.top), t = easeT(c, '$hcT1', 1300); x.save();
+    rects.forEach((r, i) => { const p = Math.min(1, Math.max(0, t * 1.8 - i * .08)), e = 1 - Math.pow(1 - p, 3), w = Math.max(0, (r.w - 6) * e), h = Math.max(0, (r.h - 6) * e), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      x.globalAlpha = p; x.fillStyle = r.c; rr(x, cx - w / 2, cy - h / 2, w, h, 10); x.fill();
+      if (p > .6 && r.w > 70 && r.h > 50) { x.fillStyle = lum(r.c) > .62 ? '#1a1917' : '#fff'; x.textAlign = 'left'; x.textBaseline = 'top'; const fs = Math.max(13, Math.min(40, r.w * .12, r.h * .26));
+        x.font = `900 ${fs}px Montserrat, sans-serif`; x.fillText(r.v.toLocaleString('es-PE') + (o.pct ? ' %' : ''), r.x + 16, r.y + 14);
+        x.font = `700 ${Math.max(12, fs * .5)}px Montserrat, sans-serif`; x.fillText(fitTxt(x, r.l, r.w - 30), r.x + 16, r.y + 20 + fs); if (!o.pct && r.h > fs * 2.6) x.fillText(Math.round(r.v / tot * 1000) / 10 + ' %', r.x + 16, r.y + 26 + fs * 1.6); } });
+    x.restore(); if (t < 1) requestAnimationFrame(() => { try { c.draw(); } catch (e) { } }); } });
+  // viñeta: marca de la meta sobre cada barra
+  Chart.register({ id: 'hcBullet', afterDatasetsDraw(c) { const o = c.config.options.hcBullet; if (!o) return; const m = c.getDatasetMeta(0), sx = c.scales.x, x = c.ctx; if (!sx) return; x.save();
+    o.meta.forEach((v, i) => { const el = m.data[i]; if (!el || v == null || v === '') return; const p = sx.getPixelForValue(+v), h = (el.height || 40) * 1.5; x.fillStyle = '#1a1917'; x.fillRect(p - 4, el.y - h / 2, 8, h);
+      x.font = '800 15px Montserrat, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'bottom'; x.fillText('Meta ' + (+v).toLocaleString('es-PE') + (o.pct ? '%' : ''), p, el.y - h / 2 - 4); }); x.restore(); } });
+
+  HC.maker2 = function (kind, d, C, perLabel, fmt, pc) {
+    const S0 = (d.series[0] || { values: [] }).values.map(v => +v || 0), base = { maintainAspectRatio: false, hcRaw: true, hcStackTotal: false };
+    const leg = on => ({ display: on, position: 'top', labels: { font: { size: 17, weight: '700' } } });
+    const canvasOnly = extra => ({ type: 'bar', data: { labels: [], datasets: [] }, options: Object.assign({ maintainAspectRatio: false, hcShadow: false, layout: { padding: 10 }, plugins: { legend: { display: false }, tooltip: { enabled: false }, datalabels: { display: false } }, scales: { x: { display: false }, y: { display: false } } }, extra) });
+    if (kind === 'pareto') { // barras de mayor a menor + % acumulado (línea) con la marca del 80 %
+      const idx = S0.map((v, i) => i).sort((a, b) => S0[b] - S0[a]), v = idx.map(i => S0[i]), L = idx.map(i => d.labels[i]), tot = v.reduce((a, b) => a + b, 0); let acc = 0; const cum = v.map(x => (acc += x, tot ? Math.round(acc / tot * 1000) / 10 : 0));
+      const c2 = C[1 % C.length] === C[0] ? '#1a1917' : C[1 % C.length];
+      const ref = { id: 'p80', afterDatasetsDraw(ch) { const s = ch.scales.y1, a = ch.chartArea, x = ch.ctx; if (!s) return; const p = s.getPixelForValue(80); x.save(); x.strokeStyle = '#d23c3c'; x.lineWidth = 2; x.setLineDash([10, 7]); x.beginPath(); x.moveTo(a.left, p); x.lineTo(a.right, p); x.stroke(); x.setLineDash([]); x.fillStyle = '#d23c3c'; x.font = '800 16px Montserrat'; x.textAlign = 'right'; x.fillText('80 %', a.right - 4, p - 8); x.restore(); } };
+      return { type: 'bar', plugins: [ref], data: { labels: L, datasets: [
+        { type: 'bar', label: d.series[0].name, data: v, backgroundColor: C[0], order: 2, borderRadius: 8, yAxisID: 'y', datalabels: { display: true, anchor: 'end', align: 'top', color: '#1a1917', font: { weight: '800', size: 18 }, formatter: x => fmt(x) + pc } },
+        { type: 'line', label: '% acumulado', data: cum, borderColor: c2, backgroundColor: c2, yAxisID: 'y1', order: 1, fill: false, borderWidth: 4, tension: .2, pointRadius: 6, pointBackgroundColor: c2, datalabels: { display: true, anchor: 'end', align: 'top', color: c2, font: { weight: '800', size: 15 }, formatter: x => fmt(x) + ' %' } }] },
+        options: Object.assign({}, base, { layout: { padding: { top: 34, right: 20 } }, plugins: { legend: leg(true) }, scales: { x: HC.axis({ grid: { display: false } }), y: HC.axis({ beginAtZero: true }), y1: HC.axis({ position: 'right', min: 0, max: 100, grid: { display: false }, ticks: { callback: x => x + ' %', font: { size: 16, weight: '600' } } }) } }) };
+    }
+    if (kind === 'waterfall') { // el primer valor es el punto de partida; los demás suman o restan; al final, el total
+      let run = 0; const bars = S0.map((v, i) => { const a = i ? run : 0; run = i ? run + v : v; return [a, run]; }), L = d.labels.concat(d.totalLabel || 'Total'); bars.push([0, run]);
+      const cols = bars.map((b, i) => i === 0 || i === bars.length - 1 ? C[0] : (b[1] >= b[0] ? '#1f9d5c' : '#d23c3c'));
+      return { type: 'bar', data: { labels: L, datasets: [{ label: d.series[0].name, data: bars, backgroundColor: cols, borderRadius: 6, borderSkipped: false,
+        datalabels: { display: true, anchor: 'end', align: 'top', color: '#1a1917', font: { weight: '800', size: 18 }, formatter: (b, c) => { const i = c.dataIndex, last = i === bars.length - 1; const v = i === 0 || last ? b[1] : b[1] - b[0]; return (i && !last && v > 0 ? '+' : '') + fmt(v) + pc; } } }] },
+        options: Object.assign({}, base, { layout: { padding: { top: 34, right: 20 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmt(c.raw[1] - c.raw[0])}${pc}` } } }, scales: { x: HC.axis({ grid: { display: false } }), y: HC.axis({ beginAtZero: true }) } }) };
+    }
+    if (kind === 'scatter' || kind === 'bubble') { // X = primera serie, Y = segunda, tamaño = tercera (burbujas)
+      const X = d.series[0] ? d.series[0].values : [], Y = d.series[1] ? d.series[1].values : X.map((_, i) => i + 1), Z = d.series[2] ? d.series[2].values.map(v => +v || 0) : [], zm = Math.max(1, ...Z);
+      const pts = d.labels.map((l, i) => ({ x: +X[i] || 0, y: +Y[i] || 0, r: kind === 'bubble' ? 10 + 40 * Math.sqrt((Z[i] || 0) / zm) : 11, l }));
+      return { type: kind, data: { datasets: [{ label: (d.series[1] || d.series[0] || {}).name || '', data: pts, backgroundColor: pts.map((_, i) => (kind === 'bubble' ? perLabel[i] : C[0]) + 'cc'), borderColor: pts.map((_, i) => kind === 'bubble' ? perLabel[i] : C[0]), borderWidth: 3, pointRadius: 11, pointHoverRadius: 14,
+        datalabels: { display: true, anchor: kind === 'bubble' ? 'center' : 'end', align: kind === 'bubble' ? 'center' : 'top', offset: 6, color: kind === 'bubble' ? '#fff' : '#1a1917', textStrokeColor: 'rgba(0,0,0,.35)', textStrokeWidth: kind === 'bubble' ? 3 : 0, font: { weight: '800', size: 16 }, formatter: p => p.l } }] },
+        options: Object.assign({}, base, { layout: { padding: { top: 40, right: 40 } }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.raw.l}: ${(d.series[0] || {}).name || 'X'} ${fmt(c.raw.x)} · ${(d.series[1] || {}).name || 'Y'} ${fmt(c.raw.y)}` + (Z.length ? ` · ${(d.series[2] || {}).name} ${fmt(Z[c.dataIndex])}` : '') } } },
+          scales: { x: HC.axis({ type: 'linear', title: { display: true, text: (d.series[0] || {}).name || '', font: { size: 17, weight: '800' } } }), y: HC.axis({ beginAtZero: true, title: { display: !!d.series[1], text: (d.series[1] || {}).name || '', font: { size: 17, weight: '800' } } }) } }) };
+    }
+    if (kind === 'funnel') { // embudo: barras centradas de mayor a menor, con % respecto a la primera etapa
+      const first = S0[0] || 1, mx = Math.max(1, ...S0);
+      return { type: 'bar', data: { labels: d.labels, datasets: [{ label: d.series[0].name, data: S0.map(v => [-v / 2, v / 2]), backgroundColor: perLabel, borderRadius: 8, borderSkipped: false, barPercentage: .92, categoryPercentage: 1,
+        datalabels: { display: true, anchor: 'center', align: 'center', color: '#fff', textStrokeColor: 'rgba(0,0,0,.3)', textStrokeWidth: 3, textAlign: 'center', font: { weight: '900', size: 22 }, formatter: (b, c) => fmt(S0[c.dataIndex]) + pc + (c.dataIndex && !d.pct ? '  ·  ' + Math.round(S0[c.dataIndex] / first * 1000) / 10 + ' %' : '') } }] },
+        options: Object.assign({}, base, { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${fmt(S0[c.dataIndex])}${pc}` } } }, scales: { x: { display: false, min: -mx / 2, max: mx / 2 }, y: HC.axis({ grid: { display: false }, ticks: { font: { size: 19, weight: '800' }, color: '#1a1917' } }) } }) };
+    }
+    if (kind === 'heatmap') return canvasOnly({ hcHeat: { cols: d.labels, rows: d.series, color: C[0], pct: !!d.pct, scale: d.riesgo ? k => k < .34 ? '#82c9a0' : k < .67 ? '#f6c343' : '#f19c9c' : null } });
+    if (kind === 'treemap') return canvasOnly({ hcTree: { labels: d.labels, values: S0, colors: perLabel, pct: !!d.pct } });
+    if (kind === 'stackarea') return { type: 'line', data: { labels: d.labels, datasets: d.series.map((s, i) => { const c = C[i % C.length]; return { label: s.name, data: s.values, fill: i ? '-1' : 'origin', hcSolid: true, borderColor: c, backgroundColor: c + 'aa', borderWidth: 3, tension: .35, pointRadius: 5, pointBackgroundColor: c, datalabels: { display: false } }; }) },
+      options: Object.assign({}, base, { plugins: { legend: leg(true) }, scales: { x: HC.axis({ grid: { display: false } }), y: HC.axis({ stacked: true, beginAtZero: true }) } }) };
+    if (kind === 'bullet') { // real (barra) contra la meta (marca negra); verde si llega a la meta, rojo si no
+      const meta = d.series[1] ? d.series[1].values : [], mx = Math.max(+d.max || 0, ...S0, ...meta.map(v => +v || 0)) * 1.12 || 100;
+      return { type: 'bar', data: { labels: d.labels, datasets: [{ label: d.series[0].name, data: S0, backgroundColor: S0.map((v, i) => meta[i] == null || meta[i] === '' ? C[0] : v >= +meta[i] ? '#1f9d5c' : '#d23c3c'), borderRadius: 8, borderSkipped: false, barPercentage: .55,
+        datalabels: { display: true, anchor: 'end', align: 'right', offset: 8, color: '#1a1917', font: { weight: '900', size: 20 }, formatter: x => fmt(x) + pc } }] },
+        options: Object.assign({}, base, { indexAxis: 'y', layout: { padding: { top: 30, right: 80 } }, hcBullet: { meta, pct: !!d.pct }, plugins: { legend: { display: false } }, scales: { x: HC.axis({ beginAtZero: true, max: d.pct ? Math.max(100, Math.ceil(mx)) : Math.ceil(mx), grid: { display: true } }), y: HC.axis({ grid: { display: false }, ticks: { font: { size: 19, weight: '800' }, color: '#1a1917' } }) } }) };
+    }
+    if (kind === 'histogram') return { type: 'bar', data: { labels: d.labels, datasets: [{ label: d.series[0].name, data: S0, backgroundColor: C[0], borderColor: '#fff', borderWidth: 2, borderRadius: 2, barPercentage: 1, categoryPercentage: 1,
+      datalabels: { display: true, anchor: 'end', align: 'top', color: '#1a1917', font: { weight: '800', size: 18 }, formatter: x => fmt(x) + pc } }] },
+      options: Object.assign({}, base, { layout: { padding: { top: 34 } }, plugins: { legend: { display: false } }, scales: { x: HC.axis({ grid: { display: false } }), y: HC.axis({ beginAtZero: true }) } }) };
+    return null;
+  };
+  // pegar datos desde Excel (o Google Sheets): primera fila = nombres de las series, primera columna = etiquetas
+  HC.parseGrid = txt => { const rows = String(txt || '').replace(/\r/g, '').split('\n').filter(l => l.trim()).map(l => l.split(l.includes('\t') ? '\t' : l.includes(';') ? ';' : ',').map(c => c.trim()));
+    if (rows.length < 2 || rows[0].length < 2) return null; const num = s => { s = String(s).replace(/\s|%/g, ''); if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(',', '.'); const n = parseFloat(s); return isNaN(n) ? null : n; };
+    const head = rows[0], body = rows.slice(1); return { labels: body.map(r => r[0]), series: head.slice(1).map((n, j) => ({ name: n || 'Serie ' + (j + 1), values: body.map(r => num(r[j + 1])) })) }; };
 })();
