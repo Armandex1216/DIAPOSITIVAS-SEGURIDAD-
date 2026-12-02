@@ -448,7 +448,7 @@
   ui && ui.insertBefore(hbtn, tbtn);
   const dbtn = document.createElement('button'); dbtn.dataset.k = 'dupl'; dbtn.textContent = '⧉ Duplicar'; dbtn.title = 'Duplicar la lámina actual (la copia queda justo después y se edita aparte)';
   dbtn.onclick = e => { e.stopPropagation(); newSlide('dup'); };
-  ui && ui.insertBefore(dbtn, hbtn);
+  // «Duplicar» ya está en la tira de láminas de abajo (⧉ en cada miniatura)
   const ibtn = document.createElement('button'); ibtn.dataset.k = 'img'; ibtn.textContent = '🖼 Imagen'; ibtn.title = 'Agregar una imagen de su PC (también puede pegarla con Ctrl+V o arrastrarla a la lámina)';
   const iinp = document.createElement('input'); iinp.type = 'file'; iinp.accept = 'image/*'; iinp.multiple = true; iinp.hidden = true; document.body.appendChild(iinp);
   iinp.onchange = () => { [...iinp.files].forEach((f, i) => setTimeout(() => D.addImage(f), i * 120)); iinp.value = ''; };

@@ -45,6 +45,8 @@ En el análisis estadístico se eligen los gráficos con «Agregar a la presenta
 Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos del gráfico») y un recuadro con su lectura.
 
 ## Editor Pro (diciembre 2026)
+- **⌂ Menú** (arriba en la barra derecha): guarda en la nube y vuelve al menú con todas las presentaciones.
+- La **tira de láminas** de abajo (en modo edición) reemplaza a «▦ Láminas» y «⧉ Duplicar»: clic para ir, arrastrar para ordenar, 🚫/👁 ocultar o mostrar, ⧉ duplicar y 🗑 eliminar. La tecla O sigue abriendo la vista de todas las láminas.
 - **T Texto**: pulse «T Texto» y haga clic en cualquier punto de la lámina; ahí aparece el cuadro.
 - **Copiar formato (brocha)**: 🖌 en el panel del elemento o **Ctrl+Shift+C**; luego clic en otro elemento (o **Ctrl+Shift+V**). En un texto seleccionado también funciona (🖌 / 📋 en la barra de texto).
 - **Varios a la vez**: Shift + clic o arrastrar un recuadro en un espacio vacío; se mueven juntos y la barra **Alinear** los alinea, distribuye o iguala de tamaño. Guías rojas al alinear con otros elementos.

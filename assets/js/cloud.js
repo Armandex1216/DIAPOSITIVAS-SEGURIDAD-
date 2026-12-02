@@ -106,6 +106,7 @@
     } catch (e) { console.warn(e); paint('err'); if (navigator.onLine) { D.toast('No se pudo guardar en la nube (' + String((e && (e.message || e.code)) || e).slice(0, 80) + '); queda guardado en este equipo y se reintentará', 5000); setTimeout(push, 15000); } else D.toast('Sin internet: los cambios quedan en este equipo y se suben solos al volver la conexión', 4000); }
     busy = false; if (again) { again = false; push(); }
   }
+  D.guardarYa = () => { clearTimeout(t); return push(); }; // para «← Presentaciones»: sube los cambios antes de salir
   D.onPersist = () => { localStorage.setItem(DIRTY, '1'); if (!user) return; clearTimeout(t); t = setTimeout(push, 2500); }; // se juntan los cambios seguidos en un solo guardado
   addEventListener('online', () => { paint(); if (user && localStorage.getItem(DIRTY)) push(); });
   addEventListener('offline', () => paint('err')); if (!navigator.onLine) setTimeout(() => paint('err'), 0);

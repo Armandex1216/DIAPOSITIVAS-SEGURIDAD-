@@ -571,3 +571,8 @@ body.printing .btn-presentar{display:none!important}
 .fcd.v-alert .fc-body{font:600 30px/1.4 Montserrat,sans-serif;color:#1a1917}
 .fcd.v-plain .fc-title{font-size:34px}
 .slide.dark .fcd .fc-body{color:#4c4a46}.slide.dark .fcd.v-alert .fc-body,.slide.dark .fcd .fc-title{color:#1a1917}
+
+/* volver al menú de presentaciones: primer botón de la barra derecha */
+.ui .ui-home{background:var(--gold);color:#1a1917;font-weight:800;margin-bottom:4px}
+.ui .ui-home:hover{background:#e8c97f}
+.filmstrip .fs-it.off .fs-th{opacity:.45;filter:grayscale(1)}
