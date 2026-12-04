@@ -83,17 +83,21 @@ h1 span{color:#c39531}
 <script src="data/nube.js?v=1" onerror="void 0"></script>
 <script>
 (function () {
-  const C = window.CATALOGO || [], P = window.PLANTILLAS || { blanco: { nombre: 'En blanco', archivo: 'blanco.html', titulo: 'Nueva presentación' } }, N = window.NUBE || {}, $ = s => document.querySelector(s), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const BASE = window.CATALOGO || []; let C = BASE.slice(); const P = window.PLANTILLAS || { blanco: { nombre: 'En blanco', archivo: 'blanco.html', titulo: 'Nueva presentación' } }, N = window.NUBE || {}, $ = s => document.querySelector(s), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const api = (path, opt = {}) => fetch(N.url + '/rest/v1/' + path, Object.assign({}, opt, { headers: Object.assign({ apikey: N.key, Authorization: 'Bearer ' + N.key, 'Content-Type': 'application/json' }, opt.headers || {}) })).then(async r => { if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.json().catch(() => null); });
   const cloud = !!(N.url && N.key);
-  let DECKS = []; try { DECKS = JSON.parse(localStorage.getItem('decks-cache') || '[]'); } catch (e) { }
+  let DECKS = [], FOLD = [], FORMATO = {}; try { DECKS = JSON.parse(localStorage.getItem('decks-cache') || '[]'); FORMATO = JSON.parse(localStorage.getItem('formatos-cache') || '{}'); } catch (e) { }
+  // carpetas creadas desde «＋ Nueva carpeta»: filas de diapo_decks con carpeta = '_carpetas' (titulo = nombre, plantilla = plantilla base)
+  const armar = () => { FOLD = DECKS.filter(d => d.carpeta === '_carpetas'); DECKS = DECKS.filter(d => d.carpeta !== '_carpetas');
+    C = BASE.concat(FOLD.sort((a, b) => String(a.creado || '').localeCompare(String(b.creado || ''))).map(r => ({ id: r.id, nombre: r.titulo, plantilla: P[r.plantilla] ? r.plantilla : 'blanco', portada: '', items: [], propia: true }))); };
+  armar();
   const fdate = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${dd}/${m}/${y}`; };
   const dayName = d => d ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(d + 'T12:00:00').getDay()] : '';
   const itemsOf = f => [...DECKS.filter(d => d.carpeta === f.id).map(d => ({ titulo: d.titulo, fecha: d.fecha ? dayName(d.fecha)[0].toUpperCase() + dayName(d.fecha).slice(1) + ' ' + fdate(d.fecha) : '', archivo: (P[d.plantilla] || P.blanco).archivo + '?d=' + encodeURIComponent(d.id), deck: d.id, cloud: d, laminas: (P[d.plantilla] || {}).laminas, portada: f.portada || 'assets/img/portada.jpg' })), ...f.items];
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const n = f => { const k = itemsOf(f).length; return k === 1 ? '1 elemento' : k + ' elementos'; };
   const folder = f => { const has = itemsOf(f).length; return `<a class="fd ${has ? '' : 'empty'}" href="#${f.id}"><div class="ico"><div class="back"></div><div class="ph ${f.portada && has ? '' : 'doc'}" style="${f.portada && has ? `background-image:url(${f.portada})` : ''}"></div><div class="front"></div></div><div><h3>${esc(f.nombre)}</h3><p>${n(f)}</p></div></a>`; };
-  const deck = d => `<div class="dkw"><a class="dk" href="${d.archivo}"><div class="th" style="background-image:url(${d.portada || 'assets/img/portada.jpg'})"><b><span>${esc(d.fecha)}</span>${esc(d.titulo)}</b></div><div class="in"><div><h3>${esc(d.titulo)}</h3><p>${esc(d.fecha)}${d.laminas ? ' · ' + d.laminas + ' láminas' : ''}</p></div><span class="go">Abrir ▶</span></div></a>${d.cloud ? `<button class="dk-menu" data-menu="${esc(d.deck)}" title="Opciones">⋯</button>` : ''}</div>`;
+  const deck = d => `<div class="dkw"><a class="dk" href="${d.archivo}"><div class="th" style="background-image:url(${d.portada || 'assets/img/portada.jpg'})">${d.cloud && FORMATO[d.cloud.carpeta] === d.deck ? '<i class="fmt-star" title="Formato de la carpeta: las nuevas presentaciones parten de esta">⭐ Formato</i>' : ''}<b><span>${esc(d.fecha)}</span>${esc(d.titulo)}</b></div><div class="in"><div><h3>${esc(d.titulo)}</h3><p>${esc(d.fecha)}${d.laminas ? ' · ' + d.laminas + ' láminas' : ''}</p></div><span class="go">Abrir ▶</span></div></a>${d.cloud ? `<button class="dk-menu" data-menu="${esc(d.deck)}" title="Opciones">⋯</button>` : ''}</div>`;
   const newCard = f => `<button class="dk dk-new" data-new="${f.id}"><div class="plus">＋</div><h3>Nueva presentación</h3><p>Plantilla: ${esc((P[f.plantilla] || P.blanco).nombre)}</p></button>`;
   function render() {
     const path = decodeURIComponent(location.hash.slice(1)).split('&')[0].split('/'), id = path[0], f = C.find(x => x.id === id), q = $('#q').value.trim().toLowerCase();
@@ -109,7 +113,7 @@ h1 span{color:#c39531}
         $('#view').innerHTML = `<div class="decks">${newCard(f)}${all.filter(d => raw(d).startsWith(y + '-' + mo)).sort((a, b) => raw(b).localeCompare(raw(a))).map(deck).join('')}</div>`; }
       $('#crumb').innerHTML = crumb;
     } else if (f) {
-      $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span><span>${esc(f.nombre)}</span>`; $('#ttl').innerHTML = esc(f.nombre);
+      $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span><span>${esc(f.nombre)}</span>`; $('#ttl').innerHTML = esc(f.nombre) + (f.propia ? ` <button class="fd-edit" data-fedit="${esc(f.id)}" title="Renombrar o eliminar esta carpeta">✎ Carpeta</button>` : '');
       $('#view').innerHTML = `<div class="decks">${newCard(f)}${itemsOf(f).map(deck).join('')}</div>`;
     } else if (q) {
       const fs = C.filter(x => x.nombre.toLowerCase().includes(q)), ds = C.flatMap(itemsOf).filter(d => (d.titulo + ' ' + d.fecha).toLowerCase().includes(q));
@@ -117,7 +121,7 @@ h1 span{color:#c39531}
       $('#view').innerHTML = (fs.length ? `<div class="grid">${fs.map(folder).join('')}</div>` : '') + (ds.length ? `<div class="decks" style="margin-top:30px">${ds.map(deck).join('')}</div>` : '') || `<div class="none">No se encontró nada.</div>`;
     } else {
       $('#crumb').innerHTML = `<span>Inicio</span>`; $('#ttl').innerHTML = `Carpetas de <span>presentaciones</span>`;
-      $('#view').innerHTML = `<div class="grid">${C.map(folder).join('')}</div>`;
+      $('#view').innerHTML = `<div class="grid">${C.map(folder).join('')}<button class="fd fd-new" data-newfolder title="Crear una carpeta para una reunión nueva"><div class="plus">＋</div><div><h3>Nueva carpeta</h3><p>Para una reunión o presentación nueva</p></div></button></div>`;
     }
   }
   // presentaciones creadas sin internet: se registran en la nube al volver la conexión
@@ -128,7 +132,9 @@ h1 span{color:#c39531}
   async function loadDecks() {
     await subirPendientes().catch(() => { });
     if (!cloud) return;
-    try { DECKS = await api('diapo_decks?borrado=eq.false&select=*&order=fecha.desc.nullslast,creado.desc') || []; localStorage.setItem('decks-cache', JSON.stringify(DECKS)); render(); } catch (e) { console.warn('Sin conexión: se muestran las presentaciones guardadas en este equipo', e); }
+    try { DECKS = await api('diapo_decks?borrado=eq.false&select=*&order=fecha.desc.nullslast,creado.desc') || []; localStorage.setItem('decks-cache', JSON.stringify(DECKS)); armar();
+      try { const fr = await api('diapo_cambios?deck_id=like._formato:*&select=deck_id,data') || []; FORMATO = Object.fromEntries(fr.map(r => [r.deck_id.slice(9), (r.data || {}).deck]).filter(x => x[1])); localStorage.setItem('formatos-cache', JSON.stringify(FORMATO)); } catch (e) { }
+      render(); } catch (e) { console.warn('Sin conexión: se muestran las presentaciones guardadas en este equipo', e); }
   }
   /* ---------- crear presentación ---------- */
   const nextDay = dow => { const d = new Date(); d.setHours(12); if (dow == null) return d.toISOString().slice(0, 10); if (dow === 'm') { d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); } const add = (dow - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); return d.toISOString().slice(0, 10); };
@@ -141,10 +147,10 @@ h1 span{color:#c39531}
       <label>Título<input name="t" required maxlength="120"></label>
       <label class="chk"><input type="checkbox" name="copy" checked> Copiar el contenido de la última presentación de esta carpeta (tablas, textos e imágenes) para solo actualizarla</label>
       <p class="nerr"></p><div class="nacts"><button type="button" data-x>Cancelar</button><button type="button" data-cero title="Una presentación sin contenido para diseñarla desde cero (se abre en modo edición)">＋ Vacía (desde cero)</button><button type="button" data-traer title="Con la plantilla elegida arriba (p. ej. Reunión GUM): su portada y fecha de siempre, y el contenido del PPT o de Claude con el encabezado, letras y animaciones de la plantilla">📥 Desde un PPT o de Claude</button><button class="ok">Crear y abrir</button></div></form>`;
-    const fm = $('form', m), sync = () => { const pl = P[fm.p.value] || P.blanco; fm.fecha.value = fm.fecha.value || nextDay(pl.dia); fm.t.value = `${pl.titulo} · ${fdate(fm.fecha.value)}`; };
-    fm.p.onchange = () => { fm.fecha.value = ''; sync(); }; fm.fecha.onchange = () => { const pl = P[fm.p.value] || P.blanco; fm.t.value = `${pl.titulo} · ${fdate(fm.fecha.value)}`; }; sync();
-    const prev = itemsOf(f).sort((a, b) => ((b.cloud || {}).fecha || '').localeCompare((a.cloud || {}).fecha || ''))[0]; if (prev && f.plantilla === 'diario') fm.copy.checked = false; if (!prev) { fm.copy.checked = false; fm.copy.closest('label').style.display = 'none'; }
-    const copyTxt = () => { const lab = fm.copy.closest('label'); lab.lastChild.textContent = fm.p.value === 'diario' ? ' Copiar los textos del último reporte diario (responsables, tabla de hallazgos, etc.). Las fotos no se copian: cada día se ponen las nuevas.' : fm.p.value === 'gum' ? ' Copiar los acuerdos y pedidos del CSST (y textos) de la última GUM para solo actualizarlos. La GUM empieza con portada, momento ambiental, índices por unidad, pedidos del CSST del mes, campaña del mes y cierre; los gráficos de Safety HOC se agregan después.' : ' Copiar el contenido de la última presentación de esta carpeta (tablas, textos e imágenes) para solo actualizarla'; };
+    const base = pl => f.propia ? f.nombre.charAt(0) + f.nombre.slice(1).toLowerCase() : pl.titulo, fm = $('form', m), sync = () => { const pl = P[fm.p.value] || P.blanco; fm.fecha.value = fm.fecha.value || nextDay(pl.dia); fm.t.value = `${base(pl)} · ${fdate(fm.fecha.value)}`; };
+    fm.p.onchange = () => { fm.fecha.value = ''; sync(); }; fm.fecha.onchange = () => { const pl = P[fm.p.value] || P.blanco; fm.t.value = `${base(pl)} · ${fdate(fm.fecha.value)}`; }; sync();
+    const prev = itemsOf(f).find(d => d.cloud && d.deck === FORMATO[f.id]) || itemsOf(f).sort((a, b) => ((b.cloud || {}).fecha || '').localeCompare((a.cloud || {}).fecha || ''))[0]; if (prev && f.plantilla === 'diario') fm.copy.checked = false; if (!prev) { fm.copy.checked = false; fm.copy.closest('label').style.display = 'none'; }
+    const copyTxt = () => { const lab = fm.copy.closest('label'); lab.lastChild.textContent = fm.p.value === 'diario' ? ' Copiar los textos del último reporte diario (responsables, tabla de hallazgos, etc.). Las fotos no se copian: cada día se ponen las nuevas.' : fm.p.value === 'gum' ? ' Copiar los acuerdos y pedidos del CSST (y textos) de la última GUM para solo actualizarlos. La GUM empieza con portada, momento ambiental, índices por unidad, pedidos del CSST del mes, campaña del mes y cierre; los gráficos de Safety HOC se agregan después.' : prev && FORMATO[f.id] === prev.deck ? ` Usar el formato de la carpeta (⭐ «${prev.titulo}»): mismas láminas, títulos, tablas y diseño, para solo actualizarlo` : ' Copiar el formato y el contenido de la última presentación de esta carpeta (láminas, títulos, tablas, textos e imágenes) para solo actualizarla'; };
     const LIMPIAS = ['gum', 'riesgos-corp']; const defCopy = () => { fm.copy.checked = !LIMPIAS.includes(fm.p.value); };
     fm.p.addEventListener('change', copyTxt); fm.p.addEventListener('change', defCopy); copyTxt(); defCopy();
     // desde un PPT o de Claude: con la plantilla elegida (portada con su nombre y la fecha de la reunión de siempre)
@@ -187,12 +193,37 @@ h1 span{color:#c39531}
   function menu(id, btn) {
     const d = DECKS.find(x => x.id === id); if (!d) return; const m = $('#nmodal');
     m.innerHTML = `<form class="nbox"><h3>${esc(d.titulo)}</h3><label>Título<input name="t" value="${esc(d.titulo)}" maxlength="120"></label><label>Fecha<input type="date" name="fecha" value="${d.fecha || ''}"></label><p class="nerr"></p>
+      <label class="chk"><input type="checkbox" name="fmt" ${FORMATO[d.carpeta] === id ? 'checked' : ''}> ⭐ Usar como formato de la carpeta: las presentaciones nuevas de esta carpeta parten de esta (láminas, títulos, tablas y diseño)</label>
       <div class="nacts"><button type="button" class="del" data-del>🗑 Eliminar</button><span style="flex:1"></span><button type="button" data-x>Cancelar</button><button class="ok">Guardar</button></div></form>`;
     m.classList.add('on'); const fm = $('form', m); $('[data-x]', m).onclick = () => m.classList.remove('on');
-    fm.onsubmit = async e => { e.preventDefault(); try { await api(`diapo_decks?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ titulo: fm.t.value.trim(), fecha: fm.fecha.value || null }) }); m.classList.remove('on'); loadDecks(); } catch (ex) { $('.nerr', m).textContent = 'No se pudo guardar.'; } };
+    fm.onsubmit = async e => { e.preventDefault(); try { await api(`diapo_decks?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ titulo: fm.t.value.trim(), fecha: fm.fecha.value || null }) });
+        const era = FORMATO[d.carpeta] === id; if (fm.fmt.checked !== era) await guardarFormato(d.carpeta, fm.fmt.checked ? id : null); m.classList.remove('on'); loadDecks(); } catch (ex) { $('.nerr', m).textContent = 'No se pudo guardar.'; } };
     $('[data-del]', m).onclick = async () => { if (!confirm('¿Eliminar «' + d.titulo + '»? Dejará de aparecer en la carpeta.')) return; try { await api(`diapo_decks?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ borrado: true }) }); m.classList.remove('on'); DECKS = DECKS.filter(x => x.id !== id); render(); loadDecks(); } catch (ex) { $('.nerr', m).textContent = 'No se pudo eliminar.'; } };
   }
+  // formato fijo de una carpeta: fila «_formato:<carpeta>» en diapo_cambios con {deck}
+  async function guardarFormato(carpeta, deckId) { await api('diapo_cambios?on_conflict=deck_id', { method: 'POST', headers: { Prefer: 'return=minimal,resolution=merge-duplicates' }, body: JSON.stringify({ deck_id: '_formato:' + carpeta, data: deckId ? { deck: deckId } : {}, updated_at: new Date().toISOString(), updated_by: 'menu' }) });
+    if (deckId) FORMATO[carpeta] = deckId; else delete FORMATO[carpeta]; localStorage.setItem('formatos-cache', JSON.stringify(FORMATO)); }
+  /* ---------- carpetas nuevas ---------- */
+  const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'carpeta';
+  function folderForm(f) {
+    const m = $('#nmodal');
+    m.innerHTML = `<form class="nbox"><h3>${f ? 'Carpeta' : 'Nueva carpeta'}</h3><p class="nsub">${f ? 'Cambie el nombre o la plantilla base, o elimine la carpeta.' : 'Para una reunión o presentación nueva. Adentro se crean presentaciones vacías (como en Canva) o con un PPT / texto de Claude; la siguiente puede partir del mismo formato.'}</p>
+      <label>Nombre de la carpeta<input name="t" required maxlength="80" value="${f ? esc(f.nombre) : ''}" placeholder="Ej.: REUNIÓN DE CONTRATISTAS"></label>
+      <label>Plantilla base<select name="p">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${k === ((f && f.plantilla) || 'blanco') ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></label>
+      <p class="nerr"></p><div class="nacts">${f ? '<button type="button" class="del" data-fdel>🗑 Eliminar carpeta</button><span style="flex:1"></span>' : ''}<button type="button" data-x>Cancelar</button><button class="ok">${f ? 'Guardar' : 'Crear carpeta'}</button></div></form>`;
+    m.classList.add('on'); const fm = $('form', m); $('[data-x]', m).onclick = () => m.classList.remove('on'); setTimeout(() => fm.t.focus(), 50);
+    fm.onsubmit = async e => { e.preventDefault(); const err = $('.nerr', m), nombre = fm.t.value.trim(); if (!nombre) return; if (!cloud || !navigator.onLine) { err.textContent = 'Se necesita internet para crear carpetas.'; return; }
+      if (!f && C.some(x => x.nombre.trim().toLowerCase() === nombre.toLowerCase())) { err.textContent = 'Ya hay una carpeta con ese nombre.'; return; }
+      err.textContent = 'Guardando…';
+      try { if (f) await api(`diapo_decks?id=eq.${encodeURIComponent(f.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ titulo: nombre, plantilla: fm.p.value }) });
+        else { const id = 'carpeta-' + slug(nombre) + '-' + Math.random().toString(36).slice(2, 6); await api('diapo_decks', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id, carpeta: '_carpetas', plantilla: fm.p.value, titulo: nombre, fecha: null }) }); location.hash = id; }
+        m.classList.remove('on'); await loadDecks(); } catch (ex) { err.textContent = 'No se pudo guardar: ' + String(ex.message || ex).slice(0, 140); } };
+    const del = $('[data-fdel]', m); if (del) del.onclick = async () => { const k = itemsOf(f).length; if (!confirm(k ? `La carpeta «${f.nombre}» tiene ${k} presentación(es). Se ocultará la carpeta y sus presentaciones. ¿Continuar?` : `¿Eliminar la carpeta «${f.nombre}»?`)) return;
+      try { await api(`diapo_decks?id=eq.${encodeURIComponent(f.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ borrado: true }) }); m.classList.remove('on'); location.hash = ''; await loadDecks(); } catch (ex) { $('.nerr', m).textContent = 'No se pudo eliminar.'; } };
+  }
   document.addEventListener('click', e => {
+    const nf = e.target.closest('[data-newfolder]'); if (nf) { e.preventDefault(); folderForm(); return; }
+    const fe = e.target.closest('[data-fedit]'); if (fe) { e.preventDefault(); folderForm(C.find(x => x.id === fe.dataset.fedit)); return; }
     const nb = e.target.closest('[data-new]'); if (nb) { e.preventDefault(); openNew(nb.dataset.new); return; }
     const mb = e.target.closest('[data-menu]'); if (mb) { e.preventDefault(); menu(mb.dataset.menu, mb); return; }
     if (e.target.id === 'nmodal') e.target.classList.remove('on');
@@ -227,6 +258,9 @@ h1 span{color:#c39531}
 </script>
 <script>if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){let had=!!navigator.serviceWorker.controller,done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;const go=()=>window.DECK&&(DECK.hablando||(DECK.editing&&DECK.editing())||(DECK.moving&&DECK.moving())||document.querySelector(".modal.on,.ins-menu.on"))?setTimeout(go,2000):location.reload();go()}});addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}))}</script>
 <script>(function(){ const P = /^\/presentaciones(\/|$)/.test(location.pathname) ? '/' : (window.PORTAL_URL || ''), a = document.getElementById('toPortal'); if (a && P) { a.href = P; a.hidden = false; } })();</script>
-<style>.to-portal{margin-left:8px;font:800 13.5px Montserrat,sans-serif;color:#1a1917;background:#c39531;border-radius:12px;padding:9px 14px;text-decoration:none;white-space:nowrap}.to-portal:hover{background:#e8c97f}</style>
+<style>.fd.fd-new{border:2.5px dashed #d6c49a;background:transparent;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;align-items:center;gap:18px}.fd.fd-new .plus{width:74px;height:60px;border-radius:12px;background:#f6efe0;color:#9a7422;display:grid;place-items:center;font:800 34px Montserrat,sans-serif;flex:none}.fd.fd-new:hover{border-color:#c39531;background:#fdf8ec}
+.fd-edit{vertical-align:middle;margin-left:12px;font:800 13px Montserrat,sans-serif;border:0;border-radius:10px;padding:8px 12px;background:#f3eee3;color:#1a1917;cursor:pointer}.fd-edit:hover{background:#c39531}
+.fmt-star{position:absolute;left:12px;top:12px;z-index:2;font:800 12px Montserrat,sans-serif;font-style:normal;background:#c39531;color:#1a1917;border-radius:8px;padding:4px 8px}.dk .th{position:relative}
+.to-portal{margin-left:8px;font:800 13.5px Montserrat,sans-serif;color:#1a1917;background:#c39531;border-radius:12px;padding:9px 14px;text-decoration:none;white-space:nowrap}.to-portal:hover{background:#e8c97f}</style>
 </body>
 </html>
