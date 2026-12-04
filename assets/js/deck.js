@@ -106,9 +106,15 @@
   D.toast = toast; D.compress = (f, cb) => compress(f, cb);
   if (!body.dataset.nohome && !SOLO_VER) { const h = document.createElement('button'); h.dataset.k = 'home'; h.className = 'ui-home'; h.title = 'Volver al menú con todas las presentaciones (se guarda antes de salir)'; h.innerHTML = '⌂ Menú'; ui.prepend(h); }
   // volver al menú: si hay cambios sin subir, se guardan en la nube primero (máx. 8 s; si no hay internet quedan en el equipo y se suben después)
+  // Portal de Seguridad: si las presentaciones se abren desde el portal (…/presentaciones/), el portal es la raíz del sitio
+  D.PORTAL = /^\/presentaciones(\/|$)/.test(location.pathname) ? '/' : (window.PORTAL_URL || '');
   async function irAlMenu() { const b = ui.querySelector('[data-k=home]'); try { if (D.editing && D.editing()) commitEdits(slides[D.i]); } catch (e) { } persist();
     if (D.guardarYa && localStorage.getItem(LSK + ':pendiente') && navigator.onLine) { if (b) b.textContent = 'Guardando…'; try { D.guardarYa(); const t0 = Date.now(); while (localStorage.getItem(LSK + ':pendiente') && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 300)); } catch (e) { } }
-    location.href = 'index.html'; }
+    location.href = D.destino || 'index.html'; }
+  // navegación siempre visible arriba a la izquierda: volver al menú de presentaciones o al Portal de Seguridad
+  if (!body.dataset.nohome && !SOLO_VER) { const P = D.PORTAL, nv = document.createElement('nav'); nv.className = 'navtop'; nv.setAttribute('data-noedit', '');
+    nv.innerHTML = `<button data-nv="menu" title="Guardar y volver a la lista de todas las presentaciones">← Presentaciones</button>${P ? '<button data-nv="portal" title="Guardar y volver al Portal de Seguridad Industrial">⌂ Portal</button>' : ''}`;
+    document.body.appendChild(nv); nv.addEventListener('click', e => { const b = e.target.closest('[data-nv]'); if (!b) return; e.stopPropagation(); b.textContent = 'Guardando…'; D.destino = b.dataset.nv === 'portal' ? P : 'index.html'; irAlMenu(); }); }
   const ov = document.createElement('div'); ov.className = 'overview'; document.body.appendChild(ov);
   const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<img alt="">'; document.body.appendChild(lb);
   const fileIn = document.createElement('input'); fileIn.type = 'file'; fileIn.accept = '.js,.json'; fileIn.hidden = true; document.body.appendChild(fileIn);
