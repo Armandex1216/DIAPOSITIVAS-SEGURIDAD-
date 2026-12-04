@@ -20,6 +20,8 @@ window.CATALOGO = [
   { id: 'gum', nombre: 'REUNIÓN GUM', plantilla: 'gum', portada: 'assets/img/portada.jpg', items: [
     { titulo: 'Reunión GUM · hallazgos y OTO', fecha: 'Octubre 2026', archivo: 'gum-octubre-2026.html', deck: 'gum-2026-10', laminas: 15, portada: 'assets/img/portada.jpg' }
   ] },
+  // GUM corta de los viernes: adicional a la REUNIÓN GUM principal (martes), solo comunicados de 1 lámina
+  { id: 'gum-corta', nombre: 'GUM CORTA · VIERNES (adicional)', plantilla: 'blanco', portada: '', items: [] },
   { id: 'gerencia-co', nombre: 'REUNIÓN GERENCIA CORPORATIVA', plantilla: 'gerencia', portada: 'assets/img/portada.jpg', items: [] },
   { id: 'riesgos-cor', nombre: 'RIESGOS CRÍTICOS CORPORATIVOS', plantilla: 'riesgos-corp', portada: 'assets/img/portada.jpg', items: [] },
   { id: 'mensaje', nombre: 'MENSAJE DE SEGURIDAD', plantilla: 'blanco', portada: '', items: [] },
