@@ -576,3 +576,12 @@ body.printing .btn-presentar{display:none!important}
 .ui .ui-home{background:var(--gold);color:#1a1917;font-weight:800;margin-bottom:4px}
 .ui .ui-home:hover{background:#e8c97f}
 .filmstrip .fs-it.off .fs-th{opacity:.45;filter:grayscale(1)}
+
+/* navegación arriba a la izquierda: ← Presentaciones · ⌂ Portal (al editar siempre visible; al presentar, al mover el mouse) */
+.navtop{position:fixed;left:16px;top:14px;z-index:60;display:flex;gap:8px;opacity:0;transition:opacity .25s}
+body.ui-on .navtop,body.editing .navtop,.navtop:hover{opacity:1}
+.navtop button{font:800 14px Montserrat,sans-serif;border:0;border-radius:12px;padding:9px 16px;cursor:pointer;background:rgba(26,25,23,.88);color:#fff;box-shadow:0 10px 24px -12px rgba(0,0,0,.7);backdrop-filter:blur(6px)}
+.navtop button:hover{background:var(--gold);color:#1a1917}
+.navtop button[data-nv=menu]{background:var(--gold);color:#1a1917}
+@media print{.navtop{display:none!important}}
+body.editing:has(.navtop) .edit-badge{left:50%;max-width:calc(100vw - 760px);white-space:normal;text-align:center}

@@ -45,6 +45,7 @@ En el análisis estadístico se eligen los gráficos con «Agregar a la presenta
 Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos del gráfico») y un recuadro con su lectura.
 
 ## Editor Pro (diciembre 2026)
+- **← Presentaciones** y **⌂ Portal** arriba a la izquierda de cada presentación (al editar siempre a la vista; al presentar, al mover el mouse): guardan y vuelven al menú o al Portal de Seguridad (el portal aparece cuando las presentaciones se abren desde él, en …/presentaciones/). El menú de presentaciones también tiene «← Portal de Seguridad».
 - **⌂ Menú** (arriba en la barra derecha): guarda en la nube y vuelve al menú con todas las presentaciones.
 - La **tira de láminas** de abajo (en modo edición) reemplaza a «▦ Láminas» y «⧉ Duplicar»: clic para ir, arrastrar para ordenar, 🚫/👁 ocultar o mostrar, ⧉ duplicar y 🗑 eliminar. La tecla O sigue abriendo la vista de todas las láminas.
 - **T Texto**: pulse «T Texto» y haga clic en cualquier punto de la lámina; ahí aparece el cuadro.
