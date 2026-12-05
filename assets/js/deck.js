@@ -84,7 +84,7 @@
   // al editar, la lámina se achica para no quedar tapada por la barra de formato (arriba) ni por los controles (a la derecha)
   // al guardar, se quitan los restos de las animaciones (translate/rotate/scale/transform/opacity en línea) y marcas del editor
   D.cleanHTML = h => String(h).replace(/\s*style="([^"]*)"/g, (m, st) => { const keep = st.split(';').map(x => x.trim()).filter(x => x && !/^(translate|rotate|scale|transform|opacity|visibility|will-change|filter)\s*:/i.test(x)); return keep.length ? ` style="${keep.join('; ')};"` : ''; })
-    .replace(/\s*class="([^"]*)"/g, (m, c) => { const k = c.split(/\s+/).filter(x => x && !/^(tt-row|is-sel|sel-on)$/.test(x)); return k.length ? ` class="${k.join(' ')}"` : ''; });
+    .replace(/\s*class="([^"]*)"/g, (m, c) => { const k = c.split(/\s+/).filter(x => x && !/^(tt-row|tt-sel|is-sel|sel-on)$/.test(x)); return k.length ? ` class="${k.join(' ')}"` : ''; });
   function fit() { const ed = body.classList.contains('editing') || body.classList.contains('moving'), R = ed ? 128 : 0, T = ed ? 124 : 0, Bm = ed ? 168 : 0, Lm = ed ? 14 : 0;
     const s = Math.min((innerWidth - R - Lm) / W, (innerHeight - T - Bm) / H), dx = (Lm - R) / 2, dy = (T - Bm) / 2;
     stage.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${s})`; D.scale = s; if (D.drawSel) D.drawSel(); }

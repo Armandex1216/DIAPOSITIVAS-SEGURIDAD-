@@ -127,24 +127,31 @@
     const cell = cellOf(); if (!cell) { D.toast('Haga clic dentro de una celda de la tabla'); return; }
     const t = cell.closest('[data-tbl]'), row = cell.parentElement, ci = [...row.children].indexOf(cell);
     if (op === 'row+') { const nr = row.cloneNode(true); $$('td,th', nr).forEach(c => { c.innerHTML = '&nbsp;'; c.className = c.className.replace(/\bc-\w+/g, '').trim(); c.contentEditable = 'true'; }); if (row.parentElement.tagName === 'THEAD') { const tb = $('tbody', t) || t; tb.prepend(nr); } else row.after(nr); }
-    if (op === 'row-') { const rows = $$('tbody tr', t); if (row.parentElement.tagName === 'THEAD' || rows.length <= 1) { D.toast('La tabla necesita al menos una fila'); return; } row.remove(); }
+    if (op === 'row-') { const sel = $$('tr.tt-sel', t), quitar = sel.length ? sel : [row]; if (row.parentElement.tagName === 'THEAD' && !sel.length) { D.toast('Haga clic en la fila que quiere quitar'); return; } if (D.quitarFilas) { D.quitarFilas(t, quitar); return; } const rows = $$('tbody tr', t); if (rows.length <= quitar.length) { D.toast('La tabla necesita al menos una fila'); return; } quitar.forEach(r => r.remove()); }
     if (op === 'col+') { $$('tr', t).forEach(r => { const c = r.children[ci]; if (!c) return; const n = c.cloneNode(false); n.innerHTML = c.tagName === 'TH' ? 'Columna' : '&nbsp;'; n.contentEditable = 'true'; c.after(n); }); }
     if (op === 'col-') { if (row.children.length <= 1) return; $$('tr', t).forEach(r => r.children[ci] && r.children[ci].remove()); }
     saveTable(t); D.toast('Tabla actualizada');
   }
   /* Herramienta de tabla al pasar el mouse (modo edición): agregar o quitar filas y hacerlas más bajas o más altas */
   const tt = document.createElement('div'); tt.className = 'tbl-tool'; tt.setAttribute('data-noedit', ''); tt.setAttribute('contenteditable', 'false');
-  tt.innerHTML = '<button data-tt="add" title="Agregar una fila al final">+ Fila</button><button data-tt="del" title="Quitar la fila marcada (o la última)">✕ Fila</button><span></span><button data-tt="pad-" title="Filas más bajas">↕ −</button><button data-tt="pad+" title="Filas más altas">↕ +</button>';
+  tt.innerHTML = '<button data-tt="add" title="Agregar una fila al final">+ Fila</button><button data-tt="del" title="Quitar las filas marcadas: clic en una fila para marcarla, Ctrl o Shift + clic para marcar varias">✕ Fila</button><span></span><button data-tt="pad-" title="Filas más bajas">↕ −</button><button data-tt="pad+" title="Filas más altas">↕ +</button>';
   let ttTable = null, ttRow = null;
   const ttPlace = () => { if (!ttTable || !D.editing()) { tt.classList.remove('on'); return; } const sl = ttTable.closest('.slide'); if (tt.parentNode !== sl) sl.appendChild(tt);
     const a = sl.getBoundingClientRect(), r = ttTable.getBoundingClientRect(), k = D.scale || 1; tt.style.left = (r.right - a.left) / k + 'px'; tt.style.top = Math.max(0, (r.top - a.top) / k - 46) + 'px'; tt.classList.add('on'); };
   document.addEventListener('mouseover', e => { if (!D.editing() || (D.moving && D.moving())) return; if (e.target.closest('.tbl-tool')) return; const t = e.target.closest('[data-tbl]');
     if (t) { if (t !== ttTable) { ttTable = t; } const tr = e.target.closest('tbody tr'); if (tr && t.contains(tr)) { if (ttRow) ttRow.classList.remove('tt-row'); ttRow = tr; tr.classList.add('tt-row'); } ttPlace(); } });
-  document.addEventListener('mousedown', e => { if (ttTable && !e.target.closest('[data-tbl]') && !e.target.closest('.tbl-tool')) { tt.classList.remove('on'); if (ttRow) ttRow.classList.remove('tt-row'); ttTable = ttRow = null; } });
+  document.addEventListener('mousedown', e => { if (ttTable && !e.target.closest('[data-tbl]') && !e.target.closest('.tbl-tool') && !e.target.closest('.ep-ctx,.rt-bar,#rtbar')) { tt.classList.remove('on'); if (ttRow) ttRow.classList.remove('tt-row'); $$('tr.tt-sel').forEach(x => x.classList.remove('tt-sel')); ttTable = ttRow = null; } });
+  // marcar filas para quitarlas: clic en una fila la marca; Ctrl/Shift + clic agrega o quita filas de la marca (así se quita la fila que uno quiere, no la que quedó bajo el mouse)
+  function marcaFilas(t) { const n = t ? $$('tr.tt-sel', t).length : 0, b = $('[data-tt=del]', tt); if (b) b.textContent = n > 1 ? `✕ ${n} filas` : '✕ Fila'; }
+  window.addEventListener('pointerdown', e => { if (e.button || !D.editing() || (D.moving && D.moving())) return; const t = e.target.closest && e.target.closest('[data-tbl]'), tr = t && e.target.closest('tbody tr'); if (!tr || !t.contains(tr)) return;
+    $$('tr.tt-sel').forEach(x => { if (!t.contains(x)) x.classList.remove('tt-sel'); });
+    if (e.ctrlKey || e.metaKey || e.shiftKey) tr.classList.toggle('tt-sel'); else { $$('tr.tt-sel', t).forEach(x => x !== tr && x.classList.remove('tt-sel')); tr.classList.add('tt-sel'); }
+    ttTable = t; marcaFilas(t); ttPlace(); }, true);
   tt.addEventListener('mousedown', e => e.preventDefault());
   tt.addEventListener('click', e => { const b = e.target.closest('[data-tt]'); if (!b || !ttTable) return; e.stopPropagation(); const t = ttTable, tb = $('tbody', t) || t, rows = $$('tbody tr', t);
     if (b.dataset.tt === 'add') { const last = rows[rows.length - 1]; if (!last) return; const nr = last.cloneNode(true); $$('td,th', nr).forEach(c => { c.innerHTML = '&nbsp;'; c.className = c.className.replace(/\bc-\w+|\bf-\w+/g, '').trim(); c.contentEditable = 'true'; }); nr.classList.remove('tt-row'); tb.appendChild(nr); }
-    if (b.dataset.tt === 'del') { if (rows.length <= 1) { D.toast('La tabla necesita al menos una fila'); return; } const r = ttRow && t.contains(ttRow) ? ttRow : rows[rows.length - 1]; r.remove(); ttRow = null; }
+    if (b.dataset.tt === 'del') { const sel = $$('tr.tt-sel', t); if (!sel.length) { D.toast('Primero haga clic en la fila que quiere quitar (Ctrl + clic para marcar varias)', 2600); return; }
+      if (D.quitarFilas) D.quitarFilas(t, sel); else { if (rows.length <= sel.length) { D.toast('La tabla necesita al menos una fila'); return; } sel.forEach(r => r.remove()); } ttRow = null; marcaFilas(t); ttPlace(); return; }
     if (b.dataset.tt === 'pad-' || b.dataset.tt === 'pad+') { const cells = $$('td,th', t), cur = parseFloat(getComputedStyle(cells[1] || cells[0]).paddingTop) || 10, nv = Math.max(1, Math.min(40, cur + (b.dataset.tt === 'pad+' ? 3 : -3)));
       cells.forEach(c => { c.style.paddingTop = nv + 'px'; c.style.paddingBottom = nv + 'px'; }); }
     $$('.tt-row', t).forEach(x => x.classList.remove('tt-row')); saveTable(t); paintTable(t); if (ttRow) ttRow.classList.add('tt-row'); ttPlace(); D.toast('Tabla actualizada', 1200); });
