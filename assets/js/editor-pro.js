@@ -294,6 +294,15 @@
   // inserta una celda en la fila r de modo que quede en la columna c (antes de la primera celda propia de la fila que empiece después)
   function placeCell(T, r, c, cell) { const tr = T.rows[r]; const next = [...tr.children].find(x => { const q = T.pos.get(x); return q && q.c >= c; }); tr.insertBefore(cell, next || null); }
   function saveT(t) { const any = $('td,th', t); if (any) any.dispatchEvent(new Event('input', { bubbles: true })); if (E.paintTable) E.paintTable(t); }
+  // quita la fila r de la grilla respetando las celdas unidas (una celda alta que la cruza se achica y, si nacía ahí, baja a la fila siguiente)
+  function delRow(T, r) { const done = new Set(); for (let c = 0; c < T.W; c++) { const x = T.g[r][c]; if (!x || done.has(x)) continue; done.add(x); const q = T.pos.get(x); if (q.rs > 1) { if (q.r === r) { x.rowSpan = q.rs - 1; placeCell(T, r + 1, q.c, x); } else x.rowSpan = q.rs - 1; } }
+    T.rows[r].remove(); }
+  // quitar exactamente las filas marcadas (clic en la fila; Ctrl o Shift + clic para marcar varias), de abajo hacia arriba
+  D.quitarFilas = (t, rows) => { rows = [...new Set(rows)].filter(r => r.closest('[data-tbl]') === t && r.isConnected); if (!rows.length) return 0;
+    const quedan = $$('tbody tr', t).filter(r => !rows.includes(r)).length; if (quedan < 1) { D.toast('La tabla necesita al menos una fila'); return 0; }
+    const T0 = tgrid(t); rows.sort((a, b) => T0.rows.indexOf(b) - T0.rows.indexOf(a));
+    rows.forEach(r => { const T = tgrid(t), ri = T.rows.indexOf(r); if (ri >= 0) delRow(T, ri); });
+    saveT(t); D.toast(rows.length > 1 ? rows.length + ' filas quitadas · Ctrl+Z las devuelve' : 'Fila quitada · Ctrl+Z la devuelve', 1600); return rows.length; };
   function tOp(cell, op) {
     const t = cell.closest('[data-tbl]'), T = tgrid(t), P = T.pos.get(cell); if (!P) return; const tagAt = r => T.rows[r].parentElement.tagName === 'THEAD' ? 'th' : 'td';
     if (op === 'rowAbove' || op === 'rowBelow') { const r = op === 'rowAbove' ? P.r : P.r + P.rs - 1, tr = document.createElement('tr'), tag = op === 'rowAbove' ? tagAt(r) : (T.rows[r].parentElement.tagName === 'THEAD' ? 'td' : 'td'), done = new Set();
@@ -304,9 +313,9 @@
       T.rows.forEach((tr, r) => { const x = T.g[r][c], prev = c > 0 ? T.g[r][c - 1] : null;
         if (x && prev === x) { if (!done.has(x)) { x.colSpan = (x.colSpan || 1) + 1; done.add(x); } return; } // la columna nueva cae dentro de una celda unida: se agranda
         const n = newCell(tagAt(r), tagAt(r) === 'th' ? 'Columna' : ''); placeCell(T, r, c, n); }); }
-    if (op === 'rowDel') { const bodyRows = $$('tbody tr', t); if (T.rows[P.r].parentElement.tagName !== 'THEAD' && bodyRows.length <= 1) { D.toast('La tabla necesita al menos una fila'); return; }
-      const r = P.r, done = new Set(); for (let c = 0; c < T.W; c++) { const x = T.g[r][c]; if (!x || done.has(x)) continue; done.add(x); const q = T.pos.get(x); if (q.rs > 1) { if (q.r === r) { x.rowSpan = q.rs - 1; placeCell(T, r + 1, q.c, x); } else x.rowSpan = q.rs - 1; } }
-      T.rows[r].remove(); }
+    if (op === 'rowDel') { const sel = $$('tr.tt-sel', t); if (sel.length > 1 && sel.includes(T.rows[P.r])) { D.quitarFilas(t, sel); return; } // varias filas marcadas: se quitan todas
+      const bodyRows = $$('tbody tr', t); if (T.rows[P.r].parentElement.tagName !== 'THEAD' && bodyRows.length <= 1) { D.toast('La tabla necesita al menos una fila'); return; }
+      delRow(T, P.r); }
     if (op === 'colDel') { if (T.W <= 1) { D.toast('La tabla necesita al menos una columna'); return; } const c = P.c, done = new Set(); T.rows.forEach((tr, r) => { const x = T.g[r][c]; if (!x || done.has(x)) return; done.add(x); if ((x.colSpan || 1) > 1) x.colSpan = x.colSpan - 1; else x.remove(); }); }
     if (op === 'mergeR' || op === 'mergeD') { // une con las celdas vecinas que cubren exactamente el mismo alto (derecha) o ancho (abajo)
       const R = op === 'mergeR', vec = new Set(); let ok = true;

@@ -356,6 +356,8 @@ body.editing .edit-badge{top:12px;left:calc(50% - 60px)}
 .tbl-tool button{background:#2c2a26;border:1px solid #47433b;color:#e8d9b4;border-radius:8px;padding:6px 10px;font:700 14px Montserrat,sans-serif;cursor:pointer}
 .tbl-tool button:hover{background:#c39531;color:#1a1917}.tbl-tool button[data-tt=del]:hover{background:#d23c3c;color:#fff}
 body.editing [data-tbl] tr.tt-row td{box-shadow:inset 0 0 0 9999px rgba(195,149,49,.10)}
+body.editing [data-tbl] tr.tt-sel>td{box-shadow:inset 0 0 0 9999px rgba(37,99,235,.16)!important;outline:2px solid rgba(37,99,235,.55);outline-offset:-1px}
+body:not(.editing) [data-tbl] tr.tt-sel>td{box-shadow:none}
 @media print{.tbl-tool{display:none!important}}
 .tbl-tool button{white-space:nowrap;font-size:19px;padding:8px 14px;line-height:1;min-width:0}
 
