@@ -518,7 +518,7 @@
   const MOVE_SEL = '.free,.card,.insight,.chartbox,.slot,.sh,.gauge,.mo,.ac,.ag,.ag-hub,.photos,.lab,.hx,.slogan,.ttl,.logo,.lg,.q,.donut,.kv,.months,.units,.unit,.mark,.tags,.hht,.big,.date,.kick,h1,h2,h3,dl,ul,table,.pill,.evd>*,.ins>*,.passo>*';
   const movables = sl => $$(MOVE_SEL, sl).filter(el => (!el.closest('.chartbox') || el.classList.contains('chartbox')) && !el.closest('.free-layer'));
   // bloques extra que también se pueden mover (textos, tablas, títulos); llevan su propia numeración para no mover las posiciones ya guardadas
-  const MOVE_X = '.rich,.dh-tbl,.dm-tbl,.dm-next,.dm-ttl,.de-sub,.bubble-dl,.dl-tag,[data-movex]';
+  const MOVE_X = '.rich,.ev-art,.dh-tbl,.dm-tbl,.dm-next,.dm-ttl,.de-sub,.bubble-dl,.dl-tag,[data-movex]';
   const movX = sl => $$(MOVE_X, sl).filter(el => !el.matches(MOVE_SEL) && !el.closest('.free-layer') && !el.closest('.chartbox'));
   // marcos de foto de la plantilla (p. ej. el círculo de la dinámica): se mueve el marco completo, no la foto dentro del marco
   const wrapOf = slot => { const p = slot.parentElement, sl = slot.closest('.slide'); return p && p !== sl && !p.matches(MOVE_SEL + ',' + MOVE_X) && !p.closest('.free,.free-layer,.cover-bg') && p.querySelectorAll('.slot').length === 1 && getComputedStyle(p).position === 'absolute' ? p : null; };
