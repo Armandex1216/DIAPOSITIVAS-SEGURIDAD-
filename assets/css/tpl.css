@@ -414,6 +414,8 @@ body.editing .lv-empty{color:transparent}
 :is(#r-evento,[data-base="r-evento"]) .ev-h::after{content:"";display:block;height:7px;width:0;margin-top:26px;border-radius:7px;background:linear-gradient(90deg,#f0a020,#ffd36b)}
 .slide.active:is(#r-evento,[data-base="r-evento"]) .ev-h::after{animation:rpBar 1.1s cubic-bezier(.2,.8,.2,1) .7s forwards}
 :is(#r-evento,[data-base="r-evento"]) .ev-sub{margin:26px 0 0;font:800 36px/1.3 Montserrat,sans-serif;color:#d8d3c6;letter-spacing:.03em}
+:is(#r-evento,[data-base="r-evento"]):has(.ev-art.el-off) .ev-text{width:1740px;top:330px}
+:is(#r-evento,[data-base="r-evento"]):has(.ev-art.el-off) .ev-h{font-size:120px}
 :is(#r-evento,[data-base="r-evento"]) .ev-art{position:absolute;right:80px;top:200px;width:780px;height:659px;border-radius:28px;overflow:hidden;border:6px solid #f0a020;box-shadow:0 40px 80px -30px rgba(0,0,0,.8),0 0 0 10px rgba(240,160,32,.12)}
 :is(#r-evento,[data-base="r-evento"]) .ev-art svg{width:100%;height:100%;display:block}
 /* avance al 100 %: la celda se pinta verde sola */
