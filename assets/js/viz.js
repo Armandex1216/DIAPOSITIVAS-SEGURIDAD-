@@ -245,7 +245,7 @@
       g += `<line class="vz-bar" x1="${X(r.a)}" x2="${X(r.b)}" y1="${cy}" y2="${cy}" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-opacity=".35"/>`;
       g += `<circle cx="${X(r.a)}" cy="${cy}" r="15" fill="#fff" stroke="#9c978d" stroke-width="4"/>${T(X(r.a), cy + (r.b < r.a ? -28 : 40), nf(r.a, d.dec || 0), { a: 'middle', fs: 19, fw: 800, c: '#8a857b' })}`;
       g += `<g class="vz-bd" data-dx="${X(r.b) - X(r.a)}"><circle cx="${X(r.a)}" cy="${cy}" r="19" fill="${col}" stroke="#fff" stroke-width="4"/>${T(X(r.a), cy + (r.b < r.a ? 44 : -30), nf(r.b, d.dec || 0), { a: 'middle', fs: 24, fw: 900, c: col })}</g>`;
-      g += `<g class="vz-chip"><rect x="${W - RW + 20}" y="${cy - 26}" width="${RW - 30}" height="52" rx="26" fill="${col}"/>${T(W - RW / 2 + 5, cy + 1, `${pc > 0 ? '▲ +' : '▼ '}${pc} %`, { a: 'middle', db: 'middle', fs: 23, fw: 900, c: '#fff' })}</g></g>`; });
+      g += `<g class="vz-chip"><rect x="${W - RW + 20}" y="${cy - 26}" width="${RW - 30}" height="52" rx="26" fill="${col}"/>${T(W - RW / 2 + 5, cy + 1, r.chip || `${pc > 0 ? '▲ +' : '▼ '}${pc} %`, { a: 'middle', db: 'middle', fs: 23, fw: 900, c: '#fff' })}</g></g>`; });
     host.innerHTML = svg(W, H, g);
     const tl = gsap.timeline({ paused: true });
     tl.from(host.querySelectorAll('.vz-db'), { opacity: 0, x: -20, duration: .5, stagger: .12 }, .1);
