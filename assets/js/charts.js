@@ -98,7 +98,7 @@
     if (type === 'line') { o.layout = o.layout || {}; o.layout.padding = Object.assign({}, o.layout.padding || {}, { top: 44, right: 34 }); }
     return cfg;
   }
-  function grad(c, col, horiz) { const a = c.chart.chartArea; if (!a || !col) return col; const g = horiz ? c.chart.ctx.createLinearGradient(a.left, 0, a.right, 0) : c.chart.ctx.createLinearGradient(0, a.bottom, 0, a.top); g.addColorStop(0, col); g.addColorStop(1, shade(col, .28)); return g; }
+  function grad(c, col, horiz) { const a = c.chart.chartArea; if (!a || typeof col !== 'string') return col; const g = horiz ? c.chart.ctx.createLinearGradient(a.left, 0, a.right, 0) : c.chart.ctx.createLinearGradient(0, a.bottom, 0, a.top); g.addColorStop(0, col); g.addColorStop(1, shade(col, .28)); return g; }
   const HC = window.HC = {
     gold: '#c39531', goldD: '#9a7422', goldL: '#e8c97f', char: '#2b2a28', gray: '#b4b5b7', grid: 'rgba(60,50,30,.09)',
     ok: '#1f9d5c', warn: '#e6a316', bad: '#d23c3c', blue: '#2f6db5', violet: '#7a5bd6', lime: '#c6d800',

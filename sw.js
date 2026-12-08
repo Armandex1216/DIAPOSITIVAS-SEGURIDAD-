@@ -1,10 +1,11 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: 1773476e4c */
-const VERSION = '1773476e4c';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: 3e89f343cb */
+const VERSION = '3e89f343cb';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
 "blanco.html",
+"csst-diciembre-2026.html",
 "csst-noviembre-2026.html",
 "diario.html",
 "favicon.ico",
@@ -55,6 +56,10 @@ const FILES = [
 "assets/img/ev-inc09-impacto.jpg",
 "assets/img/ev-inc10-antes.jpg",
 "assets/img/ev-inc10-durante.jpg",
+"assets/img/ev-inc11-camion.jpg",
+"assets/img/ev-inc11-pasarela.jpg",
+"assets/img/ev-inc12-garza.jpg",
+"assets/img/ev-inc12-visera.jpg",
 "assets/img/logo-hochschild-blanco.png",
 "assets/img/logo-hochschild.png",
 "assets/img/logo-mark.png",
@@ -200,6 +205,7 @@ const FILES = [
 "assets/js/charts.js",
 "assets/js/cloud.js",
 "assets/js/csst-build.js",
+"assets/js/csst-campana.js",
 "assets/js/csst.js",
 "assets/js/deck.js",
 "assets/js/editor-pro.js",
@@ -223,6 +229,7 @@ const FILES = [
 "assets/lib/three.min.js",
 "data/catalogo.js",
 "data/csst-2026-11-cambios.js",
+"data/csst-2026-12.js",
 "data/gum-2026-10-cambios.js",
 "data/gum-data.js",
 "data/nube.js"
