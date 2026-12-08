@@ -2,6 +2,7 @@
    Los medidores, barras y anillos leen los valores escritos en la lámina,
    así que al editar un número (tecla E) el gráfico se ajusta solo. */
 (function () {
+  const C = window.CSST || {}; // datos de la reunión; sin ellos quedan los de noviembre 2026
   const $ = s => document.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const val = el => !el ? 0 : el.hasAttribute('data-count') ? parseFloat(el.dataset.count) || 0 : DECK.num(el).v;
   const ED = () => DECK.editing();
@@ -44,13 +45,14 @@
         scales: { x: HC.axis({ grid: { display: false } }), y: HC.axis({ min: 0, suggestedMax: Math.ceil(top) }) } }, plugins: [HC.refLine(target, 'Objetivo|' + target, HC.ok)] };
   };
   const yr = v10 => MES.map((m, i) => i < 9 ? 0 : (i === 9 ? v10 : null));
-  HC.bind('s-indices-mes', 'c-if-p', line(1.35, 2), { labels: MES, series: [{ name: 'IF Pallancata', values: yr(0.86) }] });
-  HC.bind('s-indices-mes', 'c-is-p', line(150, 2), { labels: MES, series: [{ name: 'IS Pallancata', values: yr(8.60) }] });
-  HC.bind('s-indices-mes', 'c-if-s', line(1.35, 2), { labels: MES, series: [{ name: 'IF Selene', values: yr(0) }] });
-  HC.bind('s-indices-mes', 'c-is-s', line(150, 2), { labels: MES, series: [{ name: 'IS Selene', values: yr(0) }] });
+  const IX = C.indices || { ifp: yr(0.86), isp: yr(8.60), ifs: yr(0), iss: yr(0) };
+  HC.bind('s-indices-mes', 'c-if-p', line(1.35, 2), { labels: MES, series: [{ name: 'IF Pallancata', values: IX.ifp }] });
+  HC.bind('s-indices-mes', 'c-is-p', line(150, 2), { labels: MES, series: [{ name: 'IS Pallancata', values: IX.isp }] });
+  HC.bind('s-indices-mes', 'c-if-s', line(1.35, 2), { labels: MES, series: [{ name: 'IF Selene', values: IX.ifs }] });
+  HC.bind('s-indices-mes', 'c-is-s', line(150, 2), { labels: MES, series: [{ name: 'IS Selene', values: IX.iss }] });
 
   /* ---------- CPI por área ---------- */
-  const AREA = [['Salud e Higiene', 97.90], ['Gestión Humana', 96.81], ['Seguridad Civil', 96.50], ['Logística', 96.10], ['Medio Ambiente', 95.64], ['Tecnología', 95.00], ['Proyectos', 94.70], ['Planeamiento / Infraestructura', 94.50], ['Mantenimiento', 94.27], ['Gestión Social', 94.00]];
+  const AREA = C.area || [['Salud e Higiene', 97.90], ['Gestión Humana', 96.81], ['Seguridad Civil', 96.50], ['Logística', 96.10], ['Medio Ambiente', 95.64], ['Tecnología', 95.00], ['Proyectos', 94.70], ['Planeamiento / Infraestructura', 94.50], ['Mantenimiento', 94.27], ['Gestión Social', 94.00]];
   HC.bind('s-cpi-area', 'c-cpi-area', (ctx, d) => { const v = d.series[0].values; return { type: 'bar', data: { labels: d.labels, datasets: [{ label: d.series[0].name, data: v,
     backgroundColor: v.map(x => x >= 95 ? HC.grad(ctx, '#2fb36c', '#1f9d5c', 600) : HC.bad), borderRadius: 10, barPercentage: .78,
     datalabels: { display: true, anchor: 'end', align: 'end', offset: 6, color: c => v[c.dataIndex] >= 95 ? '#126b3c' : '#9e1f1f', font: { weight: '900', size: 21 }, formatter: x => x == null ? '' : x.toFixed(2) + '%' } }] },
@@ -58,21 +60,21 @@
       animation: { duration: 1200, delay: c => c.type === 'data' ? c.dataIndex * 90 : 0, easing: 'easeOutQuart' },
       scales: { x: HC.axis({ min: 90, max: 100, ticks: { callback: x => x + '%', font: { size: 18 } } }), y: HC.axis({ grid: { display: false }, ticks: { font: { size: 21, weight: '700' }, color: '#1a1917' } }) } },
     plugins: [HC.refLine(95, 'Objetivo 95 %', HC.char, true)] }; },
-  { labels: AREA.map(a => a[0]), series: [{ name: 'CPI octubre (%)', values: AREA.map(a => a[1]) }] });
+  { labels: AREA.map(a => a[0]), series: [{ name: C.areaSerie || 'CPI octubre (%)', values: AREA.map(a => a[1]) }] });
 
   /* ---------- CPI mensual ---------- */
-  const CPI = [95.15, 95.21, 96.20, 95.09, 95.21, 95.01, 95.02, 95.04, 95.07, 95.00];
+  const CPI = C.cpi || [95.15, 95.21, 96.20, 95.09, 95.21, 95.01, 95.02, 95.04, 95.07, 95.00];
   HC.bind('s-cpi-mes', 'c-cpi-mes', (ctx, d) => { const v = d.series[0].values; return { type: 'bar', data: { labels: d.labels, datasets: [{ label: d.series[0].name, data: v,
     backgroundColor: v.map(x => x >= 95 ? HC.grad(ctx, '#d9ad4b', '#9a7422', 640) : HC.bad), borderRadius: 12, barPercentage: .72,
     datalabels: { display: true, anchor: 'end', align: 'end', offset: 4, color: '#1a1917', font: { weight: '900', size: 20 }, formatter: x => x == null ? '' : x.toFixed(2) } }] },
     options: { maintainAspectRatio: false, layout: { padding: { top: 46, right: 140 } }, plugins: { legend: { display: false } }, animation: { duration: 1100, delay: c => c.type === 'data' ? c.dataIndex * 110 : 0 },
       scales: { x: HC.axis({ grid: { display: false } }), y: HC.axis({ min: 93, max: 97, ticks: { callback: x => x + '%' } }) } }, plugins: [HC.refLine(95, 'Objetivo|95 %', HC.ok)] }; },
-  { labels: MES.slice(0, 10), series: [{ name: 'CPI (%)', values: CPI }] });
+  { labels: MES.slice(0, CPI.length), series: [{ name: 'CPI (%)', values: CPI }] });
 
   /* ---------- barras de avance (leen el % escrito) ---------- */
   const pctColor = p => p >= 100 ? 'linear-gradient(90deg,#1f9d5c,#4cc483)' : p > 0 ? 'linear-gradient(90deg,#e6a316,#f2c14e)' : '#d23c3c';
   const bars = (sel, txtSel, barSel, delay) => anim => $$(sel).forEach((row, i) => {
-    const t = row.querySelector(txtSel), b = row.querySelector(barSel); if (!t || !b) return; const p = Math.max(0, Math.min(100, val(t)));
+    const t = row.querySelector(txtSel), b = row.querySelector(barSel); if (!t || !b || !/\d/.test(t.textContent)) return; const p = Math.max(0, Math.min(100, val(t)));
     b.style.background = pctColor(p); t.style.color = p >= 100 ? '#1f9d5c' : p > 0 ? '#b07800' : '#d23c3c'; gsap.killTweensOf(b);
     const w = (p || 3) + '%';
     anim ? gsap.fromTo(b, { width: 0 }, { width: w, duration: 1.2, delay: delay + i * .12, ease: 'power3.out' }) : gsap.set(b, { width: w });
@@ -80,17 +82,17 @@
   onAll('s-acuerdos', bars('#acuerdos .ac:not(.h)', '.pct', '.bar i', 1));
 
   /* ---------- nivel de riesgo: color según el texto ---------- */
-  const riskPaint = () => $$('#acuerdos .risk').forEach(r => { const t = r.textContent.trim().toUpperCase(); r.className = 'risk edit ' + (/ALTO/.test(t) ? 'ALTO' : /MEDIO/.test(t) ? 'MEDIO' : 'BAJO'); });
+  const riskPaint = () => $$('#acuerdos .risk').forEach(r => { const t = r.textContent.trim().toUpperCase(); r.className = 'risk edit ' + (/ALTO|VENCID/.test(t) ? 'ALTO' : /MEDIO|CURSO|PEND|PROCESO/.test(t) ? 'MEDIO' : 'BAJO'); });
   DECK.on('s-acuerdos', 'edited', riskPaint); riskPaint();
 
   /* ---------- inspección: anillos calculados con levantadas / observaciones ---------- */
-  const C = 2 * Math.PI * 50;
+  const CIRC = 2 * Math.PI * 50;
   onAll('s-inspeccion', anim => $$('#s-inspeccion .ins .card').forEach((card, i) => {
     const obs = val(card.querySelector('.obs')), lev = val(card.querySelector('.lev')), p = obs ? Math.round(lev / obs * 100) : 0;
     const a = card.querySelector('.arc'), t = card.querySelector('.pctv'), o = { v: 0 };
     a.setAttribute('stroke', p >= 100 ? '#1f9d5c' : p >= 70 ? '#e6a316' : '#d23c3c'); gsap.killTweensOf(a);
-    if (anim) { gsap.fromTo(a, { attr: { 'stroke-dasharray': `0 ${C}` } }, { attr: { 'stroke-dasharray': `${C * p / 100} ${C}` }, duration: 1.6, delay: .7 + i * .2, ease: 'power3.out' });
+    if (anim) { gsap.fromTo(a, { attr: { 'stroke-dasharray': `0 ${CIRC}` } }, { attr: { 'stroke-dasharray': `${CIRC * p / 100} ${CIRC}` }, duration: 1.6, delay: .7 + i * .2, ease: 'power3.out' });
       gsap.to(o, { v: p, duration: 1.6, delay: .7 + i * .2, ease: 'power3.out', onUpdate: () => t.textContent = Math.round(o.v) + '%' }); }
-    else { a.setAttribute('stroke-dasharray', `${C * p / 100} ${C}`); t.textContent = p + '%'; }
+    else { a.setAttribute('stroke-dasharray', `${CIRC * p / 100} ${CIRC}`); t.textContent = p + '%'; }
   }));
 })();

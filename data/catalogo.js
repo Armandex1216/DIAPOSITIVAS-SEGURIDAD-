@@ -27,6 +27,7 @@ window.CATALOGO = [
   { id: 'mensaje', nombre: 'MENSAJE DE SEGURIDAD', plantilla: 'blanco', portada: '', items: [] },
   { id: 'certificados', nombre: 'Certificados', plantilla: 'blanco', portada: '', items: [] },
   { id: 'csst', nombre: 'REUNIÓN CSST', plantilla: 'csst', portada: 'assets/img/portada.jpg', items: [
+    { titulo: 'Reunión ordinaria CSST', fecha: 'Diciembre 2026 · resultados de noviembre', archivo: 'csst-diciembre-2026.html', deck: 'csst-2026-12', laminas: 18, portada: 'assets/img/portada.jpg' },
     { titulo: 'Reunión ordinaria CSST', fecha: 'Noviembre 2026 · resultados de octubre', archivo: 'csst-noviembre-2026.html', deck: 'csst-2026-11', laminas: 16, portada: 'assets/img/portada.jpg' }
   ] },
   { id: 'gerencial-ec', nombre: 'Reunión Gerencial E.C.', plantilla: 'blanco', portada: '', items: [] },
