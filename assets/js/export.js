@@ -12,7 +12,11 @@
   const slug = s => String(s || 'presentacion').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '_').replace(/^_|_$/g, '').slice(0, 70) || 'presentacion';
   const deckTitle = () => (document.title || 'Presentación').replace(/\s+/g, ' ').trim();
   const deckDate = () => { const el = $('[data-fecha]'); return el ? el.textContent.trim().replace(/\//g, '-') : ''; };
-  const fileBase = () => slug(deckTitle() + (deckDate() ? '_' + deckDate() : ''));
+  let nombreNube = null; // título de la presentación en el menú (p. ej. «… · OPT G. Roca»): así cada versión baja con su propio nombre
+  const fileBase = () => slug(nombreNube || (deckTitle() + (deckDate() ? '_' + deckDate() : '')));
+  async function leerNombre(id) { try { const N = window.NUBE; if (!N || !N.url || !N.key || !navigator.onLine) return;
+      const r = await fetch(`${N.url}/rest/v1/diapo_decks?id=eq.${encodeURIComponent(id)}&select=titulo`, { headers: { apikey: N.key, Authorization: 'Bearer ' + N.key } });
+      const j = r.ok ? await r.json() : []; if (j[0] && j[0].titulo) nombreNube = j[0].titulo.replace(/\//g, '-'); } catch (e) { } }
   const blobToDataURL = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(b); });
   const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 6000); };
   const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', woff2: 'font/woff2', ico: 'image/x-icon' };
@@ -47,6 +51,7 @@
     prog('Preparando la presentación…', 3);
     const page = location.pathname.split('/').pop() || 'index.html';
     const id = new URLSearchParams(location.search).get('d') || document.body.dataset.deck;
+    await leerNombre(id);
     let html = await (await fetch(B + page, { cache: 'no-cache' })).text();
     html = html.replace(/<script src="data\/nube\.js[^>]*><\/script>/, '').replace(/<script>if\(window\.NUBE[^<]*<\/script>/, '')
       .replace(/<script src="assets\/lib\/supabase\.min\.js[^>]*><\/script>\s*/, '').replace(/<script src="assets\/js\/cloud\.js[^>]*><\/script>\s*/, '')

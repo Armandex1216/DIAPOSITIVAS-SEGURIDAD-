@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: 1ba916bb15 */
-const VERSION = '1ba916bb15';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: e58f5f9ae8 */
+const VERSION = 'e58f5f9ae8';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
@@ -212,7 +212,6 @@ const FILES = [
 "assets/js/deck.js",
 "assets/js/editor-pro.js",
 "assets/js/editor.js",
-"assets/js/export-pptx.js",
 "assets/js/export.js",
 "assets/js/gum-build.js",
 "assets/js/gum.js",
@@ -220,19 +219,12 @@ const FILES = [
 "assets/js/lucho-voz.js",
 "assets/js/miner-ref.js",
 "assets/js/miner3d.js",
-"assets/js/pptx-base.js",
 "assets/js/tpl.js",
 "assets/js/viz.js",
 "assets/lib/MotionPathPlugin.min.js",
 "assets/lib/chart.umd.min.js",
 "assets/lib/chartjs-plugin-datalabels.min.js",
 "assets/lib/gsap.min.js",
-"assets/lib/jszip.LICENSE.txt",
-"assets/lib/jszip.min.js",
-"assets/lib/mediabunny.LICENSE.txt",
-"assets/lib/mediabunny.min.mjs",
-"assets/lib/modern-screenshot.LICENSE.txt",
-"assets/lib/modern-screenshot.min.js",
 "assets/lib/pptxtojson.LICENSE.txt",
 "assets/lib/pptxtojson.min.js",
 "assets/lib/supabase.min.js",
