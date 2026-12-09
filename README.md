@@ -71,6 +71,12 @@ Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos
 - **Contenido de Claude**: pegue texto en Markdown (`#` lámina, `##` sección, viñetas, `- **56** texto` = tarjetas de cifra, `1. **Título** — fecha · lugar — texto` = tarjetas numeradas, `> !` = aviso, tablas `| a | b |`, bloques ```` ```grafico barras ```` con datos tipo CSV, `>` conclusión). El diálogo trae las indicaciones para copiarlas en Claude.
 - **✨ Ordenar con IA (opcional)**: manda solo el texto a `api/ordenar` (Claude Haiku 5.5, menos de 1 centavo por presentación). Se activa poniendo `ANTHROPIC_API_KEY` en Vercel → Settings → Environment Variables. Sin la clave, el importador funciona igual sin IA.
 
+## ⬇ Descargar: un solo archivo para enviar (diciembre 2026)
+- **⬇ Descargar** baja la presentación en **un solo archivo** (`.html`) con todo adentro: animaciones, Lucho, gráficos, fotos y el **video**. Se envía (WhatsApp, Drive, USB…) y quien lo recibe lo abre con doble clic en Chrome o Edge, **sin internet** y sin instalar nada. Pesa lo que pese el video (p. ej. 115–120 MB con un video de 5 minutos en 1080p).
+- El archivo abre en **modo presentación**: solo ◀ ▶ y pantalla completa (F); sin botones de edición ni «Quitar video».
+- El nombre del archivo es el de la presentación en el menú (p. ej. «…_OPT_G_Roca.html»).
+- Los **videos no se suben a Supabase**: quedan solo en el equipo (IndexedDB) y viajan dentro del archivo descargado.
+
 ## Consumo de Supabase y Vercel
 - Fotos en WebP (≈30 % menos que JPEG). Guardado agrupado (2,5 s) y sin escribir si nada cambió; al guardar se consulta solo la fecha, no la presentación completa.
 - `supabase/optimizar-historial.sql` (ejecutar una vez): una versión del historial cada 3 minutos como máximo, en vez de una por cada guardado.

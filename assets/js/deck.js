@@ -10,7 +10,8 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const qs = new URLSearchParams(location.search);
   // enlace público de solo lectura: /navidad, /ver/... o ?ver → se presenta con animaciones pero no se edita
-  const SOLO_VER = qs.has('ver') || /^\/(navidad|ver)(\/|$)/.test(location.pathname);
+  // también el archivo descargado (⬇ Descargar): quien lo recibe solo presenta, sin botones de edición
+  const SOLO_VER = !!window.DECK_OFFLINE || qs.has('ver') || /^\/(navidad|ver)(\/|$)/.test(location.pathname);
   if (SOLO_VER) document.body.classList.add('solo-ver');
   const body = document.body, deckId = (qs.get('d') || body.dataset.deck || 'deck').replace(/[^\w\-]/g, ''), LSK = 'deck:' + deckId;
   const stage = $('.stage'); let slides = [];
@@ -443,7 +444,7 @@
       if (box.classList.contains('has')) { const x = document.createElement('button'); x.className = 'vs-x'; x.setAttribute('data-noedit', ''); x.textContent = '✕ Quitar video'; x.onclick = async ev => { ev.stopPropagation(); if (!confirm('¿Quitar el video?')) return; setMeta(null); await vPut(key, null); msg(''); draw(); }; box.appendChild(x); }
       else box.insertAdjacentHTML('beforeend', ui); };
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'video/*'; inp.hidden = true; document.body.appendChild(inp);
-    // el video se guarda en este equipo (para presentar sin internet) y se sube a la nube (para verlo desde cualquier equipo)
+    // el video se guarda SOLO en este equipo (no se sube a la nube); viaja dentro del archivo de «⬇ Descargar»
     const putFile = async f => { if (f.size > MAXMB * 1048576) { toast(`El video pesa ${(f.size / 1048576).toFixed(0)} MB; el máximo es ${MAXMB} MB`, 6000); return; }
       setMeta(null); await vPut(key, f); draw(); };
     inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (f) putFile(f); };
@@ -493,7 +494,7 @@
   const BASE = (document.currentScript && document.currentScript.src || '').replace(/assets\/js\/deck\.js.*$/, '') || '';
   D.root = BASE; D.vBlob = k => vGet((body.dataset.deck || '') + ':' + (new URLSearchParams(location.search).get('d') || '') + ':' + k).catch(() => null);
   D.loadScript = src => new Promise((ok, ko) => { if (document.querySelector(`script[data-lz="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = BASE + src; sc.dataset.lz = src; sc.onload = ok; sc.onerror = () => ko(new Error('No se pudo cargar ' + src)); document.head.appendChild(sc); });
-  const openDownloads = () => D.loadScript('assets/js/export.js?v=4').then(() => D.exportMenu()).catch(e => toast('No se pudo abrir las descargas: ' + e.message, 5000));
+  const openDownloads = () => D.loadScript('assets/js/export.js?v=5').then(() => D.exportMenu()).catch(e => toast('No se pudo abrir las descargas: ' + e.message, 5000));
 
   /* ---------- arranque ---------- */
   /* ---------- comentarios oscuros (.insight): ocultar / mostrar en modo edición ---------- */
