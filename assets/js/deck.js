@@ -94,7 +94,7 @@
   /* ---------- UI ---------- */
   const ui = document.createElement('div'); ui.className = 'ui';
   ui.innerHTML = `<button data-k="prev" title="Anterior (←)">◀</button><span class="num"></span><button data-k="next" title="Siguiente (→)">▶</button>
-  <button data-k="dl" title="Descargar la presentación en UN archivo que se abre con doble clic, sin internet, con animaciones, Lucho y video">⬇ Descargar</button><button data-k="proy" title="Modo proyector: más contraste, colores más vivos y letras más gruesas (tecla L)">☀ Proyector</button><button data-k="edit" title="Editar textos, cifras, gráficos e imágenes (E)">✎ Editar</button><button data-k="undo" class="ed-only" title="Deshacer el último cambio (Ctrl+Z)">↶ Deshacer</button><button data-k="redo" class="ed-only" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button data-k="move" title="Mover y cambiar tamaño de los elementos, como en Canva (M)">✥ Mover</button>
+  <button data-k="dl" title="Descargar en PowerPoint (.pptx) con animaciones y el video adentro, o como página web (.html). Se arma en esta PC, sin subir nada">⬇ Descargar</button><button data-k="proy" title="Modo proyector: más contraste, colores más vivos y letras más gruesas (tecla L)">☀ Proyector</button><button data-k="edit" title="Editar textos, cifras, gráficos e imágenes (E)">✎ Editar</button><button data-k="undo" class="ed-only" title="Deshacer el último cambio (Ctrl+Z)">↶ Deshacer</button><button data-k="redo" class="ed-only" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button data-k="move" title="Mover y cambiar tamaño de los elementos, como en Canva (M)">✥ Mover</button>
   <button data-k="save" title="Descargar los cambios para llevarlos a otra PC">💾 Guardar cambios</button><button data-k="load" title="Cargar un archivo de cambios">📂 Abrir</button>
   <button data-k="fs" title="Pantalla completa (F)">⛶</button><button data-k="pdf" title="Guardar PDF (P)">PDF</button>`;
   document.body.appendChild(ui);
@@ -421,7 +421,7 @@
   const embed = u => { const y = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{6,})/); if (y) return { t: 'if', src: `https://www.youtube.com/embed/${y[1]}?rel=0` };
     const g = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/); if (g) return { t: 'if', src: `https://drive.google.com/file/d/${g[1]}/preview` }; if (/1drv\.ms|onedrive\.live\.com|sharepoint\.com/.test(u)) return { t: 'if', src: u.replace('/redir?', '/embed?') }; return { t: 'vid', src: u }; };
   function initVSlot(box) {
-    const k = box.dataset.vslot, key = (document.body.dataset.deck || '') + ':' + (new URLSearchParams(location.search).get('d') || '') + ':' + k;
+    const k = box.dataset.vslot, key = (document.body.dataset.deck || '') + ':' + (new URLSearchParams(location.search).get('d') || '') + ':' + k, optKey = key.slice(0, -k.length) + 'opt:' + k; // copia optimizada para el PowerPoint
     const ui = `<div class="vs-ui" data-noedit contenteditable="false"><b>🎬 Video</b><span>Video del equipo (se guarda solo en esta PC, funciona sin internet) o enlace de YouTube / Google Drive / OneDrive (se ve en todas las PC)</span><div><button data-v="file">📁 Video del equipo</button><button data-v="link">🔗 Pegar enlace</button></div></div>`;
     const MAXMB = 500, setMeta = v => { const m = store.meta.videos = Object.assign({}, store.meta.videos || {}); if (v == null) delete m[k]; else m[k] = v; persist(); };
     const msg = t => { let el = box.querySelector('.vs-msg'); if (!t) { el && el.remove(); return; } if (!el) { el = document.createElement('div'); el.className = 'vs-msg'; el.setAttribute('data-noedit', ''); box.appendChild(el); } el.textContent = t; };
@@ -440,12 +440,12 @@
       else if (link && typeof link === 'object' && link.parts) { box.classList.add('has'); fetchParts(link); }
       else if (link) { const e = embed(link); if (e.t === 'vid' && /supabase\.co\/storage/.test(link)) fetch(link).then(r => r.ok ? r.blob() : null).then(b => b && vPut(key, b)).catch(() => { }); /* copia para presentar sin internet */ const el = document.createElement(e.t === 'if' ? 'iframe' : 'video'); el.src = e.src; if (e.t === 'if') { el.allow = 'autoplay; fullscreen; encrypted-media'; el.allowFullscreen = true; } else { el.controls = true; el.preload = 'metadata'; } box.appendChild(el); box.classList.add('has'); }
       if (local && !link) { const l2 = document.createElement('button'); l2.className = 'vs-x vs-l2'; l2.setAttribute('data-noedit', ''); l2.dataset.v = 'link2'; l2.textContent = '🔗 Agregar enlace para otras PC'; l2.title = 'Este video está solo en esta PC. Súbalo a YouTube (oculto), Google Drive u OneDrive y pegue el enlace para que se vea en las demás PC'; box.appendChild(l2); }
-      if (box.classList.contains('has')) { const x = document.createElement('button'); x.className = 'vs-x'; x.setAttribute('data-noedit', ''); x.textContent = '✕ Quitar video'; x.onclick = async ev => { ev.stopPropagation(); if (!confirm('¿Quitar el video?')) return; setMeta(null); await vPut(key, null); msg(''); draw(); }; box.appendChild(x); }
+      if (box.classList.contains('has')) { const x = document.createElement('button'); x.className = 'vs-x'; x.setAttribute('data-noedit', ''); x.textContent = '✕ Quitar video'; x.onclick = async ev => { ev.stopPropagation(); if (!confirm('¿Quitar el video?')) return; setMeta(null); await vPut(key, null); await vPut(optKey, null); msg(''); draw(); }; box.appendChild(x); }
       else box.insertAdjacentHTML('beforeend', ui); };
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'video/*'; inp.hidden = true; document.body.appendChild(inp);
-    // el video se guarda en este equipo (para presentar sin internet) y se sube a la nube (para verlo desde cualquier equipo)
+    // el video se guarda SOLO en este equipo (IndexedDB): no se sube a la nube; viaja dentro del PowerPoint o del .html descargado
     const putFile = async f => { if (f.size > MAXMB * 1048576) { toast(`El video pesa ${(f.size / 1048576).toFixed(0)} MB; el máximo es ${MAXMB} MB`, 6000); return; }
-      setMeta(null); await vPut(key, f); draw(); };
+      setMeta(null); await vPut(key, f); await vPut(optKey, null); draw(); };
     inp.onchange = async () => { const f = inp.files[0]; inp.value = ''; if (f) putFile(f); };
     box.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; e.stopPropagation();
       if (b.dataset.v === 'file') inp.click();
@@ -493,7 +493,11 @@
   const BASE = (document.currentScript && document.currentScript.src || '').replace(/assets\/js\/deck\.js.*$/, '') || '';
   D.root = BASE; D.vBlob = k => vGet((body.dataset.deck || '') + ':' + (new URLSearchParams(location.search).get('d') || '') + ':' + k).catch(() => null);
   D.loadScript = src => new Promise((ok, ko) => { if (document.querySelector(`script[data-lz="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = BASE + src; sc.dataset.lz = src; sc.onload = ok; sc.onerror = () => ko(new Error('No se pudo cargar ' + src)); document.head.appendChild(sc); });
-  const openDownloads = () => D.loadScript('assets/js/export.js?v=4').then(() => D.exportMenu()).catch(e => toast('No se pudo abrir las descargas: ' + e.message, 5000));
+  // copia optimizada del video para enviar (solo en este equipo, nunca en la nube)
+  D.vCache = (k, v) => { const key = (body.dataset.deck || '') + ':' + (new URLSearchParams(location.search).get('d') || '') + ':' + k; return v === undefined ? vGet(key) : vPut(key, v); };
+  D.showAll = showAll; D.resetSlide = resetSlide; D.enterSlide = enterSlide;
+  // «⬇ Descargar»: PowerPoint (.pptx, para enviar) o página web (.html)
+  const openDownloads = () => D.loadScript('assets/js/export-pptx.js?v=1').then(() => D.descargas()).catch(e => toast('No se pudo abrir las descargas: ' + e.message, 5000));
 
   /* ---------- arranque ---------- */
   /* ---------- comentarios oscuros (.insight): ocultar / mostrar en modo edición ---------- */

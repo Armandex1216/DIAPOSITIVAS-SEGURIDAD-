@@ -71,6 +71,14 @@ Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos
 - **Contenido de Claude**: pegue texto en Markdown (`#` lámina, `##` sección, viñetas, `- **56** texto` = tarjetas de cifra, `1. **Título** — fecha · lugar — texto` = tarjetas numeradas, `> !` = aviso, tablas `| a | b |`, bloques ```` ```grafico barras ```` con datos tipo CSV, `>` conclusión). El diálogo trae las indicaciones para copiarlas en Claude.
 - **✨ Ordenar con IA (opcional)**: manda solo el texto a `api/ordenar` (Claude Haiku 5.5, menos de 1 centavo por presentación). Se activa poniendo `ANTHROPIC_API_KEY` en Vercel → Settings → Environment Variables. Sin la clave, el importador funciona igual sin IA.
 
+## ⬇ Descargar en PowerPoint con el video adentro (diciembre 2026)
+- **⬇ Descargar** abre dos opciones: **PowerPoint (.pptx) · para enviar** (recomendado) o **Página web (.html)**.
+- El PowerPoint se arma **en el navegador de esta PC**: nada se sube a la nube. Cada lámina se fotografía por capas (fondo + cada elemento animado) a 1920×1080 y cada capa entra con su **animación nativa de PowerPoint** en el mismo orden y tiempos del sistema (subir, desde la izquierda, zoom, viñetas y filas en cascada, anillos en rueda, barras en barrido). Transición «Empujar» entre láminas y los puntos con clic (`data-frag`) quedan como clics.
+- **Video**: el del equipo va **dentro del .pptx** y arranca solo al llegar a su lámina (se puede pausar con un clic). Con «Optimizar el video» (marcado por defecto) los videos de más de 25 MB se pasan a 720p H.264 (~1,1 Mb/s) en el mismo navegador (WebCodecs, `assets/lib/mediabunny.min.mjs`, MPL-2.0); la copia optimizada queda guardada en el equipo para la próxima descarga. Si el navegador no puede optimizar, el video va tal cual.
+- Los **videos ya no se suben a Supabase**: quedan solo en el equipo (IndexedDB) y viajan dentro del PowerPoint o del .html. Un enlace (YouTube/Drive) sale en el PowerPoint como botón «▶ Ver el video (internet)».
+- En el PowerPoint los textos son imágenes (con texto alternativo): se corrigen aquí y se vuelve a descargar.
+- Archivos: `assets/js/export-pptx.js` (ventana y armado), `assets/js/pptx-base.js` (patrón y tema del .pptx), `assets/lib/modern-screenshot.min.js` (MIT), `assets/lib/jszip.min.js` (MIT/GPLv3). Se cargan solo al descargar.
+
 ## Consumo de Supabase y Vercel
 - Fotos en WebP (≈30 % menos que JPEG). Guardado agrupado (2,5 s) y sin escribir si nada cambió; al guardar se consulta solo la fecha, no la presentación completa.
 - `supabase/optimizar-historial.sql` (ejecutar una vez): una versión del historial cada 3 minutos como máximo, en vez de una por cada guardado.

@@ -56,12 +56,7 @@
       if (imgs[k] === v) imgs[k] = 'dbimg:' + iid;
     }
   }
-  // videos de hasta 500 MB: se suben en partes de 45 MB (el plan gratuito acepta hasta 50 MB por archivo)
-  D.uploadVideo = async (file, slot, onProg) => { const PART = 45 * 1048576, n = Math.max(1, Math.ceil(file.size / PART)), base = `${id}/${slot}-${Date.now().toString(36)}`, parts = [];
-    for (let i = 0; i < n; i++) { const path = `${base}/parte-${String(i + 1).padStart(2, '0')}.bin`, blob = file.slice(i * PART, Math.min(file.size, (i + 1) * PART), 'application/octet-stream');
-      let err; for (let t = 0; t < 3; t++) { const r = await sb.storage.from('diapo-videos').upload(path, blob, { contentType: 'application/octet-stream', upsert: false, cacheControl: '31536000' }); err = r.error; if (!err) break; await new Promise(z => setTimeout(z, 2000)); }
-      if (err) throw err; parts.push(sb.storage.from('diapo-videos').getPublicUrl(path).data.publicUrl); onProg && onProg(Math.round((i + 1) / n * 100)); }
-    return { parts, size: file.size, type: file.type || 'video/mp4', name: file.name || 'video' }; };
+  // los videos NO se suben a la nube (pesan mucho para el plan gratis): quedan en el equipo y viajan dentro del PowerPoint descargado
   const cache = new Map();
   // las imágenes de la nube se guardan en el equipo (IndexedDB): se descargan una sola vez (menos consumo del plan gratis y funciona sin internet)
   const IDB = () => new Promise((ok, ko) => { const r = indexedDB.open('diapo-imgs', 1); r.onupgradeneeded = () => r.result.createObjectStore('i'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
