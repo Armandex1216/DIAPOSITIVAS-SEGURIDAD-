@@ -79,49 +79,64 @@ h1 span{color:#c39531}
   <div class="nmodal" id="nmodal"></div>
   <div class="keys"><span><b>→</b>siguiente</span><span><b>←</b>anterior</span><span><b>F</b>pantalla completa</span><span><b>O</b>láminas</span><span><b>E</b>editar</span><span><b>M</b>mover</span><span><b>P</b>PDF</span></div>
 </main>
-<script src="data/catalogo.js?v=20261207a"></script>
+<script src="data/catalogo.js?v=20261211a"></script>
 <script src="data/nube.js?v=1" onerror="void 0"></script>
 <script>
 (function () {
-  const BASE = window.CATALOGO || []; let C = BASE.slice(); const P = window.PLANTILLAS || { blanco: { nombre: 'En blanco', archivo: 'blanco.html', titulo: 'Nueva presentación' } }, N = window.NUBE || {}, $ = s => document.querySelector(s), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const U = window.UNIDADES || [{ id: 'pallancata', nombre: 'PALLANCATA' }], CAT = window.CATALOGO || [];
+  // todo el catálogo es de Pallancata; las otras unidades (Selene) tienen las mismas carpetas, vacías, con id «sel-…»
+  const BASE = CAT.map(f => ({ ...f, unidad: U[0].id })).concat(...U.filter(u => u.prefijo).map(u => CAT.map(f => ({ ...f, id: u.prefijo + f.id, unidad: u.id, items: [] }))));
+  const unidadDe = id => (U.find(u => u.prefijo && String(id).startsWith(u.prefijo)) || U[0]).id, uOf = f => U.find(u => u.id === (f && f.unidad)) || U[0];
+  const cap = t => t.charAt(0) + t.slice(1).toLowerCase(), uName = f => cap(uOf(f).nombre), uCrumb = f => `<a href="#${uOf(f).id}">${esc(uName(f))}</a><span>›</span>`;
+  let C = BASE.slice(); const P = window.PLANTILLAS || { blanco: { nombre: 'En blanco', archivo: 'blanco.html', titulo: 'Nueva presentación' } }, N = window.NUBE || {}, $ = s => document.querySelector(s), esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const api = (path, opt = {}) => fetch(N.url + '/rest/v1/' + path, Object.assign({}, opt, { headers: Object.assign({ apikey: N.key, Authorization: 'Bearer ' + N.key, 'Content-Type': 'application/json' }, opt.headers || {}) })).then(async r => { if (!r.ok) throw new Error(await r.text()); return r.status === 204 ? null : r.json().catch(() => null); });
   const cloud = !!(N.url && N.key);
   let DECKS = [], FOLD = [], FORMATO = {}; try { DECKS = JSON.parse(localStorage.getItem('decks-cache') || '[]'); FORMATO = JSON.parse(localStorage.getItem('formatos-cache') || '{}'); } catch (e) { }
   // carpetas creadas desde «＋ Nueva carpeta»: filas de diapo_decks con carpeta = '_carpetas' (titulo = nombre, plantilla = plantilla base)
   const armar = () => { FOLD = DECKS.filter(d => d.carpeta === '_carpetas'); DECKS = DECKS.filter(d => d.carpeta !== '_carpetas');
-    C = BASE.concat(FOLD.sort((a, b) => String(a.creado || '').localeCompare(String(b.creado || ''))).map(r => ({ id: r.id, nombre: r.titulo, plantilla: P[r.plantilla] ? r.plantilla : 'blanco', portada: '', items: [], propia: true }))); };
+    C = BASE.concat(FOLD.sort((a, b) => String(a.creado || '').localeCompare(String(b.creado || ''))).map(r => ({ id: r.id, nombre: r.titulo, plantilla: P[r.plantilla] ? r.plantilla : 'blanco', portada: '', items: [], propia: true, unidad: unidadDe(r.id) }))); };
   armar();
   const fdate = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${dd}/${m}/${y}`; };
   const dayName = d => d ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(d + 'T12:00:00').getDay()] : '';
   const itemsOf = f => [...DECKS.filter(d => d.carpeta === f.id).map(d => ({ titulo: d.titulo, fecha: d.fecha ? dayName(d.fecha)[0].toUpperCase() + dayName(d.fecha).slice(1) + ' ' + fdate(d.fecha) : '', archivo: (P[d.plantilla] || P.blanco).archivo + '?d=' + encodeURIComponent(d.id), deck: d.id, cloud: d, laminas: (P[d.plantilla] || {}).laminas, portada: f.portada || 'assets/img/portada.jpg' })), ...f.items];
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const n = f => { const k = itemsOf(f).length; return k === 1 ? '1 elemento' : k + ' elementos'; };
-  const folder = f => { const has = itemsOf(f).length; return `<a class="fd ${has ? '' : 'empty'}" href="#${f.id}"><div class="ico"><div class="back"></div><div class="ph ${f.portada && has ? '' : 'doc'}" style="${f.portada && has ? `background-image:url(${f.portada})` : ''}"></div><div class="front"></div></div><div><h3>${esc(f.nombre)}</h3><p>${n(f)}</p></div></a>`; };
+  const folder = (f, conU) => { const has = itemsOf(f).length; return `<a class="fd ${has ? '' : 'empty'}" href="#${f.id}"><div class="ico"><div class="back"></div><div class="ph ${f.portada && has ? '' : 'doc'}" style="${f.portada && has ? `background-image:url(${f.portada})` : ''}"></div><div class="front"></div></div><div><h3>${esc(f.nombre)}</h3><p>${conU ? esc(uName(f)) + ' · ' : ''}${n(f)}</p></div></a>`; };
   const deck = d => `<div class="dkw"><a class="dk" href="${d.archivo}"><div class="th" style="background-image:url(${d.portada || 'assets/img/portada.jpg'})">${d.cloud && FORMATO[d.cloud.carpeta] === d.deck ? '<i class="fmt-star" title="Formato de la carpeta: las nuevas presentaciones parten de esta">⭐ Formato</i>' : ''}<b><span>${esc(d.fecha)}</span>${esc(d.titulo)}</b></div><div class="in"><div><h3>${esc(d.titulo)}</h3><p>${esc(d.fecha)}${d.laminas ? ' · ' + d.laminas + ' láminas' : ''}</p></div><span class="go">Abrir ▶</span></div></a>${d.cloud ? `<button class="dk-menu" data-menu="${esc(d.deck)}" title="Opciones">⋯</button>` : ''}</div>`;
   const newCard = f => `<button class="dk dk-new" data-new="${f.id}"><div class="plus">＋</div><h3>Nueva presentación</h3><p>Plantilla: ${esc((P[f.plantilla] || P.blanco).nombre)}</p></button>`;
   function render() {
     const path = decodeURIComponent(location.hash.slice(1)).split('&')[0].split('/'), id = path[0], f = C.find(x => x.id === id), q = $('#q').value.trim().toLowerCase();
-    if (f && f.anual) { // carpeta por año › mes › presentaciones (reporte diario)
-      const all = itemsOf(f), raw = d => (d.cloud && d.cloud.fecha) || '', now = new Date(), Y = String(now.getFullYear()), M = String(now.getMonth() + 1).padStart(2, '0');
-      const [, y, mo] = path; let crumb = `<a href="#">Inicio</a><span>›</span>` + (y ? `<a href="#${f.id}">${esc(f.nombre)}</a>` : `<span>${esc(f.nombre)}</span>`);
-      const sub = (href, name, k) => `<a class="fd ${k ? '' : 'empty'}" href="#${href}"><div class="ico"><div class="back"></div><div class="ph ${f.portada && k ? '' : 'doc'}" style="${f.portada && k ? `background-image:url(${f.portada})` : ''}"></div><div class="front"></div></div><div><h3>${esc(name)}</h3><p>${k === 1 ? '1 elemento' : k + ' elementos'}</p></div></a>`;
-      if (!y) { const ys = [...new Set([Y, ...all.map(d => raw(d).slice(0, 4)).filter(Boolean)])].sort().reverse();
-        $('#ttl').innerHTML = esc(f.nombre); $('#view').innerHTML = `<div class="grid">${ys.map(v => sub(`${f.id}/${v}`, v, all.filter(d => raw(d).startsWith(v)).length)).join('')}</div>`; }
-      else if (!mo) { crumb += `<span>›</span><span>${esc(y)}</span>`; const ms = [...new Set([...(y === Y ? [M] : []), ...all.filter(d => raw(d).startsWith(y)).map(d => raw(d).slice(5, 7))])].sort().reverse();
-        $('#ttl').innerHTML = `${esc(f.nombre)} <span>${esc(y)}</span>`; $('#view').innerHTML = `<div class="grid">${ms.map(v => sub(`${f.id}/${y}/${v}`, MESES[+v - 1].toUpperCase(), all.filter(d => raw(d).startsWith(y + '-' + v)).length)).join('')}</div>`; }
-      else { crumb += `<span>›</span><a href="#${f.id}/${y}">${esc(y)}</a><span>›</span><span>${MESES[+mo - 1]}</span>`; $('#ttl').innerHTML = `${esc(f.nombre)} <span>${MESES[+mo - 1]} ${esc(y)}</span>`;
-        $('#view').innerHTML = `<div class="decks">${newCard(f)}${all.filter(d => raw(d).startsWith(y + '-' + mo)).sort((a, b) => raw(b).localeCompare(raw(a))).map(deck).join('')}</div>`; }
+    const uni = U.find(u => u.id === id);
+    if (f && f.anual) { // carpeta por año › mes › presentaciones (reporte diario): 2026, 2027… y los meses del año
+      const all = itemsOf(f), raw = d => (d.cloud && d.cloud.fecha) || '', now = new Date(), Y = now.getFullYear(), M = now.getMonth() + 1, pad = m => String(m).padStart(2, '0');
+      const hoy = `${Y}-${pad(M)}-${pad(now.getDate())}`, cuenta = pre => all.filter(d => raw(d).startsWith(pre)).length;
+      const yrs = [...new Set([2026, 2027, Y, Y + 1, ...all.map(d => +raw(d).slice(0, 4)).filter(Boolean)])].filter(v => v >= 2026 || cuenta(v + '-')).sort((a, b) => a - b);
+      const mesesDe = v => { const k = new Set(all.filter(d => raw(d).startsWith(v + '-')).map(d => +raw(d).slice(5, 7))); if (v === Y) for (let m = M; m <= 12; m++) k.add(m); if (v > Y) for (let m = 1; m <= 12; m++) k.add(m); return [...k].sort((a, b) => a - b); };
+      const [, y, mo] = path; let crumb = `<a href="#">Inicio</a><span>›</span>${uCrumb(f)}` + (y ? `<a href="#${f.id}">${esc(f.nombre)}</a>` : `<span>${esc(f.nombre)}</span>`);
+      const sub = (href, name, k, tag) => `<a class="fd ${k ? '' : 'empty'}" href="#${href}"><div class="ico"><div class="back"></div><div class="ph ${f.portada && k ? '' : 'doc'}" style="${f.portada && k ? `background-image:url(${f.portada})` : ''}"></div><div class="front"></div></div><div><h3>${esc(name)}${tag ? ` <i class="tag">${tag}</i>` : ''}</h3><p>${k ? (k === 1 ? '1 presentación' : k + ' presentaciones') : 'Vacía'}</p></div></a>`;
+      const td = all.find(d => raw(d) === hoy), barra = td ? `<a class="hoy" href="${td.archivo}">▶ Abrir el reporte de hoy <b>${esc(td.fecha)}</b></a>` : `<button class="hoy" data-new="${f.id}">＋ Crear el reporte de hoy</button>`;
+      if (!y) { $('#ttl').innerHTML = `${esc(f.nombre)} <span>${esc(uName(f))}</span>`;
+        $('#view').innerHTML = barra + `<div class="grid">${yrs.map(v => sub(`${f.id}/${v}`, String(v), cuenta(v + '-'), v === Y ? 'Este año' : '')).join('')}</div>`; }
+      else if (!mo) { crumb += `<span>›</span><span>${esc(y)}</span>`;
+        $('#ttl').innerHTML = `${esc(f.nombre)} <span>${esc(uName(f))} · ${esc(y)}</span>`; $('#view').innerHTML = barra + `<div class="grid">${mesesDe(+y).map(m => sub(`${f.id}/${y}/${pad(m)}`, MESES[m - 1].toUpperCase(), cuenta(`${y}-${pad(m)}`), +y === Y && m === M ? 'Este mes' : '')).join('')}</div>`; }
+      else { crumb += `<span>›</span><a href="#${f.id}/${y}">${esc(y)}</a><span>›</span><span>${MESES[+mo - 1]}</span>`; $('#ttl').innerHTML = `${esc(f.nombre)} <span>${esc(uName(f))} · ${MESES[+mo - 1]} ${esc(y)}</span>`;
+        $('#view').innerHTML = `<div class="decks">${newCard(f)}${all.filter(d => raw(d).startsWith(y + '-' + mo)).sort((a, b) => raw(a).localeCompare(raw(b))).map(deck).join('')}</div>`; }
       $('#crumb').innerHTML = crumb;
+    } else if (uni) { // carpetas de una unidad
+      const fs = C.filter(x => x.unidad === uni.id), k = fs.reduce((a, x) => a + itemsOf(x).length, 0);
+      $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span><span>${esc(cap(uni.nombre))}</span>`; $('#ttl').innerHTML = `Presentaciones de <span>${esc(cap(uni.nombre))}</span>`;
+      $('#view').innerHTML = `<div class="grid">${fs.map(x => folder(x)).join('')}<button class="fd fd-new" data-newfolder="${uni.id}" title="Crear una carpeta para una reunión nueva en ${esc(cap(uni.nombre))}"><div class="plus">＋</div><div><h3>Nueva carpeta</h3><p>Para una reunión o presentación nueva</p></div></button></div>`;
     } else if (f) {
-      $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span><span>${esc(f.nombre)}</span>`; $('#ttl').innerHTML = esc(f.nombre) + (f.propia ? ` <button class="fd-edit" data-fedit="${esc(f.id)}" title="Renombrar o eliminar esta carpeta">✎ Carpeta</button>` : '');
+      $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span>${uCrumb(f)}<span>${esc(f.nombre)}</span>`; $('#ttl').innerHTML = esc(f.nombre) + ` <span>${esc(uName(f))}</span>` + (f.propia ? ` <button class="fd-edit" data-fedit="${esc(f.id)}" title="Renombrar o eliminar esta carpeta">✎ Carpeta</button>` : '');
       $('#view').innerHTML = `<div class="decks">${newCard(f)}${itemsOf(f).map(deck).join('')}</div>`;
     } else if (q) {
       const fs = C.filter(x => x.nombre.toLowerCase().includes(q)), ds = C.flatMap(itemsOf).filter(d => (d.titulo + ' ' + d.fecha).toLowerCase().includes(q));
       $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span><span>Búsqueda</span>`; $('#ttl').innerHTML = `Resultados para <span>“${esc(q)}”</span>`;
-      $('#view').innerHTML = (fs.length ? `<div class="grid">${fs.map(folder).join('')}</div>` : '') + (ds.length ? `<div class="decks" style="margin-top:30px">${ds.map(deck).join('')}</div>` : '') || `<div class="none">No se encontró nada.</div>`;
+      $('#view').innerHTML = (fs.length ? `<div class="grid">${fs.map(x => folder(x, 1)).join('')}</div>` : '') + (ds.length ? `<div class="decks" style="margin-top:30px">${ds.map(deck).join('')}</div>` : '') || `<div class="none">No se encontró nada.</div>`;
     } else {
-      $('#crumb').innerHTML = `<span>Inicio</span>`; $('#ttl').innerHTML = `Carpetas de <span>presentaciones</span>`;
-      $('#view').innerHTML = `<div class="grid">${C.map(folder).join('')}<button class="fd fd-new" data-newfolder title="Crear una carpeta para una reunión nueva"><div class="plus">＋</div><div><h3>Nueva carpeta</h3><p>Para una reunión o presentación nueva</p></div></button></div>`;
+      $('#crumb').innerHTML = `<span>Inicio</span>`; $('#ttl').innerHTML = `Elija la <span>unidad</span>`;
+      $('#view').innerHTML = `<div class="decks units">${U.map(u => { const fs = C.filter(x => x.unidad === u.id), k = fs.reduce((a, x) => a + itemsOf(x).length, 0);
+        return `<a class="dk unit" href="#${u.id}"><div class="th" style="background-image:url(${u.portada || 'assets/img/portada.jpg'})"><b><span>${esc(u.sub || 'U.M.')}</span>${esc(u.nombre)}</b></div><div class="in"><div><h3>${esc(cap(u.nombre))}</h3><p>${fs.length} carpetas · ${k === 1 ? '1 presentación' : k + ' presentaciones'}</p></div><span class="go">Entrar ▶</span></div></a>`; }).join('')}</div>`;
     }
   }
   // presentaciones creadas sin internet: se registran en la nube al volver la conexión
@@ -141,7 +156,7 @@ h1 span{color:#c39531}
   const GUM_OCULTAS = ['g-estad', 'g-acuerdos', 'g-hall', 'g-abiertos', 'g-s-retraso', 'g-resumen', 'g-oto', 'g-insp'];
   function openNew(folderId, importId) {
     const f = C.find(x => x.id === folderId) || C[0]; const m = $('#nmodal');
-    m.innerHTML = `<form class="nbox"><h3>Nueva presentación</h3><p class="nsub">Carpeta: <b>${esc(f.nombre)}</b>${importId ? ' · con las estadísticas enviadas desde Safety HOC' : ''}</p>
+    m.innerHTML = `<form class="nbox"><h3>Nueva presentación</h3><p class="nsub">Carpeta: <b>${esc(uName(f))} › ${esc(f.nombre)}</b>${importId ? ' · con las estadísticas enviadas desde Safety HOC' : ''}</p>
       <label>Plantilla<select name="p">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${k === f.plantilla ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></label>
       <label>Fecha de la reunión<input type="date" name="fecha" required></label>
       <label>Título<input name="t" required maxlength="120"></label>
@@ -205,24 +220,24 @@ h1 span{color:#c39531}
     if (deckId) FORMATO[carpeta] = deckId; else delete FORMATO[carpeta]; localStorage.setItem('formatos-cache', JSON.stringify(FORMATO)); }
   /* ---------- carpetas nuevas ---------- */
   const slug = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'carpeta';
-  function folderForm(f) {
+  function folderForm(f, unidad) { const un = U.find(u => u.id === ((f && f.unidad) || unidad)) || U[0];
     const m = $('#nmodal');
-    m.innerHTML = `<form class="nbox"><h3>${f ? 'Carpeta' : 'Nueva carpeta'}</h3><p class="nsub">${f ? 'Cambie el nombre o la plantilla base, o elimine la carpeta.' : 'Para una reunión o presentación nueva. Adentro se crean presentaciones vacías (como en Canva) o con un PPT / texto de Claude; la siguiente puede partir del mismo formato.'}</p>
+    m.innerHTML = `<form class="nbox"><h3>${f ? 'Carpeta' : 'Nueva carpeta'} · ${esc(cap(un.nombre))}</h3><p class="nsub">${f ? 'Cambie el nombre o la plantilla base, o elimine la carpeta.' : 'Para una reunión o presentación nueva. Adentro se crean presentaciones vacías (como en Canva) o con un PPT / texto de Claude; la siguiente puede partir del mismo formato.'}</p>
       <label>Nombre de la carpeta<input name="t" required maxlength="80" value="${f ? esc(f.nombre) : ''}" placeholder="Ej.: REUNIÓN DE CONTRATISTAS"></label>
       <label>Plantilla base<select name="p">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${k === ((f && f.plantilla) || 'blanco') ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></label>
       <p class="nerr"></p><div class="nacts">${f ? '<button type="button" class="del" data-fdel>🗑 Eliminar carpeta</button><span style="flex:1"></span>' : ''}<button type="button" data-x>Cancelar</button><button class="ok">${f ? 'Guardar' : 'Crear carpeta'}</button></div></form>`;
     m.classList.add('on'); const fm = $('form', m); $('[data-x]', m).onclick = () => m.classList.remove('on'); setTimeout(() => fm.t.focus(), 50);
     fm.onsubmit = async e => { e.preventDefault(); const err = $('.nerr', m), nombre = fm.t.value.trim(); if (!nombre) return; if (!cloud || !navigator.onLine) { err.textContent = 'Se necesita internet para crear carpetas.'; return; }
-      if (!f && C.some(x => x.nombre.trim().toLowerCase() === nombre.toLowerCase())) { err.textContent = 'Ya hay una carpeta con ese nombre.'; return; }
+      if (!f && C.some(x => x.unidad === un.id && x.nombre.trim().toLowerCase() === nombre.toLowerCase())) { err.textContent = 'Ya hay una carpeta con ese nombre.'; return; }
       err.textContent = 'Guardando…';
       try { if (f) await api(`diapo_decks?id=eq.${encodeURIComponent(f.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ titulo: nombre, plantilla: fm.p.value }) });
-        else { const id = 'carpeta-' + slug(nombre) + '-' + Math.random().toString(36).slice(2, 6); await api('diapo_decks', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id, carpeta: '_carpetas', plantilla: fm.p.value, titulo: nombre, fecha: null }) }); location.hash = id; }
+        else { const id = (un.prefijo || '') + 'carpeta-' + slug(nombre) + '-' + Math.random().toString(36).slice(2, 6); await api('diapo_decks', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id, carpeta: '_carpetas', plantilla: fm.p.value, titulo: nombre, fecha: null }) }); location.hash = id; }
         m.classList.remove('on'); await loadDecks(); } catch (ex) { err.textContent = 'No se pudo guardar: ' + String(ex.message || ex).slice(0, 140); } };
     const del = $('[data-fdel]', m); if (del) del.onclick = async () => { const k = itemsOf(f).length; if (!confirm(k ? `La carpeta «${f.nombre}» tiene ${k} presentación(es). Se ocultará la carpeta y sus presentaciones. ¿Continuar?` : `¿Eliminar la carpeta «${f.nombre}»?`)) return;
-      try { await api(`diapo_decks?id=eq.${encodeURIComponent(f.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ borrado: true }) }); m.classList.remove('on'); location.hash = ''; await loadDecks(); } catch (ex) { $('.nerr', m).textContent = 'No se pudo eliminar.'; } };
+      try { await api(`diapo_decks?id=eq.${encodeURIComponent(f.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ borrado: true }) }); m.classList.remove('on'); location.hash = un.id; await loadDecks(); } catch (ex) { $('.nerr', m).textContent = 'No se pudo eliminar.'; } };
   }
   document.addEventListener('click', e => {
-    const nf = e.target.closest('[data-newfolder]'); if (nf) { e.preventDefault(); folderForm(); return; }
+    const nf = e.target.closest('[data-newfolder]'); if (nf) { e.preventDefault(); folderForm(null, nf.dataset.newfolder); return; }
     const fe = e.target.closest('[data-fedit]'); if (fe) { e.preventDefault(); folderForm(C.find(x => x.id === fe.dataset.fedit)); return; }
     const nb = e.target.closest('[data-new]'); if (nb) { e.preventDefault(); openNew(nb.dataset.new); return; }
     const mb = e.target.closest('[data-menu]'); if (mb) { e.preventDefault(); menu(mb.dataset.menu, mb); return; }
@@ -235,13 +250,13 @@ h1 span{color:#c39531}
     const m = $('#nmodal'); let info = null;
     try { const r = await api(`diapo_importaciones?id=eq.${encodeURIComponent(importId)}&select=periodo,tipo,data`); info = r && r[0]; } catch (e) { }
     const g = (info && info.data && info.data.graficos) || [], isGum = !!(info && info.data && info.data.destino === 'gum');
-    const all = C.flatMap(f => itemsOf(f).map(d => ({ ...d, carpeta: f.nombre, fid: f.id }))).sort((a, b) => isGum ? (b.fid === 'gum') - (a.fid === 'gum') : 0);
+    const all = C.flatMap(f => itemsOf(f).map(d => ({ ...d, carpeta: uName(f) + ' › ' + f.nombre, fid: f.id }))).sort((a, b) => isGum ? (b.fid === 'gum') - (a.fid === 'gum') : 0);
     m.innerHTML = `<form class="nbox"><h3>${isGum ? 'Para la Reunión GUM: ' : 'Llegaron '}${g.length ? g.length + ' gráfico' + (g.length > 1 ? 's' : '') : 'estadísticas'} de Safety HOC</h3>
       <p class="nsub">${info ? 'Periodo: <b>' + esc(info.periodo || '') + '</b>' : 'No se pudo leer el envío; revise la conexión.'}</p>
       ${g.length ? `<ul class="rlist">${g.slice(0, 8).map(x => `<li><b>${esc(x.titulo)}</b> <span>${esc(x.subtitulo || '')}</span></li>`).join('')}${g.length > 8 ? `<li>… y ${g.length - 8} más</li>` : ''}</ul>` : ''}
       <p class="nsub">${isGum ? 'Llenan los gráficos y comentarios de la plantilla GUM; los que la GUM no tiene se agregan como láminas nuevas.' : 'Cada gráfico se agrega como una lámina nueva, con sus datos editables.'}</p>
       <div class="rchoice"><label class="ropt"><input type="radio" name="w" value="new" checked><b>${isGum ? 'GUM nueva' : 'Presentación nueva'}</b><span>${isGum ? 'Plantilla Reunión GUM, con la fecha del próximo martes' : 'Elija la carpeta y la plantilla'}</span>
-        <select name="f">${C.map(f => `<option value="${f.id}" ${f.id === 'gum' ? 'selected' : ''}>${esc(f.nombre)}</option>`).join('')}</select></label>
+        <select name="f">${C.map(f => `<option value="${f.id}" ${f.id === 'gum' ? 'selected' : ''}>${esc(uName(f))} › ${esc(f.nombre)}</option>`).join('')}</select></label>
       <label class="ropt"><input type="radio" name="w" value="old" ${all.length ? '' : 'disabled'}><b>${isGum ? 'Actualizar una GUM que ya existe' : 'Agregar a una que ya existe'}</b><span>${all.length ? 'Se agregan antes de la lámina de cierre' : 'Todavía no hay presentaciones'}</span>
         <select name="d">${all.map((d, i) => `<option value="${i}">${esc(d.carpeta)} · ${esc(d.titulo)}${d.fecha ? ' · ' + esc(d.fecha) : ''}</option>`).join('')}</select></label></div>
       <p class="nerr"></p><div class="nacts"><button type="button" data-x>Cancelar</button><button class="ok">Continuar</button></div></form>`;
@@ -260,6 +275,9 @@ h1 span{color:#c39531}
 <script>(function(){ const P = /^\/presentaciones(\/|$)/.test(location.pathname) ? '/' : (window.PORTAL_URL || ''), a = document.getElementById('toPortal'); if (a && P) { a.href = P; a.hidden = false; } })();</script>
 <style>.fd.fd-new{border:2.5px dashed #d6c49a;background:transparent;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;align-items:center;gap:18px}.fd.fd-new .plus{width:74px;height:60px;border-radius:12px;background:#f6efe0;color:#9a7422;display:grid;place-items:center;font:800 34px Montserrat,sans-serif;flex:none}.fd.fd-new:hover{border-color:#c39531;background:#fdf8ec}
 .fd-edit{vertical-align:middle;margin-left:12px;font:800 13px Montserrat,sans-serif;border:0;border-radius:10px;padding:8px 12px;background:#f3eee3;color:#1a1917;cursor:pointer}.fd-edit:hover{background:#c39531}
+.units{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}.unit .th b{font-size:46px}
+.fd h3 .tag{font:800 11px Montserrat,sans-serif;font-style:normal;background:#c39531;color:#1a1917;border-radius:7px;padding:2px 7px;vertical-align:middle;margin-left:4px;white-space:nowrap}
+.hoy{display:inline-flex;align-items:center;gap:8px;margin:0 0 24px;font:800 15px Montserrat,sans-serif;background:#1a1917;color:#e8c97f;border:0;border-radius:14px;padding:12px 18px;text-decoration:none;cursor:pointer}.hoy b{color:#fff}.hoy:hover{background:#3a352c}
 .fmt-star{position:absolute;left:12px;top:12px;z-index:2;font:800 12px Montserrat,sans-serif;font-style:normal;background:#c39531;color:#1a1917;border-radius:8px;padding:4px 8px}.dk .th{position:relative}
 .to-portal{margin-left:8px;font:800 13.5px Montserrat,sans-serif;color:#1a1917;background:#c39531;border-radius:12px;padding:9px 14px;text-decoration:none;white-space:nowrap}.to-portal:hover{background:#e8c97f}</style>
 </body>

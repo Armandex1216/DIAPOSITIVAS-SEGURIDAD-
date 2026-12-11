@@ -10,6 +10,12 @@ window.PLANTILLAS = {
   csst: { nombre: 'Reunión ordinaria CSST', archivo: 'csst-noviembre-2026.html', titulo: 'Reunión ordinaria CSST', laminas: 16 },
   blanco: { nombre: 'En blanco', archivo: 'blanco.html', titulo: 'Nueva presentación', laminas: 3 }
 };
+/* Unidades: todo el catálogo de abajo es de PALLANCATA. SELENE tiene las mismas carpetas (id «sel-…»),
+   vacías, para llenarlas desde cero; las presentaciones se guardan igual en diapo_decks con carpeta = «sel-…». */
+window.UNIDADES = [
+  { id: 'pallancata', nombre: 'PALLANCATA', sub: 'U.M. Pallancata', portada: 'assets/img/portada.jpg' },
+  { id: 'selene', nombre: 'SELENE', sub: 'U.M. Selene', prefijo: 'sel-', portada: 'assets/img/diario/portada-diario.jpg' }
+];
 window.CATALOGO = [
   { id: 'campana-fin-anio', nombre: 'CAMPAÑA FIN DE AÑO', plantilla: 'blanco', portada: 'assets/img/navidad/portada.jpg', items: [
     { titulo: 'Plan de Seguridad de Fin de Año 2026 · En esta Navidad, elige volver', fecha: 'Temporada navideña 2026', archivo: 'navidad-2026.html', deck: 'navidad-2026', laminas: 11, portada: 'assets/img/navidad/portada.jpg' }
