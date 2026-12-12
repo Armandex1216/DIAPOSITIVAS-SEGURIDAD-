@@ -135,6 +135,7 @@
       const remote = JSON.stringify(data.data);
       if (canon(data.data) !== canon(D.store) && sessionStorage.getItem(STAMP) !== data.updated_at) {
         localStorage.setItem(D.LSK, remote); localStorage.setItem(STAMP, data.updated_at); localStorage.removeItem(DIRTY); setBase(data.data);
+        try { sessionStorage.removeItem('deck-undo:' + D.LSK); } catch (e) { } // Ctrl+Z no debe devolver un estado anterior a esta versión (p. ej. láminas que estaban ocultas)
         sessionStorage.setItem(STAMP, data.updated_at); location.reload(); return;
       }
       localStorage.setItem(STAMP, data.updated_at); setBase(D.store); done();
