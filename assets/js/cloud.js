@@ -20,8 +20,11 @@
   /* ---------- botón de sesión ---------- */
   const btn = document.createElement('button'); btn.dataset.k = 'nube'; btn.title = 'Los cambios se guardan en la nube para todos · versiones anteriores';
   ui && ui.insertBefore(btn, ui.querySelector('[data-k=save]'));
-  const paint = st => { btn.textContent = st === 'sync' ? '☁ Guardando…' : st === 'err' ? '☁ Sin internet · guardado en el equipo' : '☁ Guardado'; btn.classList.toggle('on', st !== 'err'); };
-  btn.onclick = e => { e.stopPropagation(); versions(); };
+  // nunca se recarga la página sola (ni al presentar ni al editar): si hay una versión más nueva en la nube, solo se avisa en este botón
+  let nueva = false;
+  const paint = st => { btn.textContent = st === 'sync' ? '☁ Guardando…' : st === 'err' ? '☁ Sin internet · guardado en el equipo' : nueva ? '☁ Guardado · ↻ ver cambios de otro equipo' : '☁ Guardado'; btn.classList.toggle('on', st !== 'err'); };
+  const avisarNueva = () => { if (nueva) return; nueva = true; if (!busy) paint(); btn.title = 'Otro equipo guardó cambios. Pulse para verlos (la página se actualiza solo cuando usted lo pide).'; };
+  btn.onclick = e => { e.stopPropagation(); if (nueva && !(D.editing && D.editing())) { D.guardarYa && D.guardarYa(); localStorage.removeItem(STAMP); sessionStorage.removeItem(STAMP); setTimeout(() => location.reload(), 300); return; } versions(); };
 
   function modal(html) { let m = document.querySelector('.modal.nube'); if (!m) { m = document.createElement('div'); m.className = 'modal nube'; document.body.appendChild(m); } m.innerHTML = `<div class="mbox" style="width:min(460px,92vw)">${html}</div>`; m.classList.add('on'); m.onclick = ev => { if (ev.target === m) m.classList.remove('on'); }; return m; }
   const fmt = t => new Date(t).toLocaleString('es-PE', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -98,11 +101,9 @@
       const { error } = await sb.from(TABLE).upsert({ deck_id: id, data: out, updated_at: now, updated_by: 'web' });
       if (error) throw error;
       localStorage.removeItem(DIRTY); localStorage.setItem(STAMP, now); sessionStorage.setItem(STAMP, now); setBase(out); paint();
-      if (merged) { // se toma lo juntado sin recargar mientras se edita; la vista se actualiza al salir del modo edición
+      if (merged) { // se toma lo juntado sin recargar; los cambios del otro equipo se ven al pulsar ☁ o al abrir de nuevo
         Object.keys(D.store).forEach(k => { if (!(k in out)) delete D.store[k]; }); Object.assign(D.store, clone(out)); try { localStorage.setItem(D.LSK, JSON.stringify(out)); } catch (e) { }
-        const ocupado = () => D.hablando || (D.editing && D.editing()) || (D.moving && D.moving()) || document.querySelector('.modal.on,.ins-menu.on');
-        if (!ocupado()) { D.toast('Se juntaron tus cambios con los de otro equipo; actualizando…', 2500); setTimeout(() => location.reload(), 1200); }
-        else if (!D._recargaPend) { D._recargaPend = 1; D.toast('Otro equipo también editó: sus cambios se juntaron y se verán al salir del modo edición', 4500); const go = () => ocupado() ? setTimeout(go, 1500) : location.reload(); setTimeout(go, 1500); } }
+        if (!nueva) D.toast('Otro equipo también editó: todo quedó guardado junto. Pulse ☁ cuando quiera ver sus cambios', 4500); avisarNueva(); }
     } catch (e) { console.warn(e); paint('err'); if (navigator.onLine) { D.toast('No se pudo guardar en la nube (' + String((e && (e.message || e.code)) || e).slice(0, 80) + '); queda guardado en este equipo y se reintentará', 5000); setTimeout(push, 15000); } else D.toast('Sin internet: los cambios quedan en este equipo y se suben solos al volver la conexión', 4000); }
     busy = false; if (again) { again = false; push(); }
   }
@@ -112,9 +113,9 @@
   addEventListener('offline', () => paint('err')); if (!navigator.onLine) setTimeout(() => paint('err'), 0);
 
   // al volver a esta pestaña: si en la nube hay una versión más nueva y aquí no hay cambios pendientes, se actualiza
-  document.addEventListener('visibilitychange', async () => { if (document.hidden || localStorage.getItem(DIRTY) || busy || D.editing() || (D.moving && D.moving()) || D.hablando || document.querySelector('.modal.on')) return;
+  document.addEventListener('visibilitychange', async () => { if (document.hidden || nueva || localStorage.getItem(DIRTY) || busy) return;
     const r = await sb.from(TABLE).select('updated_at').eq('deck_id', id).maybeSingle();
-    if (!r.error && r.data && r.data.updated_at !== localStorage.getItem(STAMP)) { localStorage.removeItem(STAMP); sessionStorage.removeItem(STAMP); location.reload(); } });
+    if (!r.error && r.data && r.data.updated_at !== localStorage.getItem(STAMP)) avisarNueva(); });
 
   /* ---------- bajar: al abrir, traer la última versión ---------- */
   let listo; D.nubeLista = new Promise(r => { listo = r; }); // las importaciones esperan a tener la última versión

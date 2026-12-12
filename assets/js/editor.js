@@ -11,7 +11,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let tSave = null; const saveSoon = () => { clearTimeout(tSave); tSave = setTimeout(() => D.persist(), 500); };
   const cur = () => D.slides[D.i];
-  const goReload = n => { D.persist(); setTimeout(() => { location.hash = '#' + (n + 1); location.reload(); }, 250); };
+  const goReload = n => { D.persist(); try { sessionStorage.setItem('deck-reedit', JSON.stringify({ i: n, msg: '✓ Listo', mv: D.moving && D.moving() })); } catch (e) { } setTimeout(() => { location.hash = '#' + (n + 1); location.reload(); }, 250); }; // vuelve al mismo punto y en modo edición
   try { document.execCommand('styleWithCSS', false, true); } catch (e) { }
 
   /* ================= barra de formato ================= */
