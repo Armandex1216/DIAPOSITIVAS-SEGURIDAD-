@@ -77,6 +77,7 @@
     fire(sl, ev) { (hooks[sl.id + ':' + ev] || []).forEach(f => { try { f(sl); } catch (e) { console.error(e); } }); },
     go, next, prev, persist, editing: () => body.classList.contains('editing'),
     move: (from, to) => moveSlide(from, to),
+    aplicarOcultas: () => { applyHidden(); if (D.strip) D.strip.refrescar(true); },
     num(el) { return parseNum(el ? el.textContent : '0'); }
   };
 
@@ -263,7 +264,7 @@
     if (from === to || from < 0 || to < 0 || from >= slides.length || to >= slides.length) return false;
     const curEl = slides[D.i], [el] = slides.splice(from, 1); slides.splice(to, 0, el);
     slides.forEach(sl => stage.appendChild(sl)); store.meta.orden = slides.map(sl => sl.id);
-    D.i = Math.max(0, slides.indexOf(curEl)); persist(); update(); return true;
+    D.i = Math.max(0, slides.indexOf(curEl)); persist(); update(); if (D.strip) D.strip.refrescar(true); return true;
   }
   /* ---------- vista general (ir / ocultar) ---------- */
   function toggleOv() {
@@ -305,8 +306,11 @@
   let stripT = 0;
   function pintarTira(todas) {
     if (!body.classList.contains('editing') && !body.classList.contains('moving')) return;
-    if (todas || strip.children.length !== slides.length + 1) {
-      strip.innerHTML = slides.map((sl, i) => `<div class="fs-it ${isHidden(sl) ? 'off' : ''}" data-n="${i}" draggable="true" title="${(sl.dataset.title || '').replace(/"/g, '')}"><div class="fs-th"></div><span class="fs-n">${i + 1}</span>${isHidden(sl) ? '<span class="fs-oc">oculta</span>' : ''}<span class="fs-b"><button data-f="eye" title="${isHidden(sl) ? 'Mostrar esta lámina al presentar' : 'Ocultar esta lámina al presentar (no se borra)'}">${isHidden(sl) ? '👁' : '🚫'}</button><button data-f="dup" title="Duplicar">⧉</button><button data-f="del" title="Eliminar u ocultar">🗑</button></span></div>`).join('') + '<button class="fs-add" title="Agregar una lámina en blanco después de la actual">＋</button>';
+    // la tira se vuelve a dibujar entera si cambió el orden, la cantidad o qué láminas están ocultas (antes quedaban números viejos y el 🚫 ocultaba otra lámina)
+    const firma = slides.map(sl => sl.id + (isHidden(sl) ? '·o' : '')).join('|');
+    if (todas || strip._firma !== firma || strip.children.length !== slides.length + 1) {
+      strip._firma = firma;
+      strip.innerHTML = slides.map((sl, i) => `<div class="fs-it ${isHidden(sl) ? 'off' : ''}" data-n="${i}" data-id="${sl.id}" draggable="true" title="${(sl.dataset.title || '').replace(/"/g, '')}"><div class="fs-th"></div><span class="fs-n">${i + 1}</span>${isHidden(sl) ? '<span class="fs-oc">oculta</span>' : ''}<span class="fs-b"><button data-f="eye" title="${isHidden(sl) ? 'Mostrar esta lámina al presentar' : 'Ocultar esta lámina al presentar (no se borra)'}">${isHidden(sl) ? '👁' : '🚫'}</button><button data-f="dup" title="Duplicar">⧉</button><button data-f="del" title="Eliminar u ocultar">🗑</button></span></div>`).join('') + '<button class="fs-add" title="Agregar una lámina en blanco después de la actual">＋</button>';
       const its = $$('.fs-it', strip); let k = 0; const next = () => { const t = performance.now(); while (k < its.length && performance.now() - t < 30) { const it = its[k]; miniatura(slides[+it.dataset.n], $('.fs-th', it)); k++; } if (k < its.length) requestAnimationFrame(next); }; requestAnimationFrame(next);
     } else { const it = strip.querySelector(`.fs-it[data-n="${D.i}"]`); if (it) miniatura(slides[D.i], $('.fs-th', it)); }
     strip.mark();
@@ -315,13 +319,13 @@
   strip.refrescar = todas => { clearTimeout(stripT); stripT = setTimeout(() => pintarTira(todas), todas ? 50 : 900); };
   strip.addEventListener('click', e => { const b = e.target.closest('[data-f]'), it = e.target.closest('.fs-it');
     if (e.target.closest('.fs-add')) { if (D.editor) D.editor.newSlide('blank'); return; }
-    if (!it) return; const n = +it.dataset.n;
+    if (!it) return; const n = slides.findIndex(sl => sl.id === it.dataset.id); if (n < 0) { strip.refrescar(true); return; } // por id, no por posición
     if (b && b.dataset.f === 'eye') { e.stopPropagation(); const sl = slides[n]; store.hidden[sl.id] = !isHidden(sl); persist(); applyHidden(); update(); strip.refrescar(true); toast(isHidden(sl) ? 'Lámina oculta: no sale al presentar ni en el PDF' : 'Lámina visible otra vez', 2200); return; }
     if (b) { e.stopPropagation(); if (n !== D.i) go(n); setTimeout(() => D.editor && D.editor.newSlide(b.dataset.f), n !== D.i ? 350 : 0); return; }
     if (n !== D.i) go(n); });
-  strip.addEventListener('dragstart', e => { const it = e.target.closest('.fs-it'); if (it) e.dataTransfer.setData('text/plain', it.dataset.n); });
+  strip.addEventListener('dragstart', e => { const it = e.target.closest('.fs-it'); if (it) e.dataTransfer.setData('text/plain', it.dataset.id); });
   strip.addEventListener('dragover', e => { if (e.target.closest('.fs-it')) e.preventDefault(); });
-  strip.addEventListener('drop', e => { const it = e.target.closest('.fs-it'); if (!it) return; e.preventDefault(); const f = +e.dataTransfer.getData('text/plain'), t = +it.dataset.n; if (moveSlide(f, t)) strip.refrescar(true); });
+  strip.addEventListener('drop', e => { const it = e.target.closest('.fs-it'); if (!it) return; e.preventDefault(); const fid = e.dataTransfer.getData('text/plain'), f = slides.findIndex(sl => sl.id === fid), t = slides.findIndex(sl => sl.id === it.dataset.id); if (f >= 0 && t >= 0 && moveSlide(f, t)) strip.refrescar(true); });
   strip.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   D.strip = strip;
   // Presentar: sale del editor y pone pantalla completa; al salir de pantalla completa vuelve a editar
