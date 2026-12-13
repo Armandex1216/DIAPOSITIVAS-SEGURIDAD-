@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: d7221a61a6 */
-const VERSION = 'd7221a61a6';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: a73d1da25e */
+const VERSION = 'a73d1da25e';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
@@ -214,6 +214,7 @@ const FILES = [
 "assets/js/csst-campana.js",
 "assets/js/csst.js",
 "assets/js/deck.js",
+"assets/js/editor-img.js",
 "assets/js/editor-pro.js",
 "assets/js/editor.js",
 "assets/js/export.js",

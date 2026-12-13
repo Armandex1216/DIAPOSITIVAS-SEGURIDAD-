@@ -22,6 +22,8 @@
   let fileEdits = (window.DECK_EDITS && window.DECK_EDITS[deckId]) || null;
   let local = null; try { local = JSON.parse(localStorage.getItem(LSK) || 'null'); } catch (e) { }
   const store = merge(fileEdits, local);
+  // ocultos dañados ({} en vez de false, por el error de la nube ya corregido): cuentan como «visible»
+  for (const k of Object.keys(store.hidden)) if (store.hidden[k] != null && typeof store.hidden[k] === 'object') store.hidden[k] = false;
   if (store.images) for (const k of Object.keys(store.images)) if (store.images[k] != null && typeof store.images[k] !== 'string') delete store.images[k]; // limpia valores dañados
   /* ---------- láminas creadas por el usuario (en blanco o duplicadas) ---------- */
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -193,7 +195,7 @@
   function showFrag(el) { el.classList.add('shown'); gsap.to(el, { opacity: 1, y: by(el), duration: .55, ease: 'power3.out' }); $$('[data-count]', el).forEach(c => countUp(c, .1)); D.fire(slides[D.i], 'frag'); }
 
   /* ---------- láminas ocultas ---------- */
-  const isHidden = sl => store.hidden[sl.id] != null ? store.hidden[sl.id] : sl.hasAttribute('data-hidden');
+  const isHidden = sl => { const v = store.hidden[sl.id]; return v != null && typeof v !== 'object' ? !!v : sl.hasAttribute('data-hidden'); };
   const visibleIdx = () => slides.map((s, i) => isHidden(s) ? -1 : i).filter(i => i >= 0);
   function applyHidden() { slides.forEach(s => s.classList.toggle('is-hidden', isHidden(s))); }
 
