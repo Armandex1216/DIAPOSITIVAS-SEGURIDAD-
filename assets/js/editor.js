@@ -218,7 +218,7 @@
     if (f.t === 'img') { D.initSlot($('.slot', el));
       // al poner una imagen, el cuadro toma su proporción (así no se recorta ni se estira)
       el.addEventListener('load', ev => { const im = ev.target; if (im.tagName !== 'IMG' || !im.naturalWidth) return; const L = store.layout['free:' + fid] || (store.layout['free:' + fid] = {}); let w = L.w || el.offsetWidth, h = Math.round(w * im.naturalHeight / im.naturalWidth); if (L.fit && L.h && h > L.h + 3) { const w2 = Math.round(L.h * im.naturalWidth / im.naturalHeight); L.x = Math.round((L.x || 0) + (w - w2) / 2); L.w = w = w2; h = L.h; D.applyLayout(el, L); D.persist(); } delete L.fit;
-        if (L.ar === im.currentSrc.slice(-40)) return; L.ar = im.currentSrc.slice(-40); if (Math.abs((L.h || el.offsetHeight) - h) > 3) { L.h = h; D.applyLayout(el, L); D.persist(); } }, true); }
+        if (L.ar === im.currentSrc.slice(-40) || (window.DECK_OFFLINE && L.ar)) return; if (L.ar) { delete L.crop; delete L.fx; delete L.fy; delete L.str; } L.ar = im.currentSrc.slice(-40); if (D.imgLook) D.imgLook(el, L); /* imagen nueva: sin recorte ni volteo de la anterior */ if (Math.abs((L.h || el.offsetHeight) - h) > 3) { L.h = h; D.applyLayout(el, L); D.persist(); } }, true); }
     if (f.t === 'viz' && window.VIZ) { const L = store.layout['free:' + fid] || {}; VIZ.mount(f.s, $('.vizbox', el), f.kind, Object.assign({}, f.def, { w: L.w || (f.def || {}).w, h: L.h || (f.def || {}).h })); }
     if (f.t === 'chart' && window.HC) { HC.bind(f.s, 'fc-' + fid, KINDS[f.kind] ? chartMake(f.kind) : HC.maker(f.kind), f.def); HC.colorable['fc-' + fid] = (HC.LABEL_KINDS || []).includes(f.kind) || (f.def && f.def.porBarra) ? 'label' : 'series'; }
     if (D.editing()) setEditable(el, true);
@@ -356,7 +356,7 @@
     e.preventDefault(); e.stopPropagation(); const el = h.closest('.free'), fid = el.dataset.fid, rz = h.classList.contains('frz');
     el._moved = false; const L = store.layout['free:' + fid] || (store.layout['free:' + fid] = {}), x0 = e.clientX, y0 = e.clientY, sx = L.x || 0, sy = L.y || 0, w0 = el.offsetWidth, h0 = el.offsetHeight, sc = D.scale || 1;
     const guide = $('.snap-v', el.closest('.slide')) || el.closest('.slide').appendChild(Object.assign(document.createElement('div'), { className: 'snap-v' }));
-    body.classList.add('dragging'); const keepRatio = el.classList.contains('fimg') && !e.shiftKey;
+    body.classList.add('dragging'); const keepRatio = el.classList.contains('fimg') && !e.shiftKey && !L.str; /* «↔ Estirar»: la esquina estira libre */
     const mv = ev => { const dx = (ev.clientX - x0) / sc, dy = (ev.clientY - y0) / sc; if (Math.abs(dx) + Math.abs(dy) > 3) el._moved = true; if (!el._moved) return;
       if (rz && keepRatio) { const k = Math.max((w0 + dx) / w0, (h0 + dy) / h0, 60 / w0); L.w = Math.round(w0 * k); L.h = Math.round(h0 * k); } // imágenes: solo agrandar o achicar, sin estirar
       else if (rz) { L.w = Math.max(60, Math.round(w0 + dx)); L.h = Math.max(40, Math.round(h0 + dy)); }

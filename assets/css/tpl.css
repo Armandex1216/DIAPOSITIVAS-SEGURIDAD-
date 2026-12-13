@@ -273,6 +273,11 @@ body.moving .paste-hint{display:none}
 :is(#d-aprendamos,[data-base="d-aprendamos"]) .bd-area .paste-hint{inset:0}
 /* fotos libres de hallazgos numeradas según su posición (de izquierda a derecha y de arriba abajo): foto 1 ↔ observación 1 */
 :is(#d-hallazgos,[data-base="d-hallazgos"]) .free.fimg .slot.has[data-n]::before{content:attr(data-n);position:absolute;left:12px;top:12px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e2be6a,#c39531);color:#fff;font:900 22px/1 Montserrat,sans-serif;box-shadow:0 6px 14px -6px rgba(0,0,0,.6);border:3px solid #fff}
+/* foto girada: el número queda en la esquina que se ve arriba a la izquierda y derecho (no se va abajo) */
+:is(#d-hallazgos,[data-base="d-hallazgos"]) .free.fimg .slot.has[data-n]::before{rotate:calc(var(--rot,0deg) * -1)}
+:is(#d-hallazgos,[data-base="d-hallazgos"]) .free.fimg[data-rq="270"] .slot.has[data-n]::before{left:auto;right:12px}
+:is(#d-hallazgos,[data-base="d-hallazgos"]) .free.fimg[data-rq="90"] .slot.has[data-n]::before{top:auto;bottom:12px}
+:is(#d-hallazgos,[data-base="d-hallazgos"]) .free.fimg[data-rq="180"] .slot.has[data-n]::before{left:auto;right:12px;top:auto;bottom:12px}
 body.proyector :is(#d-momento,[data-base="d-momento"]) .dm-shade{opacity:.7}
 body.proyector .g-shade{opacity:.78}
 body.proyector .slide.dark :is(h1,h2,.dm-ttl){text-shadow:0 3px 14px rgba(0,0,0,.55)}

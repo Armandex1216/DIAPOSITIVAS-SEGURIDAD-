@@ -74,13 +74,15 @@
   document.querySelectorAll('.slot[data-ref]').forEach(slot => { const ref = slot.dataset.ref, im = slot.querySelector('img'); D.resolveImg(ref).then(u => { if (u && slot.dataset.ref === ref) im.src = u; }); });
 
   const clone = o => JSON.parse(JSON.stringify(o || {}));
+  // copia de UN valor: false, 0 y '' se copian tal cual (antes se volvían {} y una lámina «mostrada» quedaba oculta al juntar con otro equipo)
+  const cloneV = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
   const BASE = D.LSK + ':base'; let base = null; try { base = JSON.parse(localStorage.getItem(BASE) || 'null'); } catch (e) { }
   const setBase = o => { base = clone(o); try { localStorage.setItem(BASE, JSON.stringify(base)); } catch (e) { } }; // versión de la nube sobre la que se edita
   function merge3(b, mine, theirs) {
     const out = clone(theirs);
     for (const sec of new Set([...Object.keys(mine || {}), ...Object.keys(b || {})])) {
       const M = (mine || {})[sec] || {}, B = (b || {})[sec] || {}, O = out[sec] = Object.assign({}, out[sec] || {});
-      for (const k of new Set([...Object.keys(M), ...Object.keys(B)])) { if (canon(M[k]) === canon(B[k])) continue; if (M[k] === undefined) delete O[k]; else O[k] = clone(M[k]); }
+      for (const k of new Set([...Object.keys(M), ...Object.keys(B)])) { if (canon(M[k]) === canon(B[k])) continue; if (M[k] === undefined) delete O[k]; else O[k] = cloneV(M[k]); }
     }
     return out;
   }
