@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/icon-180.png"><meta name="theme-color" content="#1a1917">
+<title>Reporte semanal de seguridad · Pallancata – Selene · 14/12/2026</title>
+<link rel="stylesheet" href="assets/css/deck.css?v=20261205b">
+<link rel="stylesheet" href="assets/css/tpl.css?v=20261212c">
+<style>
+/* ---------- portada (formato del PPT: panel oscuro + franja dorada) ---------- */
+#rs-portada{background:#1a1917}
+#rs-portada .gold{position:absolute;right:640px;top:0;bottom:0;width:26px;background:linear-gradient(180deg,#e8c97f,#c39531 50%,#9a7422);z-index:1}
+#rs-portada .ph{position:absolute;right:0;top:0;bottom:0;width:640px;background:url(assets/img/semanal/2026-12-14/pal-bordelibre-b.jpg) 30% center/cover no-repeat}
+#rs-portada .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,25,23,.55),transparent 30%),linear-gradient(0deg,rgba(18,16,12,.6),transparent 40%)}
+#rs-portada .ph p{position:absolute;left:60px;bottom:50px;margin:0;z-index:1;color:#fff;font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+#rs-portada .logo{position:absolute;left:150px;top:110px;height:96px}
+#rs-portada .ttl{position:absolute;left:150px;top:330px;width:1060px;color:#fff}
+#rs-portada .kick{font-size:24px;letter-spacing:.42em;font-weight:700;color:var(--gold-l);text-transform:uppercase}
+#rs-portada h1{font-size:96px;line-height:1.02;margin:26px 0 0;font-weight:900;letter-spacing:-.02em}
+#rs-portada h1 span{color:var(--gold)}
+#rs-portada .wk{margin:44px 0 0;display:flex;align-items:center;gap:22px;font-size:32px;font-weight:600;color:#e9e3d6}
+#rs-portada .wk i{display:block;width:90px;height:5px;background:var(--gold);border-radius:4px;flex:none}
+#rs-portada .chips{position:absolute;left:150px;bottom:110px;display:flex;gap:18px}
+#rs-portada .chips p{margin:0;padding:14px 26px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#f2e6c8;font-weight:600;font-size:22px}
+#rs-portada .chips b{color:#fff}
+
+/* ---------- indicadores ---------- */
+.rs-ind{display:grid;grid-template-columns:1.18fr .82fr;gap:44px;align-items:start}
+.rs-ind table.t td{font-size:26px;padding:18px 26px}
+.rs-ind table.t th{font-size:19px;padding:20px 26px}
+.rs-ind table.t th.n,.rs-ind table.t td.n{text-align:center}
+.rs-ind td .lv{display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:16px;vertical-align:1px}
+.rs-ind td.hl{background:#fff4d6!important;color:#7a5200}
+.rs-ind td.n b{font-size:30px;font-weight:900}
+.rs-unit{font-size:22px;font-weight:800;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin:0 0 16px}
+.rs-st{display:flex;flex-direction:column;gap:18px}
+.rs-sc{display:grid;grid-template-columns:86px 1fr;gap:24px;align-items:center;padding:22px 30px}
+.rs-sc .ic{width:86px;height:86px;border-radius:24px;display:grid;place-items:center;background:#e5f5ec;color:#1f9d5c}
+.rs-sc .ic svg{width:46px;height:46px}
+.rs-sc h3{margin:0;font-size:20px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rs-sc p{margin:6px 0 0;font-size:32px;font-weight:900;color:var(--ink)}
+.rs-sc.warn .ic{background:#fff0cc;color:#c27c0e}
+
+/* ---------- evento ---------- */
+.rs-ev{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.rs-ev .card{padding:32px 38px}
+.rs-ev .tags{display:flex;gap:12px;flex-wrap:wrap}
+.rs-ev .facts{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;margin:22px 0 14px;font-size:22px}
+.rs-ev .facts dt{color:var(--muted);font-weight:700}.rs-ev .facts dd{margin:0;font-weight:700}
+.rs-ev h4{font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-d);margin:18px 0 8px;font-weight:800}
+.rs-ev p.desc{font-size:22px;line-height:1.48;color:#3a3833;margin:0}
+.rs-ev ul.acc{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rs-ev ul.acc li{display:flex;gap:14px;align-items:flex-start;font-size:21px;font-weight:600;line-height:1.35;padding:12px 16px;border-radius:14px;background:#faf6ec}
+.rs-ev ul.acc li i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-style:normal;font-weight:900;font-size:17px;display:grid;place-items:center}
+.rs-ev .ph{height:560px}
+.rs-ev .inv{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.rs-ev .inv .card{padding:24px 28px}
+.rs-ev .inv h4{margin:0 0 8px}
+.rs-ev .inv p{margin:0;font-size:22px;font-weight:700;color:var(--ink)}
+
+/* ---------- actividades críticas: 4 filas como en el PPT (área · descripción · 2 fotos) ---------- */
+.rs-acts{display:flex;flex-direction:column;gap:16px;height:100%}
+.rs-a{flex:1;display:grid;grid-template-columns:1fr 1.18fr;gap:16px;min-height:0}
+.rs-a .ar{background:#1a1917;color:#fff;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;text-align:center;position:relative;overflow:hidden}
+.rs-a .ar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--gold)}
+.rs-a .ar b{display:block;font-size:24px;font-weight:900;line-height:1.15;letter-spacing:.02em;text-transform:uppercase}
+.rs-a .ar span{display:block;margin-top:8px;font-size:19px;font-weight:700;color:var(--gold-l);line-height:1.25}
+.rs-a .tx{background:#fff;border:1px solid #efe8da;border-radius:22px;padding:16px 26px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 14px 34px -26px rgba(60,45,10,.4)}
+.rs-a .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rs-a .meta .pill{font-size:17px;padding:6px 16px}
+.rs-a .meta .dt{font-size:18px;font-weight:800;color:var(--muted);letter-spacing:.06em}
+.rs-a .tx p{margin:0;font-size:21.5px;line-height:1.45;color:#3a3833;text-align:justify}
+.rs-a .tx p b{color:var(--ink)}
+.rs-a .tx .cm{margin-top:10px;font-size:20px;font-weight:700;color:var(--gold-d)}
+.rs-a .phs{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border:1px solid #efe8da;border-radius:22px;padding:10px;box-shadow:0 14px 34px -26px rgba(60,45,10,.4)}
+.rs-a .phs .slot{border-radius:14px;height:100%}
+.rs-risk{background:#fbe1e1;color:#9e1f1f}
+.rs-prog{display:flex;align-items:center;gap:14px;margin-top:10px}
+.rs-prog .bar{flex:1;height:14px;border-radius:99px;background:#eee7d8;overflow:hidden}
+.rs-prog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--gold-d),var(--gold),var(--gold-l));transition:width 1.4s var(--ease)}
+.rs-prog b{font-size:20px;font-weight:900;color:var(--ink);white-space:nowrap}
+.rs-bl{display:flex;gap:16px;margin-top:4px}
+.rs-bl div{flex:1;border-radius:16px;background:#f6f0e2;padding:10px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.rs-bl span{font-size:17px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.rs-bl b{font-size:38px;font-weight:900;color:#1f5fa8;line-height:1}
+.rs-bl b small{font-size:20px;font-weight:800;margin-left:4px}
+
+/* ---------- Safety HOC ---------- */
+.rs-hoc{display:grid;grid-template-columns:.82fr 1.18fr;gap:30px;height:100%}
+.rs-hoc .col{display:flex;flex-direction:column;gap:18px;min-height:0}
+.rs-hoc .card{padding:18px 24px;display:flex;flex-direction:column;min-height:0}
+.rs-hoc .chartbox{flex:1;min-height:0;position:relative}
+.rs-tot{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:10px}
+.rs-tot p{margin:0;font-size:20px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.rs-tot b{font-size:60px;font-weight:900;color:var(--gold);line-height:1;letter-spacing:-.02em}
+.rs-hoc table.t td{padding:9px 20px;font-size:21px}
+.rs-hoc table.t th{padding:11px 20px;font-size:16px}
+.rs-hoc table.t th.n,.rs-hoc table.t td.n{text-align:center}
+.rs-hoc table.t tr.tot td{background:#f3eee3;font-weight:900}
+.rs-hoc table.t tr.sc td{color:var(--muted);font-style:italic}
+.rs-hoc .lv{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:14px;vertical-align:-2px}
+.rs-hoc .sub{margin-bottom:6px}
+.rs-note{margin-top:12px;font-size:18px;line-height:1.35;font-weight:700;color:#7a5200;background:#fff0cc;border-radius:14px;padding:10px 16px}
+
+/* ---------- herramientas de gestión ---------- */
+.rs-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.rs-tool{padding:30px 36px 28px;text-align:center}
+.rs-tool .k{display:inline-block;padding:8px 22px;border-radius:99px;background:#1a1917;color:var(--gold-l);font-size:26px;font-weight:900;letter-spacing:.14em}
+.rs-tool h3{margin:12px 0 0;font-size:24px;font-weight:700;color:var(--muted);line-height:1.3}
+.rs-ring{position:relative;width:300px;height:300px;margin:12px auto 4px}
+.rs-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.rs-ring .c{position:absolute;inset:0;display:grid;place-items:center}
+.rs-ring .c b{font-size:76px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.rs-ring .c span{display:block;font-size:17px;font-weight:800;letter-spacing:.16em;color:var(--muted);margin-top:6px}
+.rs-av{margin:4px 0 0;font-size:21px;font-weight:700;color:var(--muted)}.rs-av b{color:var(--ink);font-weight:900}
+.rs-tool .st{display:inline-flex;align-items:center;gap:10px;margin-top:10px;padding:10px 22px;border-radius:99px;font-size:21px;font-weight:900}
+.rs-tool .st.ok{background:#ddf3e6;color:#126b3c}.rs-tool .st.low{background:#fbe1e1;color:#9e1f1f}
+.rs-exp{margin-top:30px;display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center}
+.rs-exp .cal{display:flex;align-items:center;gap:18px;padding:20px 30px;border-radius:22px;background:#fff;border:1px solid #efe8da;box-shadow:0 14px 34px -26px rgba(60,45,10,.4)}
+.rs-exp .cal b{font-size:56px;font-weight:900;color:var(--gold-d);line-height:1}
+.rs-exp .cal p{margin:0;font-size:19px;font-weight:700;color:var(--muted);line-height:1.3}
+
+/* ---------- 1 estadísticas ---------- */
+.rs-est{display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%}
+.rs-est .col{display:flex;flex-direction:column;gap:24px}
+.rs-est table.t td{font-size:24px;padding:16px 24px}
+.rs-est table.t th{font-size:17px;padding:18px 24px}
+.rs-est table.t th.n,.rs-est table.t td.n{text-align:center}
+.rs-est td .lv{display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:16px;vertical-align:1px}
+.rs-est td.hl{background:#fff4d6!important;color:#7a5200}
+.rs-est td.n b{font-size:28px;font-weight:900}
+.rs-chips{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.rs-sc{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:center;padding:22px 24px}
+.rs-sc .ic{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:#e5f5ec;color:#1f9d5c}
+.rs-sc .ic svg{width:40px;height:40px}
+.rs-sc h3{margin:0;font-size:16px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rs-sc p{margin:4px 0 0;font-size:30px;font-weight:900;color:var(--ink)}
+.rs-evc{display:flex;flex-direction:column;padding:0}
+.rs-evc .ph{flex:1;min-height:0}.rs-evc .ph .slot{border-radius:0;border:0}
+.rs-evc .in{padding:22px 30px 26px}
+.rs-evc .tags{display:flex;gap:10px;flex-wrap:wrap}.rs-evc .tags .pill{font-size:17px;padding:6px 16px}
+.rs-evc .desc{margin:14px 0 0;font-size:20px;line-height:1.45;color:#3a3833}
+/* ---------- 3 liderazgo visible ---------- */
+.rs-lid{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:stretch}
+.rs-ring.big{width:380px;height:380px}
+.rs-ring.big .c b{font-size:96px}
+.rs-lid-r{display:flex;flex-direction:column;gap:26px}
+.rs-exp1 .cal{display:inline-flex;align-items:center;gap:20px;padding:22px 32px;border-radius:22px;background:#fff;border:1px solid #efe8da;box-shadow:0 14px 34px -26px rgba(60,45,10,.4)}
+.rs-exp1 .cal b{font-size:64px;font-weight:900;color:var(--gold-d);line-height:1}
+.rs-exp1 .cal p{margin:0;font-size:21px;font-weight:700;color:var(--muted);line-height:1.35}
+.rs-pend{padding:28px 34px;flex:1}
+.rs-pend h4{margin:0 0 12px;font-size:18px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d);font-weight:800}
+.rs-pend p{margin:0;font-size:24px;line-height:1.45;color:#3a3833}
+.rs-pend .rs-ph{color:var(--muted);font-style:italic}
+.rs-tools.two{grid-template-columns:repeat(2,1fr);gap:44px;padding:0 120px}
+.rs-lid{display:grid;grid-template-columns:1.45fr .55fr;gap:36px;align-items:stretch;height:100%}
+table.t.rs-ig td{font-size:24px;padding:20px 22px;vertical-align:middle}
+table.t.rs-ig th.n,table.t.rs-ig td.n{text-align:center}table.t.rs-ig td.n{font-size:26px;font-weight:900}
+table.t.rs-ig td.no{font-size:24px;font-weight:900;color:var(--gold)}
+table.t.rs-ig .rc{display:inline-block;padding:6px 16px;border-radius:99px;background:#fbe1e1;color:#9e1f1f;font-size:18px;font-weight:800}
+.rs-lid-r{display:flex;flex-direction:column;gap:24px}
+.rs-kpi{flex:1;padding:26px 30px;display:flex;flex-direction:column;justify-content:center}
+.rs-kpi p{margin:0;font-size:19px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1.3}
+.rs-kpi b{display:block;margin-top:6px;font-size:96px;font-weight:900;line-height:1;color:var(--gold)}
+.rs-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.rs-nums div{background:#faf6ec;border-radius:16px;padding:12px 8px}
+.rs-nums span{display:block;font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rs-nums b{display:block;margin-top:4px;font-size:34px;font-weight:900;color:var(--ink)}
+.rs-progs{margin-top:26px;display:grid;grid-template-columns:1.3fr 1fr;gap:20px}
+.rs-progs p{margin:0;padding:18px 26px;border-radius:18px;background:linear-gradient(135deg,#2b2a28,#3a3833);color:#e9e3d6;font-size:21px;line-height:1.4}
+.rs-progs b{color:var(--gold-l)}
+/* ---------- actos y condiciones ---------- */
+.rs-ac{justify-content:center}
+.rs-acb{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
+.rs-acb .t{border-radius:18px;padding:10px 18px}
+.rs-acb .t.c{background:#f6ecd6}.rs-acb .t.a{background:#e3ecf8}
+.rs-acb span{display:block;font-size:17px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6b5a35}
+.rs-acb .a span{color:#1f4f8a}
+.rs-acb b{display:block;font-size:48px;font-weight:900;line-height:1.05;color:#9a7422}.rs-acb .a b{color:#2f6db5}
+.rs-acb em{font-style:normal;font-size:18px;font-weight:700;color:var(--muted)}
+.rs-split{display:flex;height:22px;border-radius:99px;overflow:hidden;margin-top:16px}
+.rs-split i{display:block;height:100%}.rs-split .c{background:linear-gradient(90deg,#9a7422,#c39531)}.rs-split .a{background:linear-gradient(90deg,#2f6db5,#5a8fd6)}
+.rs-fn{margin:10px 0 0;font-size:16px;color:var(--muted);font-weight:600}
+.rs-dic{display:flex;flex-direction:column;gap:22px;height:100%}
+.rs-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.rs-kpis .card{padding:16px 24px;border-top:6px solid #1a1917}
+.rs-kpis .c{border-top-color:#c39531}.rs-kpis .a{border-top-color:#2f6db5}.rs-kpis .w{border-top-color:#e6a316}.rs-kpis .r{border-top-color:#d23c3c}
+.rs-kpis span{display:block;font-size:17px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rs-kpis b{display:block;font-size:64px;font-weight:900;line-height:1.05;color:var(--ink)}
+.rs-kpis .c b{color:#9a7422}.rs-kpis .a b{color:#2f6db5}.rs-kpis .w b{color:#c27c0e}.rs-kpis .r b{color:#d23c3c}
+.rs-kpis em{font-style:normal;font-size:17px;font-weight:700;color:var(--muted)}
+.rs-dic-g{flex:1;min-height:0;display:grid;grid-template-columns:.9fr 1.1fr;gap:24px}
+.rs-dtab table.t{margin-top:10px}
+.rs-dtab table.t td{font-size:28px;padding:36px 22px}
+.rs-dtab table.t th{font-size:16px;padding:16px 22px}
+.rs-dtab table.t th.n,.rs-dtab table.t td.n{text-align:center}
+.rs-dtab table.t td.n{font-weight:800}
+.rs-dtab table.t tr.tot td{background:#f3eee3;font-weight:900}
+.rs-dtab .lv{display:inline-block;width:18px;height:18px;border-radius:5px;margin-right:14px;vertical-align:-2px}
+.rs-fn2{margin:14px 0 0;font-size:17px;font-weight:700;color:var(--muted)}
+.rs-dic-g .card{padding:20px 26px;display:flex;flex-direction:column;min-height:0}
+.rs-dic-g .chartbox{flex:1;min-height:0;position:relative}
+/* ---------- 5 planes de acción ---------- */
+.rs-unit{font-size:22px;font-weight:800;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;margin:0 0 16px}
+.rs-seg{display:flex;align-items:center;gap:28px;padding:26px 34px;border-radius:24px;background:linear-gradient(135deg,#e9f7ef,#f6fbf8);border:1px solid #cdebd9}
+.rs-seg .ic{width:86px;height:86px;border-radius:24px;display:grid;place-items:center;background:#1f9d5c;color:#fff;flex:none}
+.rs-seg .ic svg{width:48px;height:48px}
+.rs-seg h3{margin:0;font-size:20px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#3f6b52}
+.rs-seg p{margin:4px 0 0;font-size:40px;font-weight:900;color:#126b3c}
+table.t.rs-pa td{font-size:28px;padding:50px 28px;vertical-align:middle}
+table.t.rs-pa td.no{font-size:30px;font-weight:900;color:var(--gold)}
+table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
+/* ---------- 6 actividades críticas (8 en una lámina: Selene | Pallancata) ---------- */
+.rs-ac2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(4,1fr);gap:12px 22px;height:100%}
+.rs-colh{display:flex;align-items:center;gap:14px;padding:8px 20px;border-radius:14px;background:#1a1917}
+.rs-colh b{font-size:22px;font-weight:900;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-l)}
+.rs-colh::before{content:"";width:14px;height:14px;border-radius:50%;background:#2f6db5}
+.rs-colh.p::before{background:var(--gold)}
+.rs-c{display:grid;grid-template-columns:250px 1fr;background:#fff;border:1px solid #efe8da;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px -26px rgba(60,45,10,.4);min-height:0}
+.rs-c .slot{border-radius:0;border:0;height:100%}
+.rs-c .tx{padding:12px 20px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.rs-c h4{margin:0;font-size:20px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-c .meta{display:flex;gap:8px;margin:6px 0 6px;flex-wrap:wrap}
+.rs-c .meta .pill{font-size:14px;padding:4px 12px}
+.rs-c p{margin:0;font-size:16.5px;line-height:1.38;color:#3a3833}
+.rs-c p b{color:var(--ink)}
+.rs-c .rs-bl b{font-size:32px}
+/* ---------- reconocimiento y campaña ---------- */
+.rs-rec{display:grid;grid-template-columns:1.42fr .58fr;gap:28px;height:100%}
+.rs-rec .card{padding:24px 26px;display:flex;flex-direction:column;gap:18px;min-height:0}
+.rs-rec-h{display:flex;gap:22px;align-items:center}
+.rs-rec-h .cal{width:104px;flex:none;border-radius:18px;overflow:hidden;background:#fff;border:1px solid #efe8da;text-align:center;box-shadow:0 12px 26px -18px rgba(60,45,10,.5)}
+.rs-rec-h .cal span{display:block;background:#d23c3c;color:#fff;font-size:16px;font-weight:900;letter-spacing:.2em;padding:5px 0}
+.rs-rec-h .cal b{display:block;font-size:54px;font-weight:900;line-height:1.05;color:var(--ink)}
+.rs-rec-h .cal em{display:block;font-style:normal;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-bottom:7px}
+.rs-rec-h .tg{margin:0;font-size:16px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d)}
+.rs-rec-h h3{margin:4px 0 6px;font-size:34px;font-weight:900;line-height:1.1}
+.rs-rec-h .tx{margin:0;font-size:19px;line-height:1.4;color:#3a3833}
+.rs-rec-ph{flex:1;min-height:0;display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:14px}
+.rs-rec-ph .slot,.rs-fly .slot{border-radius:16px;height:100%;border:0}
+.rs-rec-r .rs-rec-h h3{font-size:30px}
+.rs-fly{flex:1;min-height:0}
+.rs-fly .slot img{object-fit:contain!important;background:#14223f}
+/* ---------- 1 estadísticas + objetivos ---------- */
+.rs-st2{display:grid;grid-template-columns:1fr 1fr;gap:32px;height:100%}
+.rs-tb{display:flex;flex-direction:column}
+.rs-cap{margin:0;padding:18px 26px;font-size:19px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rs-tb table.t{flex:1}
+.rs-tb table.t td{font-size:24px;padding:0 24px;height:80px}
+.rs-tb table.t th{font-size:17px;padding:16px 24px;border-radius:0!important}
+.rs-tb table.t th.n,.rs-tb table.t td.n{text-align:center}
+.rs-tb td .lv{display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:16px;vertical-align:1px}
+.rs-tb tr.hl td{background:#fff4d6!important;color:#7a5200}
+.rs-tb td.n b{font-size:30px;font-weight:900}
+.rs-obj{display:flex;flex-direction:column;gap:18px;min-height:0}
+.rs-cap2{margin:0;font-size:19px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-d)}
+.rs-u{padding:18px 24px;flex:1;display:flex;flex-direction:column}
+.rs-u h3{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:26px;font-weight:900}
+.rs-u h3 i{width:14px;height:14px;border-radius:50%;background:var(--gold);display:inline-block}
+.rs-g3{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rs-g3 div{border-radius:16px;background:#faf6ec;padding:14px 18px;display:flex;flex-direction:column;justify-content:center}
+.rs-g3 span{display:block;font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.2;min-height:34px}
+.rs-g3 b{display:block;font-size:58px;font-weight:900;line-height:1.1;color:var(--ink)}
+.rs-g3 .ok b{color:#1f9d5c}.rs-g3 .ok b::after{content:" ✓";font-size:24px}
+.rs-g3 em{font-style:normal;font-size:15px;font-weight:700;color:var(--muted)}
+.rs-cpi{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;column-gap:20px;align-items:center;padding:18px 26px}
+.rs-cpi span{display:block;font-size:17px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-d)}
+.rs-cpi p{margin:4px 0 0;font-size:19px;font-weight:600;color:var(--muted)}
+.rs-cpi b{grid-row:1/3;grid-column:2;font-size:62px;font-weight:900;color:#c27c0e;line-height:1}
+.rs-cpi em{font-style:normal;font-size:17px;font-weight:800;color:var(--ink)}
+.rs-st3{display:flex;flex-direction:column;gap:20px;height:100%}
+.rs-st3 .rs-tb{flex:1;min-height:0}
+.rs-st3 .rs-tb table.t td{height:auto;padding:0 28px}
+.rs-obj2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rs-obj2 .rs-cap2{grid-column:1/3;margin:0;font-size:16px}
+.rs-o2u{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #efe8da;border-radius:18px;padding:12px 18px;box-shadow:0 12px 28px -22px rgba(60,45,10,.4)}
+.rs-o2u h3{display:flex;align-items:center;gap:8px;margin:0 6px 0 0;font-size:19px;font-weight:900;min-width:128px}
+.rs-o2u h3 i{width:11px;height:11px;border-radius:50%;background:var(--gold);display:inline-block}
+.rs-o2u div{flex:1;text-align:center;border-left:1px solid #efe8da;padding-left:8px}
+.rs-o2u span{display:block;font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.rs-o2u b{display:block;font-size:28px;font-weight:900;line-height:1.1;color:var(--ink)}
+.rs-o2u b.ok{color:#1f9d5c}
+.rs-o2u em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted)}
+/* ---------- evento: incidente N° 13 ---------- */
+.rs-ev2{display:grid;grid-template-columns:.9fr 1.1fr;gap:30px;height:100%}
+.rs-evd{padding:28px 34px}
+.rs-evd .tags{display:flex;gap:10px;flex-wrap:wrap}
+.rs-evd .facts{display:grid;grid-template-columns:auto 1fr;gap:12px 20px;margin:24px 0 14px;font-size:22px}
+.rs-evd .facts dt{color:var(--muted);font-weight:700}.rs-evd .facts dd{margin:0;font-weight:700}
+.rs-evd h4{font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-d);margin:22px 0 10px;font-weight:800}
+.rs-evd p.desc{font-size:23px;line-height:1.45;color:#3a3833;margin:0}
+.rs-evd ul.acc{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.rs-evd ul.acc li{display:flex;gap:14px;align-items:center;font-size:21px;font-weight:600;line-height:1.3;padding:15px 18px;border-radius:14px;background:#faf6ec}
+.rs-evd ul.acc li i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-style:normal;font-weight:900;font-size:16px;display:grid;place-items:center}
+.rs-evm{display:grid;grid-template-rows:1.1fr .9fr;gap:20px;min-height:0}
+.rs-vid{position:relative;border-radius:26px;overflow:hidden;background:#000;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.rs-vid video{flex:1;min-height:0;width:100%;object-fit:contain;background:#0d0d0c;display:block}
+.rs-vid p{margin:0;padding:12px 18px;background:#1a1917;color:var(--gold-l);font-size:17px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.rs-evp{min-height:0}.rs-evp .slot{height:100%;border:0}
+.rs-ev3{display:grid;grid-template-columns:1.06fr .94fr;gap:30px;height:100%}
+.rs-ev3 .rs-evd{display:flex;flex-direction:column;justify-content:center;padding:34px 38px}
+.rs-ev3 .facts{grid-template-columns:auto 1fr;gap:16px 22px!important;font-size:24px!important;margin:28px 0 18px!important}
+.rs-ev3 p.desc{font-size:25px!important;line-height:1.5!important}
+.rs-ev3 h4{font-size:18px!important}
+/* ---------- OTO / OPT / IG + fotos ---------- */
+.rs-o2{display:grid;grid-template-columns:1fr 1fr;gap:30px;height:100%}
+.rs-trows{display:flex;flex-direction:column;gap:20px;min-height:0}
+.rs-tr{flex:1;display:grid!important;grid-template-columns:200px 1fr;gap:26px;align-items:center;padding:18px 28px!important;text-align:left!important}
+.rs-tr .rs-ring{width:190px;height:190px;margin:0}
+.rs-tr .rs-ring .c b{font-size:44px}
+.rs-tr .k{font-size:20px;padding:5px 16px}
+.rs-tr h3{margin:8px 0 0;font-size:22px;min-height:0}
+.rs-tr .rs-nums{margin-top:12px}
+.rs-tr .rs-nums b{font-size:32px}
+.rs-ophs{display:grid;grid-template-rows:1fr 1fr;gap:20px;min-height:0}
+.rs-ophs .card{padding:10px;min-height:0}.rs-ophs .slot{height:100%;border:0;border-radius:18px}
+/* actividades: encabezado elegante en lugar del cuadro negro */
+.rs-a .tx{padding:18px 30px!important}
+.rs-a .hd{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;padding-bottom:10px;margin-bottom:10px;border-bottom:2px solid #f1e7d2;position:relative}
+.rs-a .hd::before{content:"";align-self:center;width:12px;height:12px;border-radius:4px;transform:rotate(45deg);background:linear-gradient(135deg,var(--gold-l),var(--gold-d));margin-right:2px}
+.rs-a .hd b{font-size:27px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
+.rs-a .hd span{font-size:18px;font-weight:800;color:var(--gold-d);letter-spacing:.04em;text-transform:uppercase}
+.rs-a .tx p{font-size:20px!important}
+.rs-a .phs{gap:12px!important;padding:12px!important}
+.rs-a .phs .slot{border-radius:14px}
+.rs-rec1{height:100%;padding:26px 30px;display:flex;flex-direction:column;gap:20px}
+.rs-aw{display:grid;grid-template-columns:auto 1fr 1.35fr;gap:20px;align-items:stretch}
+.rs-aw .cal{width:104px;flex:none;border-radius:18px;overflow:hidden;background:#fff;border:1px solid #efe8da;text-align:center;box-shadow:0 12px 26px -18px rgba(60,45,10,.5);align-self:center}
+.rs-aw .cal span{display:block;background:#d23c3c;color:#fff;font-size:16px;font-weight:900;letter-spacing:.2em;padding:5px 0}
+.rs-aw .cal b{display:block;font-size:54px;font-weight:900;line-height:1.05;color:var(--ink)}
+.rs-aw .cal em{display:block;font-style:normal;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-bottom:7px}
+.rs-aw .aw{display:flex;align-items:center;gap:18px;padding:16px 24px;border-radius:20px;background:linear-gradient(135deg,#fbf3df,#f6e7c4);border:1px solid #ecd9a8}
+.rs-aw .aw i{font-style:normal;font-size:46px;line-height:1}
+.rs-aw .tg{margin:0;font-size:15px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-d)}
+.rs-aw h3{margin:2px 0 0;font-size:30px;font-weight:900;line-height:1.12;color:var(--ink)}
+.rs-rec1 .rs-rec-ph{grid-template-columns:1.75fr 1fr 1fr;gap:16px}
+.rs-mini{display:grid;grid-template-columns:.58fr 1.42fr;gap:26px;height:100%}
+.rs-mini-l{padding:22px 24px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.rs-mini-r{display:flex;flex-direction:column;gap:16px;min-height:0}
+.rs-pano{flex:0 0 38%;padding:8px;display:flex;min-height:0}.rs-pano .slot{flex:1;border:0;border-radius:16px}
+.rs-pano .slot img{object-position:center 60%}
+.rs-mini-g{flex:1;display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:16px;min-height:0}
+.rs-mini-g .mbig{grid-row:1/3}
+.rs-mini-g{grid-template-columns:1.6fr 1fr!important}
+.rs-pano,.rs-mini-g .card{position:relative}
+.rs-cap3{position:absolute;left:20px;right:20px;bottom:20px;margin:0;padding:16px 22px 16px 26px;border-radius:14px;background:rgba(18,16,12,.92);border-left:8px solid var(--gold);box-shadow:0 14px 30px -10px rgba(0,0,0,.6);color:#fff;font-size:25px;font-weight:800;line-height:1.3;pointer-events:none}
+.rs-mini-g .card{padding:8px;min-height:0;display:flex}
+.rs-mini-g .slot{flex:1;height:100%;border:0;border-radius:16px}
+.slot[data-pos=bajo] img{object-position:center 85%}
+.rs-mini-q{flex:1;border-radius:16px;background:linear-gradient(150deg,#2b2a28,#16150f);display:flex;flex-direction:column;justify-content:center;padding:24px 28px;color:#fff}
+.rs-mini-q b{font-size:30px;font-weight:900;line-height:1.2;color:var(--gold-l)}
+.rs-mini-q span{margin-top:10px;font-size:20px;font-weight:600;color:#d8d1c2}
+/* ---------- raise boring 04 ---------- */
+.rs-rb{display:grid;grid-template-columns:.86fr 1.14fr;gap:28px;height:100%}
+.rs-rb-l{display:flex;flex-direction:column;gap:20px;min-height:0}
+.rs-rb-d{padding:24px 30px;flex:1.1;display:flex;flex-direction:column;justify-content:center}
+.rs-rb-d .tags{display:flex;gap:10px;flex-wrap:wrap}.rs-rb-d .tags .pill{font-size:17px;padding:6px 16px}
+.rs-rb h4{margin:16px 0 8px;font-size:17px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-d);font-weight:800}
+.rs-rb-d p{margin:0;font-size:23px;line-height:1.45;color:#3a3833}
+.rs-rb-k{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+.rs-rb-k div{border-radius:16px;background:linear-gradient(135deg,#2b2a28,#16150f);padding:12px 20px;display:flex;align-items:baseline;justify-content:space-between}
+.rs-rb-k span{font-size:15px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d8d1c2}
+.rs-rb-k b{font-size:46px;font-weight:900;color:var(--gold-l);line-height:1}.rs-rb-k small{font-size:22px;margin-left:4px}
+.rs-rb-p{padding:20px 30px;flex:1}
+.rs-rb-p h4{margin-top:0}
+.rs-rb-p ol{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.rs-rb-p li{display:flex;gap:14px;align-items:center;font-size:19.5px;font-weight:600;line-height:1.3;padding:10px 14px;border-radius:14px;background:#faf6ec}
+.rs-rb-p li i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#fff;font-style:normal;font-weight:900;font-size:16px;display:grid;place-items:center}
+.rs-rb-g{display:grid;grid-template-columns:1.12fr .88fr;grid-template-rows:1.55fr 1fr;gap:16px;min-height:0}
+.rs-rb-g .slot.fit img{object-fit:contain!important;background:#1a1917}
+.rs-rb-g .slot.fit{background:#1a1917!important}
+.rs-rb-g .big1{grid-column:1/3}
+.rs-rb-g .card{position:relative;padding:8px;display:flex;min-height:0}
+.rs-rb-g .slot{flex:1;height:100%;border:0;border-radius:16px}
+.rs-cap4{position:absolute;left:20px;bottom:20px;margin:0;padding:9px 16px;border-radius:12px;background:rgba(18,16,12,.88);border-left:6px solid var(--gold);color:#fff;font-size:19px;font-weight:800;pointer-events:none}
+/* ---------- cierre ---------- */
+#rs-cierre .lg{position:absolute;left:150px;top:210px;width:560px}
+#rs-cierre .q{position:absolute;left:150px;top:650px;width:1200px;color:#fff}
+#rs-cierre .q h3{font-size:44px;font-weight:700;margin:0 0 14px;color:#d8d1c2}
+#rs-cierre .q h2{font-size:72px;font-weight:900;line-height:1.08;margin:0;color:#fff}
+#rs-cierre .q h2 span{color:var(--gold-l)}
+</style>
+<script src="data/nube.js?v=1" onerror="void 0"></script><script>if(window.NUBE&&NUBE.key)document.documentElement.classList.add("nube-cargando")</script>
+</head>
+<body data-deck="semanal-2026-12-14" data-transition="push">
+<div class="viewport"><div class="stage">
+
+<!-- 1 PORTADA -->
+<section class="slide dark" id="rs-portada" data-transition="zoom" data-title="Portada">
+  <div class="gold" data-a="fade"></div>
+  <div class="ph" data-a="zoom" data-d=".2"><p>Relavera · 12 dic 2026</p></div>
+  <img class="logo" src="assets/img/logo-hochschild-blanco.png" alt="Hochschild" data-a="down">
+  <div class="ttl">
+    <div class="kick" data-a="left">Reunión gerencia corporativa</div>
+    <h1 data-a="up">Reporte semanal de seguridad <span>Pallancata – Selene</span></h1>
+    <div class="wk" data-a="left" data-d=".2"><i></i><p style="margin:0">Semana del 07 al 13 de diciembre de 2026</p></div>
+  </div>
+  <div class="chips" data-a="up" data-d=".35"><p>Reunión del lunes <b data-fecha>14/12/2026</b></p><p>U.M. Pallancata · Selene</p></div>
+</section>
+
+<!-- 1 ESTADÍSTICAS -->
+<section class="slide light" id="rs-estadisticas" data-title="Estadísticas">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">01 · Estadísticas</div><h2 data-a="up">Estadísticas · <em>Pallancata – Selene</em></h2></div>
+  <div class="body" style="top:200px;bottom:34px;left:300px;right:300px"><div class="rs-st3">
+    <div class="card rs-tb" data-a="up" style="padding:0">
+      <p class="rs-cap">Accidentes e incidentes</p>
+      <table class="t">
+        <thead><tr><th>Indicador</th><th class="n">07 al 13 dic</th><th class="n">Acum. 2026</th></tr></thead>
+        <tbody>
+          <tr><td><i class="lv" style="background:#1a1917"></i>Accidente mortal</td><td class="n"><b>0</b></td><td class="n"><b>0</b></td></tr>
+          <tr><td><i class="lv" style="background:#d23c3c"></i>Accidente con tiempo perdido</td><td class="n"><b>0</b></td><td class="n"><b>1</b></td></tr>
+          <tr><td><i class="lv" style="background:#e07b39"></i>Accidente leve</td><td class="n"><b>0</b></td><td class="n"><b>2</b></td></tr>
+          <tr><td><i class="lv" style="background:#e6a316"></i>Daño a la propiedad</td><td class="n"><b>0</b></td><td class="n"><b>0</b></td></tr>
+          <tr><td><i class="lv" style="background:#c39531"></i>Incidente peligroso</td><td class="n"><b>0</b></td><td class="n"><b>0</b></td></tr>
+          <tr class="hl"><td><i class="lv" style="background:#2f6db5"></i>Incidente / cuasi accidente</td><td class="n"><b data-count="1">1</b></td><td class="n"><b data-count="13">13</b></td></tr>
+          <tr><td><i class="lv" style="background:#8d8a83"></i>Enfermedad ocupacional</td><td class="n"><b>0</b></td><td class="n"><b>0</b></td></tr>
+        </tbody></table>
+    </div>
+    <div class="rs-obj2" data-a="up" data-d=".25">
+      <p class="rs-cap2">Objetivos PASSO 2026 · acumulado a noviembre</p>
+      <div class="rs-o2u"><h3><i></i>Pallancata</h3><div><span>IF</span><b class="ok">0.75</b><em>obj. ≤ 1.35</em></div><div><span>IS</span><b class="ok">7.45</b><em>obj. ≤ 150</em></div><div><span>IA</span><b>0.01</b></div></div>
+      <div class="rs-o2u"><h3><i style="background:#2f6db5"></i>Selene</h3><div><span>IF</span><b class="ok">0.00</b><em>obj. ≤ 1.35</em></div><div><span>IS</span><b class="ok">0.00</b><em>obj. ≤ 150</em></div><div><span>IA</span><b>0.00</b></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 1b EVENTO: INCIDENTE N° 13 -->
+<section class="slide light" id="rs-evento" data-transition="rise" data-title="Incidente N° 13">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">01 · Estadísticas · evento de la semana</div><h2 data-a="up">Incidente <em>N° 13</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-ev3">
+    <div class="rs-vid" data-a="zoom" data-noedit><video id="rs-video13" src="assets/img/semanal/2026-12-14/incidente13-video.mp4" poster="assets/img/semanal/2026-12-14/incidente13-poster.jpg" controls muted loop playsinline preload="auto"></video><p>Cámara de seguridad · maniobra de retroceso</p></div>
+    <div class="card rs-evd" data-a="right" data-d=".15">
+      <div class="tags"><span class="pill warn">Incidente</span><span class="pill">E.C. Geoxpert · Infraestructura</span></div>
+      <dl class="facts"><dt>Fecha</dt><dd>08/12/2026</dd><dt>Hora</dt><dd>Término del turno de guardia</dd><dt>Lugar</dt><dd>Playa de estacionamiento frente a oficinas generales</dd><dt>Daño</dt><dd>Raspón superficial en la carrocería</dd></dl>
+      <h4>¿Qué pasó?</h4><p class="desc">Durante la <b>maniobra de retroceso</b>, la parte lateral/delantera de la camioneta hizo contacto con una <b>baranda metálica</b> del perímetro del estacionamiento.</p>
+    </div>
+  </div></div>
+</section>
+
+<!-- 2 HALLAZGOS -->
+<section class="slide light" id="rs-hoc" data-transition="zoom" data-title="Hallazgos Safety HOC">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">02 · Hallazgos</div><h2 data-a="up">Hallazgos Safety HOC · <em>acumulado 2026</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-hoc">
+    <div class="col">
+      <div class="card" data-a="left" style="flex:none">
+        <div class="rs-tot"><p>Hallazgos<br>Safety HOC</p><b data-count="3638">3,638</b></div>
+        <table class="t"><thead><tr><th>Riesgo</th><th class="n">Abiertos</th><th class="n">Fuera de plazo</th></tr></thead><tbody>
+          <tr><td><i class="lv" style="background:#e11d1d"></i>Alto</td><td class="n">1</td><td class="n">1</td></tr>
+          <tr><td><i class="lv" style="background:#f6c343"></i>Medio</td><td class="n">53</td><td class="n">40</td></tr>
+          <tr><td><i class="lv" style="background:#1f9d5c"></i>Bajo</td><td class="n">76</td><td class="n">34</td></tr>
+          <tr class="tot"><td>Total</td><td class="n">130</td><td class="n">75</td></tr>
+        </tbody></table>
+        <p class="rs-note">75 de los 130 abiertos (58 %) están fuera de plazo.</p>
+      </div>
+      <div class="card rs-ac" data-a="left" data-d=".15" style="flex:1"><div class="sub">Actos y condiciones · acumulado 2026</div>
+        <div class="rs-acb"><div class="t c"><span>Condiciones</span><b data-count="2659">2,659</b><em>73 % · 100 abiertos</em></div><div class="t a"><span>Actos</span><b data-count="972">972</b><em>27 % · 30 abiertos</em></div></div>
+        <div class="rs-split" data-noedit><i class="c" style="width:73.2%"></i><i class="a" style="width:26.8%"></i></div></div>
+    </div>
+    <div class="col">
+      <div class="card" data-a="right" style="flex:1.15"><div class="sub">Hallazgos por superintendencia · CIA</div><div class="chartbox"><canvas id="c-sem-areas"></canvas></div></div>
+      <div class="card" data-a="right" data-d=".15" style="flex:.85"><div class="sub">Hallazgos por empresa contratista (EECC)</div><div class="chartbox"><canvas id="c-sem-eecc"></canvas></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 4 OTO · OPT · IG -->
+<section class="slide light" id="rs-oto-opt" data-transition="cube" data-title="OTO, OPT e IG">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">03 · OTO / OPT</div><h2 data-a="up">OTO, OPT e IG · <em>diciembre 2026</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-o2">
+    <div class="rs-trows">
+      <div class="card rs-tool rs-tr" data-a="left" data-col="#c39531"><div class="rs-ring" data-noedit><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#efe7d6" stroke-width="14"/><circle class="arc" cx="60" cy="60" r="50" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div class="c"><b class="pv">0 %</b></div></div>
+        <div class="in"><span class="k">OTO</span><h3>Observación de Tarea Operativa</h3><div class="rs-nums"><div><span>Programadas</span><b class="rs-prog">66</b></div><div><span>Ejecutadas</span><b class="rs-ej">30</b></div><div><span>Avance</span><b class="rs-val" data-noedit>45 %</b></div></div></div></div>
+      <div class="card rs-tool rs-tr" data-a="left" data-d=".12" data-col="#2f6db5"><div class="rs-ring" data-noedit><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#efe7d6" stroke-width="14"/><circle class="arc" cx="60" cy="60" r="50" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div class="c"><b class="pv">0 %</b></div></div>
+        <div class="in"><span class="k">OPT</span><h3>Observación Planeada de Trabajo</h3><div class="rs-nums"><div><span>Programadas</span><b class="rs-prog">17</b></div><div><span>Ejecutadas</span><b class="rs-ej">5</b></div><div><span>Avance</span><b class="rs-val" data-noedit>29 %</b></div></div></div></div>
+      <div class="card rs-tool rs-tr" data-a="left" data-d=".24" data-col="#1f9d5c"><div class="rs-ring" data-noedit><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#efe7d6" stroke-width="14"/><circle class="arc" cx="60" cy="60" r="50" fill="none" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 400"/></svg><div class="c"><b class="pv">0 %</b></div></div>
+        <div class="in"><span class="k">IG</span><h3>Inspección Gerencial</h3><div class="rs-nums"><div><span>Programadas</span><b class="rs-prog">9</b></div><div><span>Ejecutadas</span><b class="rs-ej">4</b></div><div><span>Avance</span><b class="rs-val" data-noedit>44 %</b></div></div></div></div>
+    </div>
+    <div class="rs-ophs">
+      <div class="card" data-a="right" data-d=".15"><div class="slot cover zoomable" data-slot="sem-lid-a" data-src="assets/img/semanal/2026-12-14/lid-inspeccion-comin.jpg"></div></div>
+      <div class="card" data-a="right" data-d=".3"><div class="slot cover zoomable" data-slot="sem-lid-b" data-src="assets/img/semanal/2026-12-14/lid-inspeccion-perforacion.jpg"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 6 ACTIVIDADES CRÍTICAS · SELENE -->
+<section class="slide light" id="rs-act-selene" data-transition="cube" data-title="Actividades críticas · Selene">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">04 · Actividades críticas supervisadas</div><h2 data-a="up">Actividades críticas · <em>Selene</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-acts">
+    <div class="rs-a" data-a="up" data-gap=".1">
+      <div class="tx"><div class="hd"><b>Infraestructura</b><span>E.C. Smetal · Campamento Selene</span></div><div class="meta"><span class="pill rs-risk">8. Manipulación de materiales</span></div>
+        <p>Continúa la excavación manual de zanja para instalar uñas de acero, y la habilitación y armado de fierro para losas de concreto en el <b>campamento Selene</b>. Se verificó el uso correcto de EPP, la delimitación del área de trabajo y los capuchones en las puntas de acero expuesto.</p></div>
+      <div class="phs"><div class="slot cover zoomable" data-slot="sem-sel2-a" data-src="assets/img/semanal/2026-12-14/sel-campamento-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-sel2-b" data-src="assets/img/semanal/2026-12-14/sel-campamento-b.jpg"></div></div>
+    </div>
+    <div class="rs-a" data-a="up" data-gap=".1">
+      <div class="tx"><div class="hd"><b>Mantenimiento Planta</b><span>E.C. Movitécnica</span></div><div class="meta"><span class="pill rs-risk">4. Caída de personas a diferente nivel</span></div>
+        <p>Mantenimiento de <b>grúas estacionarias</b>, montaje e instalación de polipasto y fijación de ruedas trolley. Se verificó el bloqueo y etiquetado del personal, el correcto izaje de materiales y el uso correcto de sistemas anticaídas.</p></div>
+      <div class="phs"><div class="slot cover zoomable" data-slot="sem-sel3-a" data-src="assets/img/semanal/2026-12-14/sel-gruas-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-sel3-b" data-src="assets/img/semanal/2026-12-14/sel-gruas-b.jpg"></div></div>
+    </div>
+    <div class="rs-a" data-a="up" data-gap=".1">
+      <div class="tx"><div class="hd"><b>Mantenimiento Planta</b><span>E.C. Smetal · Molienda</span></div><div class="meta"><span class="pill rs-risk">4. Caída de personas a diferente nivel</span></div>
+        <p>Habilitación, montaje y desmontaje de <b>tuberías metálicas de 2", 4" y 6"</b> en Molienda. Se verificó el bloqueo de todo el personal, el aseguramiento de tuberías con prensas de cadena y caballetes, el EPP específico para altura y trabajos en caliente, y la instalación y arriostre de andamios.</p></div>
+      <div class="phs"><div class="slot cover zoomable" data-slot="sem-sel4-a" data-src="assets/img/semanal/2026-12-14/sel-molienda-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-sel4-b" data-src="assets/img/semanal/2026-12-14/sel-molienda-b.jpg"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 6b ACTIVIDADES CRÍTICAS · PALLANCATA -->
+<section class="slide light" id="rs-act-pallancata" data-transition="cube" data-title="Actividades críticas · Pallancata">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">04 · Actividades críticas supervisadas</div><h2 data-a="up">Actividades críticas · <em>Pallancata</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-acts">
+    <div class="rs-a" data-a="up" data-gap=".1">
+      <div class="tx"><div class="hd"><b>Cantera Yanaorco</b><span>E.C. Comin</span></div><div class="meta"><span class="pill rs-risk">7. Explosivos</span></div>
+        <p>Se verifica el cumplimiento del protocolo de la <b>voladura N° 17</b> en la cantera Yanaorco: bloqueo de accesos, evacuación del personal y cumplimiento de los horarios de chispeo.</p>
+        <p class="cm">✔ Se realizó la última voladura del proyecto.</p></div>
+      <div class="phs"><div class="slot cover zoomable" data-slot="sem-pal1-a" data-src="assets/img/semanal/2026-12-14/pal-yanaorco-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-pal1-b" data-src="assets/img/semanal/2026-12-14/pal-yanaorco-b.jpg"></div></div>
+    </div>
+    <div class="rs-a" data-a="up" data-gap=".1">
+      <div class="tx"><div class="hd"><b>Relavera N° 03</b><span>E.C. Comin · dique principal</span></div><div class="meta"><span class="pill rs-risk">4. Caída de personas a diferente nivel</span></div>
+        <p>Relleno, compactación y perfilado de la <b>última capa del dique principal</b>. Seguimiento al distanciamiento entre equipos, chaleco salvavidas, comunicación con el vigía de plataforma, señalización del área y supervisión permanente.</p>
+        <div class="rs-prog"><div class="bar"><i class="rs-fill"></i></div><b>Avance <span class="rs-pv">80</span> %</b></div></div>
+      <div class="phs"><div class="slot cover zoomable" data-slot="sem-pal2-a" data-src="assets/img/semanal/2026-12-14/pal-relavera03-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-pal2-b" data-src="assets/img/semanal/2026-12-14/pal-relavera03-b.jpg"></div></div>
+    </div>
+    <div class="rs-a" data-a="up" data-gap=".1">
+      <div class="tx"><div class="hd"><b>Proyecto Condorillo</b><span>Perforación diamantina · COS26-002</span></div><div class="meta"><span class="pill rs-risk">8. Manipulación de materiales</span></div>
+        <p>Inspección y validación del <b>acta de arranque de la segunda plataforma</b>.</p>
+        <div class="rs-prog"><div class="bar"><i class="rs-fill"></i></div><b><span class="rs-m">96.70</span> m de <span class="rs-mt">300</span> m programados</b></div></div>
+      <div class="phs"><div class="slot cover zoomable" data-slot="sem-pal3-a" data-src="assets/img/semanal/2026-12-14/pal-condorillo-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-pal3-b" data-src="assets/img/semanal/2026-12-14/pal-condorillo-b.jpg"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 6c RAISE BORING 04 · PALLANCATA -->
+<section class="slide light" id="rs-rb04" data-transition="rise" data-title="Raise Boring 04 · Pallancata">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">04 · Actividades críticas supervisadas · Pallancata</div><h2 data-a="up">Raise Boring 04 <em>(RB04)</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-rb">
+    <div class="rs-rb-l">
+      <div class="card rs-rb-d" data-a="left">
+        <div class="tags"><span class="pill">Luisa · zona Ranichico</span></div>
+        <h4>¿Qué se evidenció?</h4>
+        <p>Desempalme de tubería de agua e <b>inestabilidad del piso alrededor del raise boring</b>, por la exposición prolongada a la filtración de agua de escorrentía, que provocó <b>sobre excavación de la pared del RB04</b> en el tramo de material cuaternario.</p>
+        <div class="rs-rb-k"><div><span>Diámetro aprox.</span><b>3.5<small>m</small></b></div><div><span>Altura aprox.</span><b>2.0<small>m</small></b></div></div>
+      </div>
+      <div class="card rs-rb-p" data-a="left" data-d=".15">
+        <h4>Plan de acción</h4>
+        <ol><li><i>1</i>Eliminar el cauce de la cuneta ubicada en la vía.</li><li><i>2</i>Delimitar el área para evitar el ingreso de personal y equipos.</li><li><i>3</i>Mantener bloqueados los accesos en interior mina.</li><li><i>4</i>Desbrozar el material cuaternario e instalar ductos metálicos en la proyección del RB.</li></ol>
+      </div>
+    </div>
+    <div class="rs-rb-g">
+      <div class="card big1" data-a="zoom" data-d=".1"><div class="slot cover fit zoomable" data-slot="sem-rb-a2" data-src="assets/img/semanal/2026-12-14/rb04-excavacion.jpg"></div></div>
+      <div class="card" data-a="zoom" data-d=".2"><div class="slot cover fit zoomable" data-slot="sem-rb-b2" data-src="assets/img/semanal/2026-12-14/rb04-delimitacion.jpg"></div></div>
+      <div class="card" data-a="zoom" data-d=".3"><div class="slot cover zoomable" data-slot="sem-rb-c2" data-src="assets/img/semanal/2026-12-14/rb04-sobreexcavacion.jpg"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 7 PREMIACIÓN OTO -->
+<section class="slide light" id="rs-premiacion" data-transition="zoom" data-title="Premiación OTO y mayor cantidad de reportes">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">05 · Reconocimiento</div><h2 data-a="up"><em>Reconocimientos</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="card rs-rec1" data-a="up">
+    <div class="rs-aw">
+      <div class="cal" data-noedit><span>DIC</span><b>13</b><em>domingo</em></div>
+      <div class="aw" data-a="left" data-d=".15"><i data-noedit>🏅</i><div><p class="tg">Premio 1</p><h3>Premiación OTO</h3></div></div>
+      <div class="aw" data-a="left" data-d=".25"><i data-noedit>🏆</i><div><p class="tg">Premio 2</p><h3>Premiación a la persona con mayor cantidad de reportes</h3></div></div>
+    </div>
+    <div class="rs-rec-ph"><div class="slot cover zoomable" data-slot="sem-oto-g" data-src="assets/img/semanal/2026-12-14/oto-premiacion-grupo.jpg"></div><div class="slot cover zoomable" data-slot="sem-oto-a" data-src="assets/img/semanal/2026-12-14/oto-premiacion-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-oto-b" data-src="assets/img/semanal/2026-12-14/oto-premiacion-b.jpg"></div></div>
+  </div></div>
+</section>
+
+<!-- 8 MINIJORNADA -->
+<section class="slide light" id="rs-minijornada" data-transition="rise" data-title="Minijornada de seguridad">
+  <div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt="">
+  <div class="sh"><div class="kick" data-a="left">06 · Campaña de fin de año</div><h2 data-a="up">Minijornada de <em>seguridad</em></h2></div>
+  <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-mini">
+    <div class="card rs-mini-l" data-a="left">
+      <div class="rs-rec-h"><div class="cal" data-noedit><span>DIC</span><b>11</b><em>viernes</em></div><div><p class="tg">Campaña de fin de año</p><h3>En todas las áreas</h3><p class="tx">CIA y empresas contratistas.</p></div></div>
+      <div class="rs-fly"><div class="slot cover zoomable" data-slot="sem-mini-fly" data-src="assets/img/semanal/2026-12-14/minijornada-flyer.jpg"></div></div>
+    </div>
+    <div class="rs-mini-r">
+      <div class="card rs-pano" data-a="down" data-d=".1"><div class="slot cover zoomable" data-slot="sem-mini-pano" data-src="assets/img/semanal/2026-12-14/mini-panoramica.jpg"></div><p class="rs-cap3">Minijornada de seguridad con todo el personal: campaña «¡En esta Navidad, elige volver!»</p></div>
+      <div class="rs-mini-g">
+        <div class="card mbig" data-a="zoom" data-d=".15"><div class="slot cover zoomable" data-slot="sem-mini-1" data-src="assets/img/semanal/2026-12-14/mini-1.jpg"></div><p class="rs-cap3">Cada semana se difunden videos de autocuidado y se revisan en la minijornada de los viernes</p></div>
+        <div class="card" data-a="zoom" data-d=".2"><div class="slot cover zoomable" data-slot="sem-mini-4" data-src="assets/img/semanal/2026-12-14/mini-4.jpg"></div></div>
+        <div class="card" data-a="zoom" data-d=".25"><div class="slot cover zoomable" data-slot="sem-mini-5" data-src="assets/img/semanal/2026-12-14/mini-5.jpg"></div></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+</div></div>
+<script src="assets/lib/gsap.min.js"></script>
+<script src="assets/lib/chart.umd.min.js"></script>
+<script src="assets/lib/chartjs-plugin-datalabels.min.js"></script>
+<script src="assets/js/deck.js?v=20261212c"></script>
+<script src="assets/lib/supabase.min.js?v=2.119"></script>
+<script src="assets/js/cloud.js?v=20261212c"></script>
+<script src="assets/js/charts.js?v=20261207a"></script>
+<script src="assets/js/tpl.js?v=20261117e"></script>
+<script src="assets/js/viz.js?v=20261208a"></script>
+<script src="assets/js/editor.js?v=20261212c"></script>
+<script src="assets/js/editor-pro.js?v=20261212c"></script><script src="assets/js/editor-img.js?v=20261212c"></script>
+<script>
+/* Reporte semanal: gráficos con datos editables («✎ Datos del gráfico») y avances que leen lo escrito en la lámina */
+(function () {
+  if (!window.DECK) return;
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const num = t => { const m = String(t || '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? +m[0] : 0; };
+  const ED = () => DECK.editing();
+
+  if (window.HC) {
+    const fmt = v => (+v || 0).toLocaleString('es-PE');
+    const lab = (size = 17) => ({ display: c => +c.dataset.data[c.dataIndex] > 0, anchor: 'end', align: 'top', offset: 2, color: '#1a1917', font: { weight: '800', size }, formatter: fmt });
+    // hallazgos por superintendencia
+    HC.bind('rs-hoc', 'c-sem-areas', (ctx, d) => ({ type: 'bar', data: { labels: d.labels, datasets: [{ label: d.series[0].name, data: d.series[0].values,
+        backgroundColor: HC.grad(ctx, '#e0b552', '#9a7422', 420), borderRadius: 6, barPercentage: .78, datalabels: lab(14) }] },
+      options: { maintainAspectRatio: false, layout: { padding: { top: 26 } }, plugins: { legend: { display: false } },
+        scales: { x: HC.axis({ grid: { display: false }, ticks: { font: { size: 13, weight: '700' }, color: '#3a3833', maxRotation: 45, minRotation: 45, autoSkip: false } }), y: HC.axis({ beginAtZero: true, ticks: { font: { size: 13 } } }) } } }),
+      { labels: ['Proyectos', 'Salud e Higiene', 'Seg. Industrial', 'Gestión Social', 'Gestión Humana', 'Mantenimiento', 'Seg. Civil', 'Infraestructura', 'Medio Ambiente', 'Logística', 'Tecnología', 'GUM', 'Legal', 'Planta', 'Geotecnia', 'Planeamiento', 'Geología'],
+        series: [{ name: 'Hallazgos', values: [546, 288, 248, 209, 189, 164, 160, 133, 121, 113, 82, 76, 53, 50, 43, 22, 20] }] });
+    // hallazgos por EECC
+    HC.bind('rs-hoc', 'c-sem-eecc', (ctx, d) => ({ type: 'bar', data: { labels: d.labels, datasets: [{ label: d.series[0].name, data: d.series[0].values,
+        backgroundColor: HC.grad(ctx, '#a69a7c', '#6f6650', 320), borderRadius: 6, barPercentage: .62, datalabels: lab(16) }] },
+      options: { maintainAspectRatio: false, layout: { padding: { top: 26 } }, plugins: { legend: { display: false } },
+        scales: { x: HC.axis({ grid: { display: false }, ticks: { font: { size: 15, weight: '700' }, color: '#3a3833' } }), y: HC.axis({ beginAtZero: true, ticks: { font: { size: 13 } } }) } } }),
+      { labels: ['Comin SAC', 'Épica', 'Consur SAC', 'Ambipar', 'Const. Galaxia SAC', 'Otros'], series: [{ name: 'Hallazgos', values: [421, 327, 243, 78, 19, 33] }] });
+  }
+
+  // barras de avance (relavera 03: % escrito; Condorillo: metros / programa)
+  const pal = document.getElementById('rs-act-pallancata');
+  const bars = anim => { if (!pal) return; $$('.rs-prog', pal).forEach(p => { const f = p.querySelector('.rs-fill'); let v;
+      if (p.querySelector('.rs-m')) { const m = num(p.querySelector('.rs-m').textContent), t = num(p.querySelector('.rs-mt').textContent) || 1; v = m / t * 100; } else v = num((p.querySelector('.rs-pv') || {}).textContent);
+      v = Math.max(0, Math.min(100, v)); if (anim) { f.style.transition = 'none'; f.style.width = '0'; requestAnimationFrame(() => { f.style.transition = ''; setTimeout(() => f.style.width = v + '%', 700); }); } else f.style.width = v + '%'; }); };
+  if (pal) { bars(false); DECK.on('rs-act-pallancata', 'enter', () => bars(!ED())); DECK.on('rs-act-pallancata', 'edited', () => bars(false)); DECK.on('rs-act-pallancata', 'print', () => bars(false)); pal.addEventListener('input', () => bars(false)); }
+  // video del incidente N° 13: se reproduce al entrar a la lámina y se pausa al salir
+  const vid = document.getElementById('rs-video13');
+  if (vid) { DECK.on('rs-evento', 'enter', () => { if (ED()) return; try { vid.currentTime = 0; const p = vid.play(); p && p.catch(() => { }); } catch (e) { } }); DECK.on('rs-evento', 'leave', () => { try { vid.pause(); } catch (e) { } }); }
+  // anillos OTO / OPT / IG: avance = ejecutadas / programadas (se recalcula al editar)
+  const ges = document.getElementById('rs-oto-opt');
+  const rings = anim => { if (!ges) return;
+    $$('.rs-tool', ges).forEach((c, i) => { const pr0 = num(c.querySelector('.rs-prog').textContent), ej0 = num(c.querySelector('.rs-ej').textContent), v = pr0 ? Math.max(0, Math.min(100, ej0 / pr0 * 100)) : 0, col = c.dataset.col || '#c39531';
+      const arc = c.querySelector('.arc'), pv = c.querySelector('.pv'), L = 2 * Math.PI * 50, ej = c.querySelector('.rs-ej'), pr = c.querySelector('.rs-prog');
+      arc.setAttribute('stroke', col); pv.style.color = col; c.querySelector('.rs-val').textContent = Math.round(v) + ' %';
+      const paint = x => { arc.setAttribute('stroke-dasharray', `${x / 100 * L} ${L}`); pv.textContent = Math.round(x) + ' %'; };
+      if (anim && window.gsap) { const o = { x: 0 }; paint(0); gsap.to(o, { x: v, duration: 1.8, delay: .6 + i * .2, ease: 'power3.out', onUpdate: () => paint(o.x) }); } else paint(v); }); };
+  if (ges) { rings(false); DECK.on('rs-oto-opt', 'enter', () => rings(!ED())); DECK.on('rs-oto-opt', 'edited', () => rings(false)); DECK.on('rs-oto-opt', 'print', () => rings(false)); ges.addEventListener('input', () => rings(false)); }
+})();
+</script>
+<script>if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}))}</script>
+</body>
+</html>
