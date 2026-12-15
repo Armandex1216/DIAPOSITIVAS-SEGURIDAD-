@@ -68,14 +68,29 @@
       if (s.mark) { const i = s.mark - 1, v = s.values[i]; g += `<g class="vz-mk"><circle cx="${x(i)}" cy="${y(v)}" r="9" fill="#fff" stroke="${s.c}" stroke-width="4"/>${T(x(i) + 14, y(v) + 40, `${nf(v)} al día ${s.mark}`, { fs: 18, fw: 800, c: s.c })}</g>`; }
     });
     host.innerHTML = svg(W, H, g);
-    const tl = gsap.timeline({ paused: true }), lns = host.querySelectorAll('.vz-ln');
+    const tl = gsap.timeline({ paused: true }), lns = [...host.querySelectorAll('.vz-ln')], last = lns.length - 1;
+    // 1) aparece la grilla; 2) se dibuja el mes anterior (gris); 3) se dibuja el mes actual con un punto brillante en la punta,
+    // el relleno sube detrás de la línea y las cifras finales cuentan al llegar.
     tl.from(host.querySelectorAll('line,text:not([data-to])'), { opacity: 0, duration: .5, stagger: .004 }, 0);
-    lns.forEach((l, i) => { const dash = d.series[i].dash; tl.fromTo(l, { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power1.inOut', onComplete: dash ? () => l.style.strokeDasharray = '.012 .012' : null }, .3); if (dash) tl.set(l, { strokeDasharray: '.012 .012', strokeDashoffset: 0 }, 2.55); });
-    tl.from(host.querySelectorAll('.vz-area'), { opacity: 0, duration: 1 }, 1.6);
-    tl.from(host.querySelectorAll('.vz-end'), { scale: 0, transformOrigin: 'left center', opacity: 0, duration: .5, stagger: .15, ease: 'back.out(2)' }, 2.3);
-    counters(tl, host, 2.35, .15);
-    tl.from(host.querySelectorAll('.vz-mk'), { opacity: 0, y: 12, duration: .5 }, 2.8);
-    tl.from(host.querySelectorAll('.vz-hoy'), { opacity: 0, duration: .6 }, 2.6);
+    const T0 = .3, dur = i => i === last ? 2.4 : 1.6, at = i => i === last ? T0 + (last ? 1.3 : 0) : T0 + i * .35;
+    const sv = host.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
+    lns.forEach((l, i) => { const dash = d.series[i].dash, len = l.getTotalLength ? l.getTotalLength() : 0;
+      // se dibuja con su largo real, así la línea y el punto de la punta avanzan juntos
+      if (len) l.removeAttribute('pathLength');
+      const L = len || 1, ease = i === last ? 'power2.inOut' : 'power1.inOut';
+      tl.fromTo(l, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: dur(i), ease, onComplete: dash ? () => l.style.strokeDasharray = `${L * .012} ${L * .012}` : null }, at(i));
+      if (dash) tl.set(l, { strokeDasharray: `${L * .012} ${L * .012}`, strokeDashoffset: 0 }, at(i) + dur(i) + .05);
+      if (len && sv) { // punto que recorre la punta de la línea mientras se dibuja
+        const hd = document.createElementNS(NS, 'circle'); hd.setAttribute('r', i === last ? 13 : 8); hd.setAttribute('fill', d.series[i].c); hd.setAttribute('stroke', '#fff'); hd.setAttribute('stroke-width', 4); hd.setAttribute('opacity', 0); hd.classList.add('vz-head'); sv.appendChild(hd);
+        const o = { p: 0 }, mv = () => { const q = l.getPointAtLength(o.p * len); hd.setAttribute('cx', q.x); hd.setAttribute('cy', q.y); }; mv();
+        tl.set(hd, { opacity: 1 }, at(i)); tl.to(o, { p: 1, duration: dur(i), ease: i === last ? 'power2.inOut' : 'power1.inOut', onUpdate: mv }, at(i)); tl.to(hd, { opacity: 0, duration: .25 }, at(i) + dur(i));
+      } });
+    const end = at(last) + dur(last);
+    tl.fromTo(host.querySelectorAll('.vz-area'), { opacity: 0 }, { opacity: 1, duration: .9, ease: 'power1.out' }, end - .5);
+    tl.from(host.querySelectorAll('.vz-end'), { scale: 0, transformOrigin: 'left center', opacity: 0, duration: .55, stagger: .15, ease: 'back.out(2.4)' }, end - .1);
+    counters(tl, host, end - .05, .15);
+    tl.from(host.querySelectorAll('.vz-mk'), { opacity: 0, y: 12, duration: .5 }, end + .2);
+    tl.from(host.querySelectorAll('.vz-hoy'), { opacity: 0, duration: .6 }, end - .3);
     return tl;
   };
   /* ---------- marcador mes anterior → mes actual → meta ---------- */
@@ -350,7 +365,7 @@
     for (let v = 0; v <= max; v += step) g += `<line x1="${L}" x2="${L + w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.line}" stroke-width="1.4"/>` + T(L - 10, Y(v) + 6, v, { a: 'end', fs: 16, fw: 600, c: C.mute });
     if (d.grouped) d.labels.forEach((lb, i) => { const cx = L + bw * i + bw / 2, gw2 = Math.min(bw * .8 / ser.length, d.bmax || 90);
       ser.forEach((s, k) => { const v = s.values[i] || 0, x = cx - gw2 * ser.length / 2 + gw2 * k + 4, y1 = Y(v);
-        g += `<g class="vz-col" data-i="${i}"><rect x="${x}" y="${y1}" width="${gw2 - 8}" height="${Tp + h - y1}" rx="8" fill="${s.c}"/></g><g class="vz-ctop" data-i="${i}">${T(x + (gw2 - 8) / 2, y1 - 10, v, { a: 'middle', fs: 24, fw: 900, c: s.c })}</g>`; });
+        g += `<g class="vz-col" data-i="${i}" data-k="${k}"><rect x="${x}" y="${y1}" width="${gw2 - 8}" height="${Tp + h - y1}" rx="8" fill="${s.c}"/></g><g class="vz-ctop" data-i="${i}" data-k="${k}">${T(x + (gw2 - 8) / 2, y1 - 10, '', { a: 'middle', fs: 24, fw: 900, c: s.c, at: `data-to="${v}"` })}</g>`; });
       g += T(cx, Tp + h + 30, lb, { a: 'middle', fs: d.fsx || 20, fw: 800, c: C.ink }); });
     if (!d.grouped) d.labels.forEach((lb, i) => { const cx = L + bw * i + bw / 2; let acc = 0;
       ser.forEach((s, k) => { const v = s.values[i] || 0; if (!v) return; const col = (s.colors && s.colors[i]) || s.c, y1 = Y(acc + v), hh = Y(acc) - y1;
@@ -364,9 +379,12 @@
     host.innerHTML = svg(W, H, g);
     const tl = gsap.timeline({ paused: true }), base = Tp + h;
     tl.from(host.querySelectorAll('svg > line, svg > text, svg > rect'), { opacity: 0, duration: .4 }, 0);
-    host.querySelectorAll('.vz-col rect').forEach(r => { const i = +r.parentNode.dataset.i; tl.from(r, { attr: { y: base, height: 0 }, duration: .7, ease: 'back.out(1.4)' }, .2 + i * (1.2 / n)); });
+    // agrupadas: entra primero la serie de referencia (mes anterior) y después la actual, barra por barra;
+    // así se ve la comparación. Las cifras de arriba cuentan desde 0 mientras sube su barra.
+    const at = el => d.grouped ? .25 + (+el.dataset.k || 0) * (.45 + .6 * Math.min(1, n / 6)) + +el.dataset.i * (.9 / n) : .2 + +el.dataset.i * (1.2 / n);
+    host.querySelectorAll('.vz-col rect').forEach(r => tl.from(r, { attr: { y: base, height: 0 }, duration: d.grouped ? .8 : .7, ease: 'back.out(1.3)' }, at(r.parentNode)));
     host.querySelectorAll('.vz-col text').forEach(t => tl.from(t, { opacity: 0, duration: .3 }, 1.4));
-    host.querySelectorAll('.vz-ctop').forEach(t => tl.from(t, { opacity: 0, y: 14, duration: .4 }, .5 + +t.dataset.i * (1.2 / n)));
+    host.querySelectorAll('.vz-ctop').forEach(t => { const a = at(t) + (d.grouped ? .15 : .3); tl.from(t, { opacity: 0, y: 16, duration: .45, ease: 'back.out(2)' }, a); const tx = t.querySelector('[data-to]'); if (tx) counter(tl, tx, +tx.dataset.to, 0, a, .8); });
     tl.from(host.querySelectorAll('.vz-avg'), { opacity: 0, duration: .6 }, 1.6);
     shine(tl, host, '.vz-col rect', 'y', 1.9);
     tl.from(host.querySelectorAll('.vz-cm'), { opacity: 0, y: -10, duration: .5, ease: 'back.out(3)' }, 1.8);
@@ -385,13 +403,16 @@
       g += `<g class="vz-hv" data-i="${i}">${T(x + 12, cy + 1, '', { db: 'middle', fs: d.fsv || 24, fw: 900, c: (d.valC && d.valC[i]) || C.ink, at: `data-to="${tots[i]}" data-dec="${d.dec || 0}"` })}${d.suf ? T(x + 12 + String(Math.round(tots[i])).length * 15 + 4, cy + 1, d.suf, { db: 'middle', fs: 18, fw: 800, c: C.mute }) : ''}${d.notes && d.notes[i] ? T(x + 12 + String(Math.round(tots[i])).length * 15 + (d.suf ? 30 : 6), cy + 1, d.notes[i], { db: 'middle', fs: 16, fw: 700, c: C.mute }) : ''}</g>`; });
     host.innerHTML = svg(W, H, g);
     const tl = gsap.timeline({ paused: true });
-    tl.from(host.querySelectorAll('svg > text, svg > rect'), { opacity: 0, duration: .4 }, 0);
-    host.querySelectorAll('.vz-hb rect').forEach((r, k) => { const i = +r.parentNode.dataset.i; tl.from(r, { attr: { width: 0 }, duration: .7, ease: 'power3.out' }, .25 + i * .1 + k * .02); });
+    // cada fila entra por turno: primero el nombre desde la izquierda, luego la barra crece y la cifra la acompaña contando
+    const lbs = [...host.querySelectorAll('svg > text')]; tl.from(host.querySelectorAll('svg > rect'), { opacity: 0, duration: .4 }, 0);
+    lbs.forEach((t, i) => tl.from(t, { opacity: 0, x: -24, duration: .45, ease: 'power3.out' }, .15 + i * .14));
+    host.querySelectorAll('.vz-hb rect').forEach((r, k) => { const i = +r.parentNode.dataset.i; tl.from(r, { attr: { width: 0 }, duration: 1, ease: 'power4.out' }, .3 + i * .14 + k * .03); });
     tl.from(host.querySelectorAll('.vz-hb text'), { opacity: 0, duration: .3 }, 1.1);
-    tl.from(host.querySelectorAll('.vz-hv'), { opacity: 0, x: -10, duration: .4, stagger: .08 }, .6);
+    host.querySelectorAll('.vz-hv').forEach(v => { const i = +v.dataset.i, w = [...host.querySelectorAll(`.vz-hb[data-i="${i}"] rect`)].reduce((a, r) => a + +r.getAttribute('width'), 0);
+      tl.from(v, { opacity: 0, x: -w, duration: 1, ease: 'power4.out' }, .3 + i * .14); }); // la cifra viaja pegada a la punta de su barra
     shine(tl, host, '.vz-hb rect', 'x', 1.5);
     if (d.hot != null) host.querySelectorAll(`.vz-hb[data-i="${d.hot}"] rect`).forEach(r => r.classList.add('vz-pulse'));
-    counters(tl, host, .6, .08);
+    counters(tl, host, .35, .14);
     return tl;
   };
   /* ---------- dona con leyenda ---------- */
@@ -467,8 +488,11 @@
       if (live[id]) live[id].kill(); live[id] = tl;
       const play = () => { tl.pause(0); requestAnimationFrame(() => tl.play(0)); };
       if (!host._vzBound && window.DECK) { host._vzBound = 1;
-        DECK.on(slideId, 'enter', () => live[id] && (DECK.editing && DECK.editing() ? live[id].progress(1).pause() : (live[id].pause(0), requestAnimationFrame(() => live[id].play(0)))));
-        DECK.on(slideId, 'leave', () => live[id] && setTimeout(() => live[id].pause(0), 650));
+        DECK.on(slideId, 'enter', () => { if (!live[id]) return; if (DECK.editing && DECK.editing()) { live[id].progress(1).pause(); return; }
+          live[id].pause(0); if (host._dc) host._dc.kill();
+          // espera a que el cuadro del gráfico empiece a verse (su hora de entrada la marca editor.js en data-ent)
+          requestAnimationFrame(() => { const fr = host.closest('.free'), w = fr ? parseFloat(fr.dataset.ent || 0) + .2 : 0; host._dc = gsap.delayedCall(w, () => live[id] && live[id].play(0)); }); });
+        DECK.on(slideId, 'leave', () => { if (host._dc) host._dc.kill(); live[id] && setTimeout(() => live[id].pause(0), 650); });
         DECK.on(slideId, 'print', () => live[id] && live[id].progress(1).pause());
         DECK.on(slideId, 'edit', () => live[id] && live[id].progress(1).pause()); }
       if (sl && sl.classList.contains('active')) play(); else tl.pause(0);
