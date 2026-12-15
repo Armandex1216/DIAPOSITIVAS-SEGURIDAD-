@@ -384,7 +384,7 @@
     document.addEventListener('pointermove', e => { D.ptr = { clientX: e.clientX, clientY: e.clientY }; }, { passive: true });
     const isBg = x => !!x.closest('.cover-bg');
     document.addEventListener('paste', e => { if (!D.editing() || (e.target.closest && e.target.closest('.lp'))) return; const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/')); if (!it) return; e.preventDefault(); e.stopPropagation(); const sl = slides[D.i], f = it.getAsFile() || [...(e.clipboardData.files || [])].find(x => x.type.startsWith('image/')); if (!f) return;
-      const slot = overSlot && sl.contains(overSlot) && overSlot._put && !overSlot.classList.contains('has') && !isBg(overSlot) && !overSlot.closest('.free') ? overSlot : null;
+      const slot = null; // la foto pegada siempre queda libre (se mueve, se agranda y se recorta donde uno quiera); las casillas se llenan con clic o arrastrando el archivo encima
       if (slot) slot._put(f); else if (D.addImage) { const r = sl.getBoundingClientRect(), p = D.ptr; D.addImage(f, p && p.clientX > r.left && p.clientX < r.right && p.clientY > r.top && p.clientY < r.bottom ? p : null); } }, true);
     // soltar una imagen fuera de las casillas: imagen libre
     document.addEventListener('dragover', e => { if (D.editing() && [...(e.dataTransfer || {}).types || []].includes('Files')) e.preventDefault(); });
@@ -396,7 +396,7 @@
       const bgS = !!slot.closest('.cover-bg'), inFree = !!slot.closest('.free');
       if (!$('.slot-ui', slot)) slot.insertAdjacentHTML('beforeend', bgS
         ? '<div class="slot-ui bg-ui" data-noedit contenteditable="false"><div class="slot-btns"><button data-s="pick">🖼 Cambiar fondo</button><button data-s="orig">↺ Fondo original</button></div></div>'
-        : `<div class="slot-ui"><b>${slot.dataset.ph || 'Pegue aquí una imagen'}</b><span>Modo edición: clic para elegir archivo, arrastre la imagen o péguela con Ctrl+V</span><div class="slot-btns"><button data-s="pick">Elegir imagen</button><button data-s="clear">Quitar imagen</button>${inFree ? '' : '<button data-s="hide">✕ Ocultar casilla</button>'}</div><button class="slot-show" data-s="show">↺ Mostrar casilla</button></div>`);
+        : `<div class="slot-ui"><b>${slot.dataset.ph || 'Pegue aquí una imagen'}</b><span>Modo edición: clic para elegir archivo, arrastre la imagen o péguela con Ctrl+V</span><div class="slot-btns"><button data-s="pick">Elegir imagen</button><button data-s="clear">Quitar imagen</button>${inFree ? '' : '<button data-s="free" class="sb-free" title="La foto sale de la casilla y queda libre: se mueve a cualquier lugar o lámina, se agranda, se recorta y se gira">⇱ Soltar foto</button><button data-s="hide">✕ Ocultar casilla</button>'}</div><button class="slot-show" data-s="show">↺ Mostrar casilla</button></div>`);
       const hk = 'slot:' + key, paintOff = () => slot.classList.toggle('slot-off', !!store.hidden[hk]); paintOff();
       const def = slot.dataset.src || '';
       setSlot(slot, store.images[key] !== undefined ? store.images[key] : def);
@@ -407,6 +407,7 @@
         if (bgS && !b) return; // el fondo no se toca por un clic: solo con «Cambiar fondo»
         e.stopPropagation(); const a = b && b.dataset.s;
         if (a === 'clear') { store.images[key] = ''; persist(); setSlot(slot, ''); return; }
+        if (a === 'free') { if (D.slotToFree) D.slotToFree(slot, key); return; }
         if (a === 'orig') { delete store.images[key]; persist(); setSlot(slot, def); toast('Fondo original'); return; }
         if (a === 'hide') { store.hidden[hk] = 1; persist(); paintOff(); toast('Casilla oculta (no sale al presentar) · «Mostrar casilla» la devuelve'); return; }
         if (a === 'show') { delete store.hidden[hk]; persist(); paintOff(); return; }

@@ -83,6 +83,13 @@
     $$('[data-fecha]').forEach(el => { el.innerHTML = txt; keep(el); });
     const mes = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][+m - 1];
     $$('[data-mes]').forEach(el => { const t = el.dataset.mes === 'upper' ? mes.toUpperCase() : mes[0].toUpperCase() + mes.slice(1); el.innerHTML = t; keep(el); });
+    // semana anterior a la reunión (reporte semanal de los lunes): «Semana del 07 al 13 de diciembre de 2026»
+    if ($$('[data-semana]').length) { const MS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+      const f0 = new Date(+y, +m - 1, +d2, 12), a = new Date(f0), b = new Date(f0); a.setDate(a.getDate() - 7); b.setDate(b.getDate() - 1); const p2 = n => String(n).padStart(2, '0');
+      const larga = a.getFullYear() !== b.getFullYear() ? `Semana del ${p2(a.getDate())} de ${MS[a.getMonth()]} de ${a.getFullYear()} al ${p2(b.getDate())} de ${MS[b.getMonth()]} de ${b.getFullYear()}`
+        : a.getMonth() !== b.getMonth() ? `Semana del ${p2(a.getDate())} de ${MS[a.getMonth()]} al ${p2(b.getDate())} de ${MS[b.getMonth()]} de ${b.getFullYear()}` : `Semana del ${p2(a.getDate())} al ${p2(b.getDate())} de ${MS[b.getMonth()]} de ${b.getFullYear()}`;
+      const corta = a.getMonth() !== b.getMonth() ? `${p2(a.getDate())} ${MS[a.getMonth()].slice(0, 3)} al ${p2(b.getDate())} ${MS[b.getMonth()].slice(0, 3)}` : `${p2(a.getDate())} al ${p2(b.getDate())} ${MS[b.getMonth()].slice(0, 3)}`;
+      $$('[data-semana]').forEach(el => { el.innerHTML = el.dataset.semana === 'corta' ? corta : larga; keep(el); }); }
     D.store.meta.fechaPuesta = qs.get('fecha'); D.persist();
   }
 

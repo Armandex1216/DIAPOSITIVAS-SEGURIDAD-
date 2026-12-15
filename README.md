@@ -115,6 +115,7 @@ Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos
 |---|---|---|
 | `csst-noviembre-2026.html` | Reunión ordinaria CSST · noviembre 2026 (resultados de octubre) | PPT CSST, cifras de octubre e informes de eventos ATP 01, INC 09 e INC 10 |
 | `gum-octubre-2026.html` | Reunión GUM · hallazgos y OTO · octubre 2026 | Safety HOC (ConsultaEvento, OTOListaExcel) y programa OTO corregido |
+| `reporte-semanal.html` | Reporte semanal de seguridad Pallancata – Selene · lunes 14/12/2026 (semana del 07 al 13 de diciembre). Carpeta **REPORTE SEMANAL** y plantilla «Reporte semanal de seguridad (lunes)» | Excel «Reporte semanal Pallancata – Selene»: indicadores, incidente del 08/12, actividades críticas, Safety HOC y OTO/OPT/IG; fotos en `assets/img/semanal/2026-12-14/` |
 
 ## Estructura
 ```

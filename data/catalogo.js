@@ -3,10 +3,11 @@
 window.PLANTILLAS = {
   diario: { nombre: 'Reporte diario de seguridad', archivo: 'diario.html', dia: 'm', titulo: 'Reporte diario de seguridad', laminas: 6 },
   gum: { nombre: 'Reunión GUM (martes)', archivo: 'gum.html', dia: 2, titulo: 'Reunión GUM', laminas: 11 },
-  'riesgos-opt': { nombre: 'Análisis de eventos y riesgos críticos · OPT (sábados)', archivo: 'riesgos-opt.html', dia: 6, titulo: 'Análisis de eventos y riesgos críticos', laminas: 7 },
+  'riesgos-opt': { nombre: 'Análisis de eventos y riesgos críticos · OPT (sábados)', archivo: 'riesgos-opt.html', dia: 6, titulo: 'Análisis de eventos y riesgos críticos', laminas: 10 },
   'riesgos-corp': { nombre: 'Riesgos críticos corporativo', archivo: 'riesgos-corp.html', titulo: 'Riesgos críticos corporativo', laminas: 5 },
   minijornada: { nombre: 'Minijornada de Seguridad · Fin de Año (viernes)', archivo: 'minijornada.html', dia: 5, titulo: 'Minijornada de Seguridad', laminas: 11 },
   gerencia: { nombre: 'Reunión gerencia corporativa (viernes)', archivo: 'gerencia.html', dia: 5, titulo: 'Reunión gerencia corporativa', laminas: 2 },
+  semanal: { nombre: 'Reporte semanal de seguridad (lunes)', archivo: 'reporte-semanal.html', dia: 1, titulo: 'Reporte semanal de seguridad', laminas: 10 },
   csst: { nombre: 'Reunión ordinaria CSST', archivo: 'csst-noviembre-2026.html', titulo: 'Reunión ordinaria CSST', laminas: 16 },
   blanco: { nombre: 'En blanco', archivo: 'blanco.html', titulo: 'Nueva presentación', laminas: 3 }
 };
@@ -29,6 +30,9 @@ window.CATALOGO = [
   // GUM corta de los viernes: adicional a la REUNIÓN GUM principal (martes), solo comunicados de 1 lámina
   { id: 'gum-corta', nombre: 'GUM CORTA · VIERNES (adicional)', plantilla: 'blanco', portada: '', items: [] },
   { id: 'gerencia-co', nombre: 'REUNIÓN GERENCIA CORPORATIVA', plantilla: 'gerencia', portada: 'assets/img/portada.jpg', items: [] },
+  // reporte semanal (lunes): semana de lunes a domingo según el formato «Reporte semanal Pallancata – Selene» (Excel)
+  // las presentaciones de cada lunes están en la nube (diapo_decks, carpeta reporte-semanal); la del 14/12/2026 es semanal-2026-12-14
+  { id: 'reporte-semanal', nombre: 'REPORTE SEMANAL', plantilla: 'semanal', portada: 'assets/img/semanal/2026-12-14/pal-bordelibre-b.jpg', items: [] },
   { id: 'riesgos-cor', nombre: 'RIESGOS CRÍTICOS CORPORATIVOS', plantilla: 'riesgos-corp', portada: 'assets/img/portada.jpg', items: [] },
   { id: 'mensaje', nombre: 'MENSAJE DE SEGURIDAD', plantilla: 'blanco', portada: '', items: [] },
   { id: 'certificados', nombre: 'Certificados', plantilla: 'blanco', portada: '', items: [] },
