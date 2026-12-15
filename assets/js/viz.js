@@ -60,19 +60,21 @@
     if (d.hoy) g += `<line class="vz-hoy" x1="${x(d.hoy - 1)}" x2="${x(d.hoy - 1)}" y1="${Tp - 10}" y2="${Tp + h}" stroke="${C.ink}" stroke-width="2" stroke-dasharray="6 6"/>` + T(x(d.hoy - 1), Tp - 18, d.hoyLabel || 'Hoy', { a: 'middle', fs: 18, fw: 800, cls: 'vz-hoy' });
     g += `<defs><linearGradient id="vzg-${host.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${d.series[d.series.length - 1].c}" stop-opacity=".28"/><stop offset="1" stop-color="${d.series[d.series.length - 1].c}" stop-opacity="0"/></linearGradient></defs>`;
     d.series.forEach((s, k) => {
-      const pts = s.values.map((v, i) => [x(i), y(v)]), p = 'M' + pts.map(q => q.join(',')).join(' L');
+      const o0 = (s.start || 1) - 1, pts = s.values.map((v, i) => [x(i + o0), y(v)]), p = 'M' + pts.map(q => q.join(',')).join(' L'); // start: día en que empieza la serie (p. ej. una proyección desde hoy)
       if (k === d.series.length - 1) g += `<path class="vz-area" d="${p} L${pts[pts.length - 1][0]},${y(0)} L${pts[0][0]},${y(0)} Z" fill="url(#vzg-${host.id})"/>`;
       g += `<path class="vz-ln" d="${p}" pathLength="1" fill="none" stroke="${s.c}" stroke-width="${s.wd || 6}" stroke-linecap="round" stroke-linejoin="round" ${s.dash ? 'stroke-dasharray="1"' : ''} opacity="${s.op || 1}"/>`;
       const e = pts[pts.length - 1], lv = s.values[s.values.length - 1];
-      g += `<g class="vz-end" data-k="${k}">${k === d.series.length - 1 ? `<circle class="vz-halo" cx="${e[0]}" cy="${e[1]}" r="12" fill="${s.c}"/>` : ''}<circle cx="${e[0]}" cy="${e[1]}" r="11" fill="${s.c}" stroke="#fff" stroke-width="4"/>${T(e[0] + 18, e[1] + 2, '', { fs: 30, fw: 900, c: s.c, db: 'middle', at: `data-to="${lv}"` })}${T(e[0] + 18, e[1] + 30, s.name, { fs: 17, fw: 700, c: C.mute, db: 'middle' })}</g>`;
+      g += `<g class="vz-end" data-k="${k}">${k === d.series.length - 1 ? `<circle class="vz-halo" cx="${e[0]}" cy="${e[1]}" r="12" fill="${s.c}"/>` : ''}<circle cx="${e[0]}" cy="${e[1]}" r="11" fill="${s.c}" stroke="#fff" stroke-width="4"/>${T(e[0] + 18, e[1] + 2 + (s.ly || 0), '', { fs: 30, fw: 900, c: s.c, db: 'middle', at: `data-to="${lv}"` })}${T(e[0] + 18, e[1] + 30 + (s.ly || 0), s.name, { fs: 17, fw: 700, c: C.mute, db: 'middle' })}</g>`;
       if (s.mark) { const i = s.mark - 1, v = s.values[i]; g += `<g class="vz-mk"><circle cx="${x(i)}" cy="${y(v)}" r="9" fill="#fff" stroke="${s.c}" stroke-width="4"/>${T(x(i) + 14, y(v) + 40, `${nf(v)} al día ${s.mark}`, { fs: 18, fw: 800, c: s.c })}</g>`; }
     });
     host.innerHTML = svg(W, H, g);
     const tl = gsap.timeline({ paused: true }), lns = [...host.querySelectorAll('.vz-ln')], last = lns.length - 1;
     // 1) aparece la grilla; 2) se dibuja el mes anterior (gris); 3) se dibuja el mes actual con un punto brillante en la punta,
     // el relleno sube detrás de la línea y las cifras finales cuentan al llegar.
-    tl.from(host.querySelectorAll('line,text:not([data-to])'), { opacity: 0, duration: .5, stagger: .004 }, 0);
-    const T0 = .3, dur = i => i === last ? 2.4 : 1.6, at = i => i === last ? T0 + (last ? 1.3 : 0) : T0 + i * .35;
+    tl.from(host.querySelectorAll('line:not(.vz-hoy),text:not([data-to]):not(.vz-hoy)'), { opacity: 0, duration: .5, stagger: .004 }, 0);
+    const T0 = .3, isP = i => !!d.series[i].proj, nP = d.series.filter(z => !z.proj).length;
+    const dur = i => i === last ? 2.4 : isP(i) ? 1.4 : 1.6, atL = T0 + (nP > 1 ? 1.3 : 0);
+    const at = i => i === last ? atL : isP(i) ? atL + 2.4 + .15 : T0 + i * .35; // la proyección sale de la punta del mes actual al terminar
     const sv = host.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
     lns.forEach((l, i) => { const dash = d.series[i].dash, len = l.getTotalLength ? l.getTotalLength() : 0;
       // se dibuja con su largo real, así la línea y el punto de la punta avanzan juntos
@@ -85,10 +87,11 @@
         const o = { p: 0 }, mv = () => { const q = l.getPointAtLength(o.p * len); hd.setAttribute('cx', q.x); hd.setAttribute('cy', q.y); }; mv();
         tl.set(hd, { opacity: 1 }, at(i)); tl.to(o, { p: 1, duration: dur(i), ease: i === last ? 'power2.inOut' : 'power1.inOut', onUpdate: mv }, at(i)); tl.to(hd, { opacity: 0, duration: .25 }, at(i) + dur(i));
       } });
-    const end = at(last) + dur(last);
+    const end = at(last) + dur(last), endAll = Math.max(...lns.map((_, i) => at(i) + dur(i)));
     tl.fromTo(host.querySelectorAll('.vz-area'), { opacity: 0 }, { opacity: 1, duration: .9, ease: 'power1.out' }, end - .5);
-    tl.from(host.querySelectorAll('.vz-end'), { scale: 0, transformOrigin: 'left center', opacity: 0, duration: .55, stagger: .15, ease: 'back.out(2.4)' }, end - .1);
-    counters(tl, host, end - .05, .15);
+    host.querySelectorAll('.vz-end').forEach(g0 => { const k = +g0.dataset.k, t = isP(k) ? at(k) + dur(k) - .1 : end - .1 + k * .1;
+      tl.from(g0, { scale: 0, transformOrigin: 'left center', opacity: 0, duration: .55, ease: 'back.out(2.4)' }, t);
+      g0.querySelectorAll('[data-to]').forEach(c => counter(tl, c, +c.dataset.to, 0, t + .05)); });
     tl.from(host.querySelectorAll('.vz-mk'), { opacity: 0, y: 12, duration: .5 }, end + .2);
     tl.from(host.querySelectorAll('.vz-hoy'), { opacity: 0, duration: .6 }, end - .3);
     return tl;
