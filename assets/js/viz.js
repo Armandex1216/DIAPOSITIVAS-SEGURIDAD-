@@ -68,14 +68,29 @@
       if (s.mark) { const i = s.mark - 1, v = s.values[i]; g += `<g class="vz-mk"><circle cx="${x(i)}" cy="${y(v)}" r="9" fill="#fff" stroke="${s.c}" stroke-width="4"/>${T(x(i) + 14, y(v) + 40, `${nf(v)} al día ${s.mark}`, { fs: 18, fw: 800, c: s.c })}</g>`; }
     });
     host.innerHTML = svg(W, H, g);
-    const tl = gsap.timeline({ paused: true }), lns = host.querySelectorAll('.vz-ln');
+    const tl = gsap.timeline({ paused: true }), lns = [...host.querySelectorAll('.vz-ln')], last = lns.length - 1;
+    // 1) aparece la grilla; 2) se dibuja el mes anterior (gris); 3) se dibuja el mes actual con un punto brillante en la punta,
+    // el relleno sube detrás de la línea y las cifras finales cuentan al llegar.
     tl.from(host.querySelectorAll('line,text:not([data-to])'), { opacity: 0, duration: .5, stagger: .004 }, 0);
-    lns.forEach((l, i) => { const dash = d.series[i].dash; tl.fromTo(l, { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.2, ease: 'power1.inOut', onComplete: dash ? () => l.style.strokeDasharray = '.012 .012' : null }, .3); if (dash) tl.set(l, { strokeDasharray: '.012 .012', strokeDashoffset: 0 }, 2.55); });
-    tl.from(host.querySelectorAll('.vz-area'), { opacity: 0, duration: 1 }, 1.6);
-    tl.from(host.querySelectorAll('.vz-end'), { scale: 0, transformOrigin: 'left center', opacity: 0, duration: .5, stagger: .15, ease: 'back.out(2)' }, 2.3);
-    counters(tl, host, 2.35, .15);
-    tl.from(host.querySelectorAll('.vz-mk'), { opacity: 0, y: 12, duration: .5 }, 2.8);
-    tl.from(host.querySelectorAll('.vz-hoy'), { opacity: 0, duration: .6 }, 2.6);
+    const T0 = .3, dur = i => i === last ? 2.4 : 1.6, at = i => i === last ? T0 + (last ? 1.3 : 0) : T0 + i * .35;
+    const sv = host.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
+    lns.forEach((l, i) => { const dash = d.series[i].dash, len = l.getTotalLength ? l.getTotalLength() : 0;
+      // se dibuja con su largo real, así la línea y el punto de la punta avanzan juntos
+      if (len) l.removeAttribute('pathLength');
+      const L = len || 1, ease = i === last ? 'power2.inOut' : 'power1.inOut';
+      tl.fromTo(l, { strokeDasharray: `${L} ${L}`, strokeDashoffset: L }, { strokeDashoffset: 0, duration: dur(i), ease, onComplete: dash ? () => l.style.strokeDasharray = `${L * .012} ${L * .012}` : null }, at(i));
+      if (dash) tl.set(l, { strokeDasharray: `${L * .012} ${L * .012}`, strokeDashoffset: 0 }, at(i) + dur(i) + .05);
+      if (len && sv) { // punto que recorre la punta de la línea mientras se dibuja
+        const hd = document.createElementNS(NS, 'circle'); hd.setAttribute('r', i === last ? 13 : 8); hd.setAttribute('fill', d.series[i].c); hd.setAttribute('stroke', '#fff'); hd.setAttribute('stroke-width', 4); hd.setAttribute('opacity', 0); hd.classList.add('vz-head'); sv.appendChild(hd);
+        const o = { p: 0 }, mv = () => { const q = l.getPointAtLength(o.p * len); hd.setAttribute('cx', q.x); hd.setAttribute('cy', q.y); }; mv();
+        tl.set(hd, { opacity: 1 }, at(i)); tl.to(o, { p: 1, duration: dur(i), ease: i === last ? 'power2.inOut' : 'power1.inOut', onUpdate: mv }, at(i)); tl.to(hd, { opacity: 0, duration: .25 }, at(i) + dur(i));
+      } });
+    const end = at(last) + dur(last);
+    tl.fromTo(host.querySelectorAll('.vz-area'), { opacity: 0 }, { opacity: 1, duration: .9, ease: 'power1.out' }, end - .5);
+    tl.from(host.querySelectorAll('.vz-end'), { scale: 0, transformOrigin: 'left center', opacity: 0, duration: .55, stagger: .15, ease: 'back.out(2.4)' }, end - .1);
+    counters(tl, host, end - .05, .15);
+    tl.from(host.querySelectorAll('.vz-mk'), { opacity: 0, y: 12, duration: .5 }, end + .2);
+    tl.from(host.querySelectorAll('.vz-hoy'), { opacity: 0, duration: .6 }, end - .3);
     return tl;
   };
   /* ---------- marcador mes anterior → mes actual → meta ---------- */
