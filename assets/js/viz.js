@@ -350,7 +350,7 @@
     for (let v = 0; v <= max; v += step) g += `<line x1="${L}" x2="${L + w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${C.line}" stroke-width="1.4"/>` + T(L - 10, Y(v) + 6, v, { a: 'end', fs: 16, fw: 600, c: C.mute });
     if (d.grouped) d.labels.forEach((lb, i) => { const cx = L + bw * i + bw / 2, gw2 = Math.min(bw * .8 / ser.length, d.bmax || 90);
       ser.forEach((s, k) => { const v = s.values[i] || 0, x = cx - gw2 * ser.length / 2 + gw2 * k + 4, y1 = Y(v);
-        g += `<g class="vz-col" data-i="${i}"><rect x="${x}" y="${y1}" width="${gw2 - 8}" height="${Tp + h - y1}" rx="8" fill="${s.c}"/></g><g class="vz-ctop" data-i="${i}">${T(x + (gw2 - 8) / 2, y1 - 10, v, { a: 'middle', fs: 24, fw: 900, c: s.c })}</g>`; });
+        g += `<g class="vz-col" data-i="${i}" data-k="${k}"><rect x="${x}" y="${y1}" width="${gw2 - 8}" height="${Tp + h - y1}" rx="8" fill="${s.c}"/></g><g class="vz-ctop" data-i="${i}" data-k="${k}">${T(x + (gw2 - 8) / 2, y1 - 10, '', { a: 'middle', fs: 24, fw: 900, c: s.c, at: `data-to="${v}"` })}</g>`; });
       g += T(cx, Tp + h + 30, lb, { a: 'middle', fs: d.fsx || 20, fw: 800, c: C.ink }); });
     if (!d.grouped) d.labels.forEach((lb, i) => { const cx = L + bw * i + bw / 2; let acc = 0;
       ser.forEach((s, k) => { const v = s.values[i] || 0; if (!v) return; const col = (s.colors && s.colors[i]) || s.c, y1 = Y(acc + v), hh = Y(acc) - y1;
@@ -364,9 +364,12 @@
     host.innerHTML = svg(W, H, g);
     const tl = gsap.timeline({ paused: true }), base = Tp + h;
     tl.from(host.querySelectorAll('svg > line, svg > text, svg > rect'), { opacity: 0, duration: .4 }, 0);
-    host.querySelectorAll('.vz-col rect').forEach(r => { const i = +r.parentNode.dataset.i; tl.from(r, { attr: { y: base, height: 0 }, duration: .7, ease: 'back.out(1.4)' }, .2 + i * (1.2 / n)); });
+    // agrupadas: entra primero la serie de referencia (mes anterior) y después la actual, barra por barra;
+    // así se ve la comparación. Las cifras de arriba cuentan desde 0 mientras sube su barra.
+    const at = el => d.grouped ? .25 + (+el.dataset.k || 0) * (.45 + .6 * Math.min(1, n / 6)) + +el.dataset.i * (.9 / n) : .2 + +el.dataset.i * (1.2 / n);
+    host.querySelectorAll('.vz-col rect').forEach(r => tl.from(r, { attr: { y: base, height: 0 }, duration: d.grouped ? .8 : .7, ease: 'back.out(1.3)' }, at(r.parentNode)));
     host.querySelectorAll('.vz-col text').forEach(t => tl.from(t, { opacity: 0, duration: .3 }, 1.4));
-    host.querySelectorAll('.vz-ctop').forEach(t => tl.from(t, { opacity: 0, y: 14, duration: .4 }, .5 + +t.dataset.i * (1.2 / n)));
+    host.querySelectorAll('.vz-ctop').forEach(t => { const a = at(t) + (d.grouped ? .15 : .3); tl.from(t, { opacity: 0, y: 16, duration: .45, ease: 'back.out(2)' }, a); const tx = t.querySelector('[data-to]'); if (tx) counter(tl, tx, +tx.dataset.to, 0, a, .8); });
     tl.from(host.querySelectorAll('.vz-avg'), { opacity: 0, duration: .6 }, 1.6);
     shine(tl, host, '.vz-col rect', 'y', 1.9);
     tl.from(host.querySelectorAll('.vz-cm'), { opacity: 0, y: -10, duration: .5, ease: 'back.out(3)' }, 1.8);
@@ -467,8 +470,11 @@
       if (live[id]) live[id].kill(); live[id] = tl;
       const play = () => { tl.pause(0); requestAnimationFrame(() => tl.play(0)); };
       if (!host._vzBound && window.DECK) { host._vzBound = 1;
-        DECK.on(slideId, 'enter', () => live[id] && (DECK.editing && DECK.editing() ? live[id].progress(1).pause() : (live[id].pause(0), requestAnimationFrame(() => live[id].play(0)))));
-        DECK.on(slideId, 'leave', () => live[id] && setTimeout(() => live[id].pause(0), 650));
+        DECK.on(slideId, 'enter', () => { if (!live[id]) return; if (DECK.editing && DECK.editing()) { live[id].progress(1).pause(); return; }
+          live[id].pause(0); if (host._dc) host._dc.kill();
+          // espera a que el cuadro del gráfico empiece a verse (su hora de entrada la marca editor.js en data-ent)
+          requestAnimationFrame(() => { const fr = host.closest('.free'), w = fr ? parseFloat(fr.dataset.ent || 0) + .2 : 0; host._dc = gsap.delayedCall(w, () => live[id] && live[id].play(0)); }); });
+        DECK.on(slideId, 'leave', () => { if (host._dc) host._dc.kill(); live[id] && setTimeout(() => live[id].pause(0), 650); });
         DECK.on(slideId, 'print', () => live[id] && live[id].progress(1).pause());
         DECK.on(slideId, 'edit', () => live[id] && live[id].progress(1).pause()); }
       if (sl && sl.classList.contains('active')) play(); else tl.pause(0);

@@ -510,10 +510,17 @@
     if (D.editing() || !window.gsap) return; const L = e => store.layout['free:' + e.dataset.fid] || {};
     const els = $$('.free', sl).filter(e => !e.classList.contains('el-off') && getComputedStyle(e).display !== 'none').sort((a, b) => Math.round((L(a).y || 0) / 80) - Math.round((L(b).y || 0) / 80) || (L(a).x || 0) - (L(b).x || 0));
     if (!els.length) return; salir(sl); const tl = sl._ftl = gsap.timeline({ delay: .62 });
-    els.forEach((e, i) => { const t = Math.min(i * .13, 1.6), img = e.classList.contains('fimg');
+    els.forEach((e, i) => { const t = Math.min(i * .13, 1.6), img = e.classList.contains('fimg'), box = e.classList.contains('fbox'), viz = e.classList.contains('fviz');
+      e.dataset.ent = (.62 + t).toFixed(2); // viz.js arranca el gráfico a esta hora, cuando su cuadro ya se ve
       // la posición del elemento está en «translate»: se anima con margin-top y opacidad (GSAP no toca translate) y el zoom va en el contenido
-      tl.fromTo(e, { opacity: 0, marginTop: img ? 0 : 48 }, { opacity: 1, marginTop: 0, duration: img ? 1 : .8, ease: 'power3.out', clearProps: 'opacity,marginTop' }, t);
-      const inn = e.firstElementChild; if (inn && !inn.matches('.fgrip,.frz,.frot')) tl.fromTo(inn, { scale: img ? 1.08 : .96 }, { scale: 1, duration: img ? 1.2 : .8, ease: 'power3.out', clearProps: 'transform' }, t);
+      tl.fromTo(e, { opacity: 0, marginTop: img || box || viz ? 0 : 40 }, { opacity: 1, marginTop: 0, duration: img ? 1 : viz ? .5 : .8, ease: 'power3.out', clearProps: 'opacity,marginTop' }, t);
+      const inn = e.firstElementChild; if (inn && !inn.matches('.fgrip,.frz,.frot')) {
+        // cuadros oscuros: se deslizan desde su lado de la lámina; gráficos: aparecen sin moverse (el gráfico se dibuja solo)
+        const derecha = (L(e).x || 0) + (L(e).w || 0) / 2 > 960;
+        if (box) tl.fromTo(inn, { x: derecha ? 70 : -70, scale: .97 }, { x: 0, scale: 1, duration: .9, ease: 'power3.out', clearProps: 'transform' }, t);
+        else tl.fromTo(inn, { scale: img ? 1.08 : viz ? 1 : .96 }, { scale: 1, duration: img ? 1.2 : .8, ease: 'power3.out', clearProps: 'transform' }, t);
+      }
+      if (box) { const kids = $$('.ftx > div > div, .ftx > div > b', e).slice(0, 12); if (kids.length) tl.fromTo(kids, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .3); }
       const rows = $$('tbody tr', e); if (rows.length) tl.fromTo(rows, { opacity: 0, x: -34 }, { opacity: 1, x: 0, duration: .5, stagger: .07, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .22);
       const parts = $$('.fc-badge,.fc-ico', e); if (parts.length) tl.fromTo(parts, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2.2)', clearProps: 'opacity,transform' }, t + .2);
       const txt = $$('.fc-title,.fc-meta,.fcd .fc-body,.fbox .ftx', e); if (txt.length) tl.fromTo(txt, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .25);
@@ -522,7 +529,7 @@
       const bar = $('.fcd', e); if (bar) tl.fromTo(bar, { '--fcw': '0%' }, { '--fcw': '100%', duration: .9, ease: 'power2.inOut' }, t + .1);
     });
   }
-  function salir(sl) { if (sl._ftl) { sl._ftl.kill(); sl._ftl = null; } $$('.free', sl).forEach(e => { gsap.set(e, { clearProps: 'opacity,marginTop' }); const inn = [...e.children].filter(c => !c.matches('.fgrip,.frz,.frot')), sub = $$('tbody tr,.fc-badge,.fc-ico,.fc-title,.fc-meta,.fc-body,.fbox .ftx,.fcd', e); if (inn.length || sub.length) gsap.set([...inn, ...sub], { clearProps: 'opacity,transform,--fcw' }); $$('.fc-num', e).forEach(n => { if (n._orig != null) { n.innerHTML = n._orig; n._orig = null; } }); }); }
+  function salir(sl) { if (sl._ftl) { sl._ftl.kill(); sl._ftl = null; } $$('.free', sl).forEach(e => { gsap.set(e, { clearProps: 'opacity,marginTop' }); const inn = [...e.children].filter(c => !c.matches('.fgrip,.frz,.frot')), sub = $$('tbody tr,.fc-badge,.fc-ico,.fc-title,.fc-meta,.fc-body,.fbox .ftx,.fcd,.ftx > div > div,.ftx > div > b', e); if (inn.length || sub.length) gsap.set([...inn, ...sub], { clearProps: 'opacity,transform,--fcw' }); $$('.fc-num', e).forEach(n => { if (n._orig != null) { n.innerHTML = n._orig; n._orig = null; } }); }); }
   D.slides.forEach(sl => { D.on(sl.id, 'enter', () => entrar(sl)); D.on(sl.id, 'edit', () => window.gsap && salir(sl)); D.on(sl.id, 'print', () => window.gsap && salir(sl)); D.on(sl.id, 'leave', () => setTimeout(() => window.gsap && !sl.classList.contains('active') && salir(sl), 950)); });
 
   /* ================= presentación nueva: plantilla limpia con indicaciones («Coloca el título aquí»…) ================= */
