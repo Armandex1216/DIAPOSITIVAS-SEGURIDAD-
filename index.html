@@ -79,7 +79,7 @@ h1 span{color:#c39531}
   <div class="nmodal" id="nmodal"></div>
   <div class="keys"><span><b>→</b>siguiente</span><span><b>←</b>anterior</span><span><b>F</b>pantalla completa</span><span><b>O</b>láminas</span><span><b>E</b>editar</span><span><b>M</b>mover</span><span><b>P</b>PDF</span></div>
 </main>
-<script src="data/catalogo.js?v=20261211a"></script>
+<script src="data/catalogo.js?v=20261214a"></script>
 <script src="data/nube.js?v=1" onerror="void 0"></script>
 <script>
 (function () {
@@ -128,7 +128,12 @@ h1 span{color:#c39531}
       $('#view').innerHTML = `<div class="grid">${fs.map(x => folder(x)).join('')}<button class="fd fd-new" data-newfolder="${uni.id}" title="Crear una carpeta para una reunión nueva en ${esc(cap(uni.nombre))}"><div class="plus">＋</div><div><h3>Nueva carpeta</h3><p>Para una reunión o presentación nueva</p></div></button></div>`;
     } else if (f) {
       $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span>${uCrumb(f)}<span>${esc(f.nombre)}</span>`; $('#ttl').innerHTML = esc(f.nombre) + ` <span>${esc(uName(f))}</span>` + (f.propia ? ` <button class="fd-edit" data-fedit="${esc(f.id)}" title="Renombrar o eliminar esta carpeta">✎ Carpeta</button>` : '');
-      $('#view').innerHTML = `<div class="decks">${newCard(f)}${itemsOf(f).map(deck).join('')}</div>`;
+      let barra = '';
+      if (f.plantilla === 'semanal') { // reunión de todos los lunes: el reporte de esta semana (el domingo ya se prepara el del lunes)
+        const d0 = new Date(); d0.setHours(12); d0.setDate(d0.getDate() + (d0.getDay() === 0 ? 1 : 1 - d0.getDay())); const lun = d0.toISOString().slice(0, 10);
+        const td = itemsOf(f).find(d => d.cloud && d.cloud.fecha === lun);
+        barra = td ? `<a class="hoy" href="${td.archivo}">▶ Abrir el reporte semanal de este lunes <b>${esc(fdate(lun))}</b></a>` : `<button class="hoy" data-new="${f.id}" data-fecha="${lun}">＋ Crear el reporte semanal del lunes <b>${esc(fdate(lun))}</b></button>`; }
+      $('#view').innerHTML = barra + `<div class="decks">${newCard(f)}${itemsOf(f).sort((a, b) => ((b.cloud || {}).fecha || '').localeCompare((a.cloud || {}).fecha || '')).map(deck).join('')}</div>`;
     } else if (q) {
       const fs = C.filter(x => x.nombre.toLowerCase().includes(q)), ds = C.flatMap(itemsOf).filter(d => (d.titulo + ' ' + d.fecha).toLowerCase().includes(q));
       $('#crumb').innerHTML = `<a href="#">Inicio</a><span>›</span><span>Búsqueda</span>`; $('#ttl').innerHTML = `Resultados para <span>“${esc(q)}”</span>`;
@@ -154,7 +159,7 @@ h1 span{color:#c39531}
   /* ---------- crear presentación ---------- */
   const nextDay = dow => { const d = new Date(); d.setHours(12); if (dow == null) return d.toISOString().slice(0, 10); if (dow === 'm') { d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); } const add = (dow - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); return d.toISOString().slice(0, 10); };
   const GUM_OCULTAS = ['g-estad', 'g-acuerdos', 'g-hall', 'g-abiertos', 'g-s-retraso', 'g-resumen', 'g-oto', 'g-insp'];
-  function openNew(folderId, importId) {
+  function openNew(folderId, importId, fechaIni) {
     const f = C.find(x => x.id === folderId) || C[0]; const m = $('#nmodal');
     m.innerHTML = `<form class="nbox"><h3>Nueva presentación</h3><p class="nsub">Carpeta: <b>${esc(uName(f))} › ${esc(f.nombre)}</b>${importId ? ' · con las estadísticas enviadas desde Safety HOC' : ''}</p>
       <label>Plantilla<select name="p">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${k === f.plantilla ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></label>
@@ -163,9 +168,9 @@ h1 span{color:#c39531}
       <label class="chk"><input type="checkbox" name="copy" checked> Copiar el contenido de la última presentación de esta carpeta (tablas, textos e imágenes) para solo actualizarla</label>
       <p class="nerr"></p><div class="nacts"><button type="button" data-x>Cancelar</button><button type="button" data-cero title="Una presentación sin contenido para diseñarla desde cero (se abre en modo edición)">＋ Vacía (desde cero)</button><button type="button" data-traer title="Con la plantilla elegida arriba (p. ej. Reunión GUM): su portada y fecha de siempre, y el contenido del PPT o de Claude con el encabezado, letras y animaciones de la plantilla">📥 Desde un PPT o de Claude</button><button class="ok">Crear y abrir</button></div></form>`;
     const base = pl => f.propia ? f.nombre.charAt(0) + f.nombre.slice(1).toLowerCase() : pl.titulo, fm = $('form', m), sync = () => { const pl = P[fm.p.value] || P.blanco; fm.fecha.value = fm.fecha.value || nextDay(pl.dia); fm.t.value = `${base(pl)} · ${fdate(fm.fecha.value)}`; };
-    fm.p.onchange = () => { fm.fecha.value = ''; sync(); }; fm.fecha.onchange = () => { const pl = P[fm.p.value] || P.blanco; fm.t.value = `${base(pl)} · ${fdate(fm.fecha.value)}`; }; sync();
+    if (fechaIni) { fm.fecha.value = fechaIni; fm.t.value = `${base(P[fm.p.value] || P.blanco)} · ${fdate(fechaIni)}`; } fm.p.onchange = () => { fm.fecha.value = ''; sync(); }; fm.fecha.onchange = () => { const pl = P[fm.p.value] || P.blanco; fm.t.value = `${base(pl)} · ${fdate(fm.fecha.value)}`; }; sync();
     const prev = itemsOf(f).find(d => d.cloud && d.deck === FORMATO[f.id]) || itemsOf(f).sort((a, b) => ((b.cloud || {}).fecha || '').localeCompare((a.cloud || {}).fecha || ''))[0]; if (prev && f.plantilla === 'diario') fm.copy.checked = false; if (!prev) { fm.copy.checked = false; fm.copy.closest('label').style.display = 'none'; }
-    const copyTxt = () => { const lab = fm.copy.closest('label'); lab.lastChild.textContent = fm.p.value === 'diario' ? ' Copiar los textos del último reporte diario (responsables, tabla de hallazgos, etc.). Las fotos no se copian: cada día se ponen las nuevas.' : fm.p.value === 'gum' ? ' Copiar los acuerdos y pedidos del CSST (y textos) de la última GUM para solo actualizarlos. La GUM empieza con portada, momento ambiental, índices por unidad, pedidos del CSST del mes, campaña del mes y cierre; los gráficos de Safety HOC se agregan después.' : prev && FORMATO[f.id] === prev.deck ? ` Usar el formato de la carpeta (⭐ «${prev.titulo}»): mismas láminas, títulos, tablas y diseño, para solo actualizarlo` : ' Copiar el formato y el contenido de la última presentación de esta carpeta (láminas, títulos, tablas, textos e imágenes) para solo actualizarla'; };
+    const copyTxt = () => { const lab = fm.copy.closest('label'); lab.lastChild.textContent = fm.p.value === 'semanal' ? ' Copiar los textos, tablas y gráficos del último reporte semanal para solo actualizarlos. Las fotos no se copian: cada semana se pegan las nuevas (Ctrl+V) y se acomodan donde quiera.' : fm.p.value === 'diario' ? ' Copiar los textos del último reporte diario (responsables, tabla de hallazgos, etc.). Las fotos no se copian: cada día se ponen las nuevas.' : fm.p.value === 'gum' ? ' Copiar los acuerdos y pedidos del CSST (y textos) de la última GUM para solo actualizarlos. La GUM empieza con portada, momento ambiental, índices por unidad, pedidos del CSST del mes, campaña del mes y cierre; los gráficos de Safety HOC se agregan después.' : prev && FORMATO[f.id] === prev.deck ? ` Usar el formato de la carpeta (⭐ «${prev.titulo}»): mismas láminas, títulos, tablas y diseño, para solo actualizarlo` : ' Copiar el formato y el contenido de la última presentación de esta carpeta (láminas, títulos, tablas, textos e imágenes) para solo actualizarla'; };
     const LIMPIAS = ['gum', 'riesgos-corp']; const defCopy = () => { fm.copy.checked = !LIMPIAS.includes(fm.p.value); };
     fm.p.addEventListener('change', copyTxt); fm.p.addEventListener('change', defCopy); copyTxt(); defCopy();
     // desde un PPT o de Claude: con la plantilla elegida (portada con su nombre y la fecha de la reunión de siempre)
@@ -200,6 +205,10 @@ h1 span{color:#c39531}
           data.hidden = Object.fromEntries(GUM_OCULTAS.map(k => [k, true]));
           ['g-idx-pal', 'g-idx-sel', 'g-pedidos', 'g-campana'].forEach(k => data.hidden[k] = false); // índices por unidad, acta y campaña del mes
         }
+        if (pl === 'semanal' && data) { // reporte semanal: se copian textos, tablas y gráficos de la semana anterior; las fotos (y sus leyendas) se pegan nuevas cada semana
+          const fuera = Object.entries(data.free || {}).filter(([k, v]) => v.t === 'img' || k.startsWith('cap-')).map(([k]) => k);
+          fuera.forEach(k => { delete data.free[k]; if (data.layout) delete data.layout['free:' + k]; });
+          data.images = Object.fromEntries(Object.entries(data.images || {}).filter(([k]) => !k.startsWith('free-'))); data.meta = {}; }
         if (pl === 'diario' && data) { data.images = {}; data.free = Object.fromEntries(Object.entries(data.free || {}).filter(([, v]) => v.t !== 'img')); data.meta = {}; } // el diario nuevo no arrastra las fotos del anterior
         if (data) await api('diapo_cambios', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ deck_id: id, data, updated_at: new Date().toISOString(), updated_by: src ? 'copia' : 'nueva' }) });
         abrir();
@@ -241,7 +250,7 @@ h1 span{color:#c39531}
   document.addEventListener('click', e => {
     const nf = e.target.closest('[data-newfolder]'); if (nf) { e.preventDefault(); folderForm(null, nf.dataset.newfolder); return; }
     const fe = e.target.closest('[data-fedit]'); if (fe) { e.preventDefault(); folderForm(C.find(x => x.id === fe.dataset.fedit)); return; }
-    const nb = e.target.closest('[data-new]'); if (nb) { e.preventDefault(); openNew(nb.dataset.new); return; }
+    const nb = e.target.closest('[data-new]'); if (nb) { e.preventDefault(); openNew(nb.dataset.new, null, nb.dataset.fecha); return; }
     const mb = e.target.closest('[data-menu]'); if (mb) { e.preventDefault(); menu(mb.dataset.menu, mb); return; }
     if (e.target.id === 'nmodal') e.target.classList.remove('on');
   });

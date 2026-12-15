@@ -218,7 +218,7 @@
     if (f.t === 'img') { D.initSlot($('.slot', el));
       // al poner una imagen, el cuadro toma su proporción (así no se recorta ni se estira)
       el.addEventListener('load', ev => { const im = ev.target; if (im.tagName !== 'IMG' || !im.naturalWidth) return; const L = store.layout['free:' + fid] || (store.layout['free:' + fid] = {}); let w = L.w || el.offsetWidth, h = Math.round(w * im.naturalHeight / im.naturalWidth); if (L.fit && L.h && h > L.h + 3) { const w2 = Math.round(L.h * im.naturalWidth / im.naturalHeight); L.x = Math.round((L.x || 0) + (w - w2) / 2); L.w = w = w2; h = L.h; D.applyLayout(el, L); D.persist(); } delete L.fit;
-        if (L.ar === im.currentSrc.slice(-40) || (window.DECK_OFFLINE && L.ar)) return; if (L.ar) { delete L.crop; delete L.fx; delete L.fy; delete L.str; } L.ar = im.currentSrc.slice(-40); if (D.imgLook) D.imgLook(el, L); /* imagen nueva: sin recorte ni volteo de la anterior */ if (Math.abs((L.h || el.offsetHeight) - h) > 3) { L.h = h; D.applyLayout(el, L); D.persist(); } }, true); }
+        const arK = (im.getAttribute('src') || im.currentSrc).slice(-40); /* la ruta tal cual: igual en cualquier dominio */ if (L.ar === arK || L.ar === im.currentSrc.slice(-40) || (window.DECK_OFFLINE && L.ar)) return; if (L.ar) { delete L.crop; delete L.fx; delete L.fy; delete L.str; } L.ar = arK; if (D.imgLook) D.imgLook(el, L); /* imagen nueva: sin recorte ni volteo de la anterior */ if (Math.abs((L.h || el.offsetHeight) - h) > 3) { L.h = h; D.applyLayout(el, L); D.persist(); } }, true); }
     if (f.t === 'viz' && window.VIZ) { const L = store.layout['free:' + fid] || {}; VIZ.mount(f.s, $('.vizbox', el), f.kind, Object.assign({}, f.def, { w: L.w || (f.def || {}).w, h: L.h || (f.def || {}).h })); }
     if (f.t === 'chart' && window.HC) { HC.bind(f.s, 'fc-' + fid, KINDS[f.kind] ? chartMake(f.kind) : HC.maker(f.kind), f.def); HC.colorable['fc-' + fid] = (HC.LABEL_KINDS || []).includes(f.kind) || (f.def && f.def.porBarra) ? 'label' : 'series'; }
     if (D.editing()) setEditable(el, true);
@@ -392,7 +392,9 @@
   D.addImage = (file, ev) => { if (!file) return; const sl = cur(); let W0 = 520, H0 = 360, x, y;
     const sc = sl.getBoundingClientRect().width / 1920, hint = sl.querySelector('.paste-hint');
     const n = Object.values(store.free).filter(f => f.s === sl.id && f.t === 'img').length;
-    if (ev && ev.type === 'drop') { const r = sl.getBoundingClientRect(); x = Math.round((ev.clientX - r.left) / sc - W0 / 2); y = Math.round((ev.clientY - r.top) / sc - H0 / 2); }
+    const inHint = hint && hint.offsetWidth && ev && ev.clientX != null && (() => { const r = hint.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; })();
+    if (ev && ev.clientX != null && ev.type !== 'drop' && !inHint) { const r = sl.getBoundingClientRect(); x = Math.round((ev.clientX - r.left) / sc - W0 / 2); y = Math.round((ev.clientY - r.top) / sc - H0 / 2); } // pegada con el mouse sobre la lámina: queda donde está el mouse
+    else if (ev && ev.type === 'drop') { const r = sl.getBoundingClientRect(); x = Math.round((ev.clientX - r.left) / sc - W0 / 2); y = Math.round((ev.clientY - r.top) / sc - H0 / 2); }
     else if (hint && hint.offsetWidth) { const r = hint.getBoundingClientRect(), s0 = sl.getBoundingClientRect(); const A = { x: (r.left - s0.left) / sc, y: (r.top - s0.top) / sc, w: r.width / sc, h: r.height / sc };
       W0 = Math.min(parseFloat(hint.dataset.w || 520), A.w); H0 = Math.min(Math.round(W0 * .72), A.h); const cols = Math.max(1, Math.floor((A.w + 24) / (W0 + 24)));
       const used = cols * (W0 + 24) - 24, i = n % (cols * 2), row = Math.floor(i / cols);

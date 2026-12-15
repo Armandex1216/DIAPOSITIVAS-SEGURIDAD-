@@ -11,7 +11,7 @@
 /* ---------- portada (formato del PPT: panel oscuro + franja dorada) ---------- */
 #rs-portada{background:#1a1917}
 #rs-portada .gold{position:absolute;right:640px;top:0;bottom:0;width:26px;background:linear-gradient(180deg,#e8c97f,#c39531 50%,#9a7422);z-index:1}
-#rs-portada .ph{position:absolute;right:0;top:0;bottom:0;width:640px;background:url(assets/img/semanal/2026-12-14/pal-bordelibre-b.jpg) 30% center/cover no-repeat}
+#rs-portada .ph{position:absolute;right:0;top:0;bottom:0;width:640px;background:linear-gradient(160deg,#2f2d29,#14130f)}
 #rs-portada .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(26,25,23,.55),transparent 30%),linear-gradient(0deg,rgba(18,16,12,.6),transparent 40%)}
 #rs-portada .ph p{position:absolute;left:60px;bottom:50px;margin:0;z-index:1;color:#fff;font-size:20px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 #rs-portada .logo{position:absolute;left:150px;top:110px;height:96px}
@@ -383,18 +383,18 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
 </style>
 <script src="data/nube.js?v=1" onerror="void 0"></script><script>if(window.NUBE&&NUBE.key)document.documentElement.classList.add("nube-cargando")</script>
 </head>
-<body data-deck="semanal-2026-12-14" data-transition="push">
+<body data-deck="semanal-2026-12-14" data-transition="push" data-fotos-libres>
 <div class="viewport"><div class="stage">
 
 <!-- 1 PORTADA -->
 <section class="slide dark" id="rs-portada" data-transition="zoom" data-title="Portada">
   <div class="gold" data-a="fade"></div>
-  <div class="ph" data-a="zoom" data-d=".2"><p>Relavera · 12 dic 2026</p></div>
+  <div class="ph" data-a="zoom" data-d=".2"></div>
   <img class="logo" src="assets/img/logo-hochschild-blanco.png" alt="Hochschild" data-a="down">
   <div class="ttl">
     <div class="kick" data-a="left">Reunión gerencia corporativa</div>
     <h1 data-a="up">Reporte semanal de seguridad <span>Pallancata – Selene</span></h1>
-    <div class="wk" data-a="left" data-d=".2"><i></i><p style="margin:0">Semana del 07 al 13 de diciembre de 2026</p></div>
+    <div class="wk" data-a="left" data-d=".2"><i></i><p style="margin:0" data-semana>Semana del 07 al 13 de diciembre de 2026</p></div>
   </div>
   <div class="chips" data-a="up" data-d=".35"><p>Reunión del lunes <b data-fecha>14/12/2026</b></p><p>U.M. Pallancata · Selene</p></div>
 </section>
@@ -407,7 +407,7 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
     <div class="card rs-tb" data-a="up" style="padding:0">
       <p class="rs-cap">Accidentes e incidentes</p>
       <table class="t">
-        <thead><tr><th>Indicador</th><th class="n">07 al 13 dic</th><th class="n">Acum. 2026</th></tr></thead>
+        <thead><tr><th>Indicador</th><th class="n" data-semana="corta">07 al 13 dic</th><th class="n">Acum. 2026</th></tr></thead>
         <tbody>
           <tr><td><i class="lv" style="background:#1a1917"></i>Accidente mortal</td><td class="n"><b>0</b></td><td class="n"><b>0</b></td></tr>
           <tr><td><i class="lv" style="background:#d23c3c"></i>Accidente con tiempo perdido</td><td class="n"><b>0</b></td><td class="n"><b>1</b></td></tr>
@@ -481,9 +481,7 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
         <div class="in"><span class="k">IG</span><h3>Inspección Gerencial</h3><div class="rs-nums"><div><span>Programadas</span><b class="rs-prog">9</b></div><div><span>Ejecutadas</span><b class="rs-ej">4</b></div><div><span>Avance</span><b class="rs-val" data-noedit>44 %</b></div></div></div></div>
     </div>
     <div class="rs-ophs">
-      <div class="card" data-a="right" data-d=".15"><div class="slot cover zoomable" data-slot="sem-lid-a" data-src="assets/img/semanal/2026-12-14/lid-inspeccion-comin.jpg"></div></div>
-      <div class="card" data-a="right" data-d=".3"><div class="slot cover zoomable" data-slot="sem-lid-b" data-src="assets/img/semanal/2026-12-14/lid-inspeccion-perforacion.jpg"></div></div>
-    </div>
+                </div>
   </div></div>
 </section>
 
@@ -495,17 +493,17 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
     <div class="rs-a" data-a="up" data-gap=".1">
       <div class="tx"><div class="hd"><b>Infraestructura</b><span>E.C. Smetal · Campamento Selene</span></div><div class="meta"><span class="pill rs-risk">8. Manipulación de materiales</span></div>
         <p>Continúa la excavación manual de zanja para instalar uñas de acero, y la habilitación y armado de fierro para losas de concreto en el <b>campamento Selene</b>. Se verificó el uso correcto de EPP, la delimitación del área de trabajo y los capuchones en las puntas de acero expuesto.</p></div>
-      <div class="phs"><div class="slot cover zoomable" data-slot="sem-sel2-a" data-src="assets/img/semanal/2026-12-14/sel-campamento-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-sel2-b" data-src="assets/img/semanal/2026-12-14/sel-campamento-b.jpg"></div></div>
+      
     </div>
     <div class="rs-a" data-a="up" data-gap=".1">
       <div class="tx"><div class="hd"><b>Mantenimiento Planta</b><span>E.C. Movitécnica</span></div><div class="meta"><span class="pill rs-risk">4. Caída de personas a diferente nivel</span></div>
         <p>Mantenimiento de <b>grúas estacionarias</b>, montaje e instalación de polipasto y fijación de ruedas trolley. Se verificó el bloqueo y etiquetado del personal, el correcto izaje de materiales y el uso correcto de sistemas anticaídas.</p></div>
-      <div class="phs"><div class="slot cover zoomable" data-slot="sem-sel3-a" data-src="assets/img/semanal/2026-12-14/sel-gruas-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-sel3-b" data-src="assets/img/semanal/2026-12-14/sel-gruas-b.jpg"></div></div>
+      
     </div>
     <div class="rs-a" data-a="up" data-gap=".1">
       <div class="tx"><div class="hd"><b>Mantenimiento Planta</b><span>E.C. Smetal · Molienda</span></div><div class="meta"><span class="pill rs-risk">4. Caída de personas a diferente nivel</span></div>
         <p>Habilitación, montaje y desmontaje de <b>tuberías metálicas de 2", 4" y 6"</b> en Molienda. Se verificó el bloqueo de todo el personal, el aseguramiento de tuberías con prensas de cadena y caballetes, el EPP específico para altura y trabajos en caliente, y la instalación y arriostre de andamios.</p></div>
-      <div class="phs"><div class="slot cover zoomable" data-slot="sem-sel4-a" data-src="assets/img/semanal/2026-12-14/sel-molienda-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-sel4-b" data-src="assets/img/semanal/2026-12-14/sel-molienda-b.jpg"></div></div>
+      
     </div>
   </div></div>
 </section>
@@ -519,19 +517,19 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
       <div class="tx"><div class="hd"><b>Cantera Yanaorco</b><span>E.C. Comin</span></div><div class="meta"><span class="pill rs-risk">7. Explosivos</span></div>
         <p>Se verifica el cumplimiento del protocolo de la <b>voladura N° 17</b> en la cantera Yanaorco: bloqueo de accesos, evacuación del personal y cumplimiento de los horarios de chispeo.</p>
         <p class="cm">✔ Se realizó la última voladura del proyecto.</p></div>
-      <div class="phs"><div class="slot cover zoomable" data-slot="sem-pal1-a" data-src="assets/img/semanal/2026-12-14/pal-yanaorco-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-pal1-b" data-src="assets/img/semanal/2026-12-14/pal-yanaorco-b.jpg"></div></div>
+      
     </div>
     <div class="rs-a" data-a="up" data-gap=".1">
       <div class="tx"><div class="hd"><b>Relavera N° 03</b><span>E.C. Comin · dique principal</span></div><div class="meta"><span class="pill rs-risk">4. Caída de personas a diferente nivel</span></div>
         <p>Relleno, compactación y perfilado de la <b>última capa del dique principal</b>. Seguimiento al distanciamiento entre equipos, chaleco salvavidas, comunicación con el vigía de plataforma, señalización del área y supervisión permanente.</p>
         <div class="rs-prog"><div class="bar"><i class="rs-fill"></i></div><b>Avance <span class="rs-pv">80</span> %</b></div></div>
-      <div class="phs"><div class="slot cover zoomable" data-slot="sem-pal2-a" data-src="assets/img/semanal/2026-12-14/pal-relavera03-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-pal2-b" data-src="assets/img/semanal/2026-12-14/pal-relavera03-b.jpg"></div></div>
+      
     </div>
     <div class="rs-a" data-a="up" data-gap=".1">
       <div class="tx"><div class="hd"><b>Proyecto Condorillo</b><span>Perforación diamantina · COS26-002</span></div><div class="meta"><span class="pill rs-risk">8. Manipulación de materiales</span></div>
         <p>Inspección y validación del <b>acta de arranque de la segunda plataforma</b>.</p>
         <div class="rs-prog"><div class="bar"><i class="rs-fill"></i></div><b><span class="rs-m">96.70</span> m de <span class="rs-mt">300</span> m programados</b></div></div>
-      <div class="phs"><div class="slot cover zoomable" data-slot="sem-pal3-a" data-src="assets/img/semanal/2026-12-14/pal-condorillo-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-pal3-b" data-src="assets/img/semanal/2026-12-14/pal-condorillo-b.jpg"></div></div>
+      
     </div>
   </div></div>
 </section>
@@ -554,10 +552,7 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
       </div>
     </div>
     <div class="rs-rb-g">
-      <div class="card big1" data-a="zoom" data-d=".1"><div class="slot cover fit zoomable" data-slot="sem-rb-a2" data-src="assets/img/semanal/2026-12-14/rb04-excavacion.jpg"></div></div>
-      <div class="card" data-a="zoom" data-d=".2"><div class="slot cover fit zoomable" data-slot="sem-rb-b2" data-src="assets/img/semanal/2026-12-14/rb04-delimitacion.jpg"></div></div>
-      <div class="card" data-a="zoom" data-d=".3"><div class="slot cover zoomable" data-slot="sem-rb-c2" data-src="assets/img/semanal/2026-12-14/rb04-sobreexcavacion.jpg"></div></div>
-    </div>
+                      </div>
   </div></div>
 </section>
 
@@ -571,7 +566,7 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
       <div class="aw" data-a="left" data-d=".15"><i data-noedit>🏅</i><div><p class="tg">Premio 1</p><h3>Premiación OTO</h3></div></div>
       <div class="aw" data-a="left" data-d=".25"><i data-noedit>🏆</i><div><p class="tg">Premio 2</p><h3>Premiación a la persona con mayor cantidad de reportes</h3></div></div>
     </div>
-    <div class="rs-rec-ph"><div class="slot cover zoomable" data-slot="sem-oto-g" data-src="assets/img/semanal/2026-12-14/oto-premiacion-grupo.jpg"></div><div class="slot cover zoomable" data-slot="sem-oto-a" data-src="assets/img/semanal/2026-12-14/oto-premiacion-a.jpg"></div><div class="slot cover zoomable" data-slot="sem-oto-b" data-src="assets/img/semanal/2026-12-14/oto-premiacion-b.jpg"></div></div>
+    <div class="rs-rec-ph"></div>
   </div></div>
 </section>
 
@@ -582,15 +577,11 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
   <div class="body" style="top:212px;bottom:40px;left:80px;right:80px"><div class="rs-mini">
     <div class="card rs-mini-l" data-a="left">
       <div class="rs-rec-h"><div class="cal" data-noedit><span>DIC</span><b>11</b><em>viernes</em></div><div><p class="tg">Campaña de fin de año</p><h3>En todas las áreas</h3><p class="tx">CIA y empresas contratistas.</p></div></div>
-      <div class="rs-fly"><div class="slot cover zoomable" data-slot="sem-mini-fly" data-src="assets/img/semanal/2026-12-14/minijornada-flyer.jpg"></div></div>
+      
     </div>
     <div class="rs-mini-r">
-      <div class="card rs-pano" data-a="down" data-d=".1"><div class="slot cover zoomable" data-slot="sem-mini-pano" data-src="assets/img/semanal/2026-12-14/mini-panoramica.jpg"></div><p class="rs-cap3">Minijornada de seguridad con todo el personal: campaña «¡En esta Navidad, elige volver!»</p></div>
-      <div class="rs-mini-g">
-        <div class="card mbig" data-a="zoom" data-d=".15"><div class="slot cover zoomable" data-slot="sem-mini-1" data-src="assets/img/semanal/2026-12-14/mini-1.jpg"></div><p class="rs-cap3">Cada semana se difunden videos de autocuidado y se revisan en la minijornada de los viernes</p></div>
-        <div class="card" data-a="zoom" data-d=".2"><div class="slot cover zoomable" data-slot="sem-mini-4" data-src="assets/img/semanal/2026-12-14/mini-4.jpg"></div></div>
-        <div class="card" data-a="zoom" data-d=".25"><div class="slot cover zoomable" data-slot="sem-mini-5" data-src="assets/img/semanal/2026-12-14/mini-5.jpg"></div></div>
-      </div>
+            <div class="rs-mini-g">
+                              </div>
     </div>
   </div></div>
 </section>
@@ -599,14 +590,14 @@ table.t.rs-pa td.mu{color:var(--muted);font-weight:700;font-style:italic}
 <script src="assets/lib/gsap.min.js"></script>
 <script src="assets/lib/chart.umd.min.js"></script>
 <script src="assets/lib/chartjs-plugin-datalabels.min.js"></script>
-<script src="assets/js/deck.js?v=20261212c"></script>
+<script src="assets/js/deck.js?v=20261214a"></script>
 <script src="assets/lib/supabase.min.js?v=2.119"></script>
 <script src="assets/js/cloud.js?v=20261212c"></script>
 <script src="assets/js/charts.js?v=20261207a"></script>
-<script src="assets/js/tpl.js?v=20261117e"></script>
+<script src="assets/js/tpl.js?v=20261214a"></script>
 <script src="assets/js/viz.js?v=20261208a"></script>
-<script src="assets/js/editor.js?v=20261212c"></script>
-<script src="assets/js/editor-pro.js?v=20261212c"></script><script src="assets/js/editor-img.js?v=20261212c"></script>
+<script src="assets/js/editor.js?v=20261214a"></script>
+<script src="assets/js/editor-pro.js?v=20261212c"></script><script src="assets/js/editor-img.js?v=20261214a"></script>
 <script>
 /* Reporte semanal: gráficos con datos editables («✎ Datos del gráfico») y avances que leen lo escrito en la lámina */
 (function () {

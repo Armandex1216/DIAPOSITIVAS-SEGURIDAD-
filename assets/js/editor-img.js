@@ -164,7 +164,7 @@
     <label class="rg" title="Saturación (color)">🎨<input type="range" data-x="s" min="0" max="200" step="1"></label>
     <button data-i="g" title="Blanco y negro">B/N</button>
     <span class="sep"></span>
-    <label class="rg" title="Esquinas redondeadas">▢<input type="range" data-x="rad" min="0" max="160" step="1"></label>
+    <label class="rg" title="Esquinas redondeadas (al máximo: círculo)">▢<input type="range" data-x="rad" min="0" max="540" step="1"></label>
     <button data-i="sh" title="Sombra">▣ Sombra</button>
     <select data-x="bw" title="Borde de la foto"><option value="0">Sin borde</option><option value="4">Borde fino</option><option value="8">Borde medio</option><option value="14">Borde grueso</option></select>
     <span class="fp-c" title="Color del borde">■<input type="color" data-x="bc"></span>
@@ -172,6 +172,7 @@
     <button data-i="arr" title="Acomodar todas las fotos de esta lámina en fila, del mismo alto">⊞ Ordenar fotos</button>
     <button data-i="bg" title="La foto ocupa toda la lámina, detrás de lo demás">⛶ Fondo</button>
     <button data-i="rep" title="Cambiar por otra foto">🔄 Cambiar</button>
+    <select data-mv title="Llevar esta foto a otra lámina (queda en el mismo lugar)"><option value="">↪ Llevar a lámina…</option></select>
     <button data-i="fx0" title="Quitar los ajustes de color, esquinas, sombra y borde">✕ Ajustes</button>
     <div class="fp-hint">Recortar: asas blancas de los lados · Encuadre: doble clic en la foto · Esquina dorada: tamaño (Shift = estirar) · ⟳ arriba: girar libre</div>`;
   fp.appendChild(bar);
@@ -191,7 +192,10 @@
   document.addEventListener('pointerup', () => setTimeout(paintBar, 0), true);
   bar.addEventListener('mousedown', e => { if (!e.target.closest('select,input,label')) e.preventDefault(); });
   const setX = (el, patch) => { const L = lay(el.dataset.fid); L.ix = Object.assign({}, L.ix, patch); Object.keys(L.ix).forEach(k => { if (L.ix[k] == null || L.ix[k] === '') delete L.ix[k]; }); if (!Object.keys(L.ix).length) delete L.ix; look(el, L); saveSoon(); };
-  bar.addEventListener('input', e => { const el = cur(); if (!el) return; const t = e.target;
+  bar.addEventListener('focusin', e => { const sel = e.target.closest('[data-mv]'); if (!sel) return; const el = cur(); const here = el && el.closest('.slide');
+    sel.innerHTML = '<option value="">↪ Llevar a lámina…</option>' + D.slides.map((x, i) => x === here ? '' : `<option value="${x.id}">${i + 1} · ${(x.dataset.title || x.id).replace(/</g, '&lt;').slice(0, 44)}</option>`).join(''); });
+  bar.addEventListener('change', e => { const sel = e.target.closest('[data-mv]'); if (!sel || !sel.value) return; const el = cur(); if (!el) return; moverA(el.dataset.fid, sel.value); sel.value = ''; });
+  bar.addEventListener('input', e => { const el = cur(); if (!el) return; const t = e.target; if (t.dataset.mv != null) return;
     if (t.dataset.z != null) { const L = lay(el.dataset.fid); zoomBy(el, +t.value / zoomOf(L)); return; }
     const k = t.dataset.x; if (!k) return; let v = k === 'bc' ? t.value : +t.value;
     if ((k === 'b' || k === 'c' || k === 's') && v === 100) v = null; if (k === 'rad' && v === 18) v = null; if (k === 'bw' && !v) v = null;
@@ -235,5 +239,50 @@
       y += hRow + gap; });
     D.persist(); D.fire && D.fire(sl, 'edited'); D.toast('Fotos ordenadas · Ctrl+Z para deshacer', 2600);
   }
-  D.imgTools = { look, ordenar, panOn, panOff };
+  /* ---------- llevar un elemento libre a otra lámina ---------- */
+  function moverA(fid, sid) { const f = store.free[fid], dst = document.getElementById(sid); if (!f || !dst) return; const old = elOf(fid); if (old) old.remove(); f.s = sid;
+    D.editor.renderFree(fid); D.persist(); const i = D.slides.indexOf(dst); if (i >= 0) D.go(i); setTimeout(() => D.editor.selectFree(fid), 400); D.toast('Foto llevada a la lámina ' + (i + 1) + ' · Ctrl+Z para deshacer', 2600); }
+
+  /* ---------- ⇱ Soltar foto: la foto de una casilla fija pasa a ser libre (misma posición y encuadre) ---------- */
+  D.slotToFree = (slot, key) => {
+    const sl = slot.closest('.slide'), im = slot.querySelector('img'); if (!sl || !im) return; const src = slot.dataset.ref || store.images[key] || slot.dataset.src || im.getAttribute('src'); if (!src) { D.toast('La casilla no tiene foto'); return; }
+    const sr = sl.getBoundingClientRect(), k = sr.width / 1920, r = slot.getBoundingClientRect(), b = { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
+    const cs = getComputedStyle(im), nw = im.naturalWidth || b.w, nh = im.naturalHeight || b.h, L = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), ar: (im.getAttribute('src') || '').slice(-40) };
+    if (cs.objectFit === 'contain') { const q = Math.min(b.w / nw, b.h / nh), iw = nw * q, ih = nh * q; L.x = Math.round(b.x + (b.w - iw) / 2); L.y = Math.round(b.y + (b.h - ih) / 2); L.w = Math.round(iw); L.h = Math.round(ih); }
+    else { const [px, py] = (cs.objectPosition || '50% 50%').split(' ').map(v => v.endsWith('%') ? parseFloat(v) / 100 : .5), q = Math.max(b.w / nw, b.h / nh), iw = nw * q, ih = nh * q, ox = iw - b.w, oy = ih - b.h;
+      const c = { l: r4(ox * px / iw), r: r4(ox * (1 - px) / iw), t: r4(oy * py / ih), b: r4(oy * (1 - py) / ih) }; if (c.l + c.r + c.t + c.b > .002) L.crop = c; }
+    const rv = getComputedStyle(slot).borderTopLeftRadius || '0', rad = rv.endsWith('%') ? parseFloat(rv) / 100 * Math.min(b.w, b.h) : parseFloat(rv) || 0; /* círculos (50 %) siguen redondos */ if (Math.round(rad) !== 18) L.ix = { rad: Math.round(rad) };
+    L.z = Math.max(1, ...Object.entries(store.free).filter(([, f]) => f.s === sl.id).map(([id]) => ((store.layout['free:' + id] || {}).z || 1))) + 1;
+    const fid = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    store.free[fid] = { s: sl.id, t: 'img' }; store.images['free-' + fid] = src; store.layout['free:' + fid] = L;
+    store.images[key] = ''; store.hidden['slot:' + key] = 1; im.removeAttribute('src'); delete slot.dataset.ref; slot.classList.remove('has'); slot.classList.add('slot-off');
+    D.editor.renderFree(fid); D.persist(); setTimeout(() => D.editor.selectFree(fid), 60);
+    D.toast('Foto suelta: arrástrela a donde quiera, cambie el tamaño con la esquina dorada o recórtela. «↺ Mostrar casilla» devuelve la casilla vacía', 4200);
+  };
+
+  /* ---------- texto: interlineado, espaciado entre letras, sombra y MAYÚSCULAS (barra de formato) ---------- */
+  const rt = document.querySelector('.rt-bar');
+  if (rt) {
+    let root = null, rng = null;
+    document.addEventListener('selectionchange', () => { const s = getSelection(); if (!s.rangeCount) return; const n = s.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement), r0 = el && el.closest && el.closest('[contenteditable="true"]'); if (r0 && !r0.closest('.rt-bar,.fprops')) { root = r0; rng = s.getRangeAt(0).cloneRange(); } });
+    const BL = 'p,div,li,h1,h2,h3,h4,h5,h6,blockquote';
+    const blocks = () => { if (!root || !root.isConnected) return []; let k = [...root.querySelectorAll(BL)].filter(b => !b.querySelector(BL) && !b.closest('[data-noedit]'));
+      if (rng && !rng.collapsed) { const k2 = k.filter(b => rng.intersectsNode(b)); if (k2.length) k = k2; }
+      if (!k.length) { const w = document.createElement('div'); while (root.firstChild) w.appendChild(root.firstChild); root.appendChild(w); k = [w]; } return k; };
+    const apply = (prop, val) => { const k = blocks(); if (!k.length) { D.toast('Haga clic dentro del texto que quiere cambiar'); return; } k.forEach(b => { b.style[prop] = val; }); root.dispatchEvent(new Event('input', { bubbles: true })); };
+    const g = document.createElement('span'); g.className = 'rt-x'; g.setAttribute('data-noedit', '');
+    g.innerHTML = `<span class="sep"></span>
+      <select data-x="lineHeight" title="Interlineado (espacio entre renglones)"><option value="">↕ Interlineado</option><option value="1">1,0 · junto</option><option value="1.15">1,15</option><option value="1.3">1,3</option><option value="1.5">1,5</option><option value="1.8">1,8</option><option value="2.2">2,2 · amplio</option></select>
+      <select data-x="letterSpacing" title="Espaciado entre letras"><option value="">↔ Espaciado</option><option value="-0.03em">Junto</option><option value="normal">Normal</option><option value="0.04em">Algo separado</option><option value="0.1em">Separado</option><option value="0.22em">Muy separado</option></select>
+      <button data-x="shadow" title="Sombra del texto (resalta sobre fotos)">S̲ Sombra</button>
+      <button data-x="upper" title="MAYÚSCULAS / normal">Aa</button>`;
+    rt.appendChild(g);
+    g.addEventListener('mousedown', e => { if (!e.target.closest('select')) e.preventDefault(); });
+    g.addEventListener('change', e => { const t = e.target.closest('select[data-x]'); if (!t || !t.value) return; apply(t.dataset.x, t.value); t.value = ''; });
+    g.addEventListener('click', e => { const b = e.target.closest('button[data-x]'); if (!b) return; const k = blocks(); if (!k.length) return;
+      if (b.dataset.x === 'shadow') { const on = !k[0].style.textShadow; k.forEach(x => x.style.textShadow = on ? '0 3px 14px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.4)' : ''); }
+      if (b.dataset.x === 'upper') { const on = k[0].style.textTransform !== 'uppercase'; k.forEach(x => x.style.textTransform = on ? 'uppercase' : ''); }
+      root.dispatchEvent(new Event('input', { bubbles: true })); });
+  }
+  D.imgTools = { look, ordenar, panOn, panOff, moverA };
 })();

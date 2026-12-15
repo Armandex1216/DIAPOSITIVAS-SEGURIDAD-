@@ -31,9 +31,8 @@ window.CATALOGO = [
   { id: 'gum-corta', nombre: 'GUM CORTA · VIERNES (adicional)', plantilla: 'blanco', portada: '', items: [] },
   { id: 'gerencia-co', nombre: 'REUNIÓN GERENCIA CORPORATIVA', plantilla: 'gerencia', portada: 'assets/img/portada.jpg', items: [] },
   // reporte semanal (lunes): semana de lunes a domingo según el formato «Reporte semanal Pallancata – Selene» (Excel)
-  { id: 'reporte-semanal', nombre: 'REPORTE SEMANAL', plantilla: 'semanal', portada: 'assets/img/semanal/2026-12-14/pal-bordelibre-b.jpg', items: [
-    { titulo: 'Reporte semanal · 07 al 13 de diciembre', fecha: 'Lunes 14/12/2026', archivo: 'reporte-semanal.html', deck: 'semanal-2026-12-14', laminas: 7, portada: 'assets/img/semanal/2026-12-14/pal-bordelibre-b.jpg' }
-  ] },
+  // las presentaciones de cada lunes están en la nube (diapo_decks, carpeta reporte-semanal); la del 14/12/2026 es semanal-2026-12-14
+  { id: 'reporte-semanal', nombre: 'REPORTE SEMANAL', plantilla: 'semanal', portada: 'assets/img/semanal/2026-12-14/pal-bordelibre-b.jpg', items: [] },
   { id: 'riesgos-cor', nombre: 'RIESGOS CRÍTICOS CORPORATIVOS', plantilla: 'riesgos-corp', portada: 'assets/img/portada.jpg', items: [] },
   { id: 'mensaje', nombre: 'MENSAJE DE SEGURIDAD', plantilla: 'blanco', portada: '', items: [] },
   { id: 'certificados', nombre: 'Certificados', plantilla: 'blanco', portada: '', items: [] },
