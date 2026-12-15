@@ -388,13 +388,16 @@
       g += `<g class="vz-hv" data-i="${i}">${T(x + 12, cy + 1, '', { db: 'middle', fs: d.fsv || 24, fw: 900, c: (d.valC && d.valC[i]) || C.ink, at: `data-to="${tots[i]}" data-dec="${d.dec || 0}"` })}${d.suf ? T(x + 12 + String(Math.round(tots[i])).length * 15 + 4, cy + 1, d.suf, { db: 'middle', fs: 18, fw: 800, c: C.mute }) : ''}${d.notes && d.notes[i] ? T(x + 12 + String(Math.round(tots[i])).length * 15 + (d.suf ? 30 : 6), cy + 1, d.notes[i], { db: 'middle', fs: 16, fw: 700, c: C.mute }) : ''}</g>`; });
     host.innerHTML = svg(W, H, g);
     const tl = gsap.timeline({ paused: true });
-    tl.from(host.querySelectorAll('svg > text, svg > rect'), { opacity: 0, duration: .4 }, 0);
-    host.querySelectorAll('.vz-hb rect').forEach((r, k) => { const i = +r.parentNode.dataset.i; tl.from(r, { attr: { width: 0 }, duration: .7, ease: 'power3.out' }, .25 + i * .1 + k * .02); });
+    // cada fila entra por turno: primero el nombre desde la izquierda, luego la barra crece y la cifra la acompaña contando
+    const lbs = [...host.querySelectorAll('svg > text')]; tl.from(host.querySelectorAll('svg > rect'), { opacity: 0, duration: .4 }, 0);
+    lbs.forEach((t, i) => tl.from(t, { opacity: 0, x: -24, duration: .45, ease: 'power3.out' }, .15 + i * .14));
+    host.querySelectorAll('.vz-hb rect').forEach((r, k) => { const i = +r.parentNode.dataset.i; tl.from(r, { attr: { width: 0 }, duration: 1, ease: 'power4.out' }, .3 + i * .14 + k * .03); });
     tl.from(host.querySelectorAll('.vz-hb text'), { opacity: 0, duration: .3 }, 1.1);
-    tl.from(host.querySelectorAll('.vz-hv'), { opacity: 0, x: -10, duration: .4, stagger: .08 }, .6);
+    host.querySelectorAll('.vz-hv').forEach(v => { const i = +v.dataset.i, w = [...host.querySelectorAll(`.vz-hb[data-i="${i}"] rect`)].reduce((a, r) => a + +r.getAttribute('width'), 0);
+      tl.from(v, { opacity: 0, x: -w, duration: 1, ease: 'power4.out' }, .3 + i * .14); }); // la cifra viaja pegada a la punta de su barra
     shine(tl, host, '.vz-hb rect', 'x', 1.5);
     if (d.hot != null) host.querySelectorAll(`.vz-hb[data-i="${d.hot}"] rect`).forEach(r => r.classList.add('vz-pulse'));
-    counters(tl, host, .6, .08);
+    counters(tl, host, .35, .14);
     return tl;
   };
   /* ---------- dona con leyenda ---------- */
