@@ -61,23 +61,24 @@
     const nr = document.createRange(); nr.selectNodeContents(sp); s.removeAllRanges(); s.addRange(nr); keepSel(); changed();
   }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'b' || e.key === 'B') && D.editing() && activeEd()) { e.preventDefault(); e.stopImmediatePropagation(); lastEd = activeEd(); keepSel(); toggleBold(); } }, true);
+  // tamaño solo del texto elegido: se envuelve lo elegido en un <span> con su tamaño (sin execCommand, que desordenaba el texto)
+  function sizeSel(fn) { restoreSel(); const s = getSelection(); if (!s.rangeCount || s.isCollapsed || !lastEd) return false; const r = s.getRangeAt(0); if (!lastEd.contains(r.commonAncestorContainer)) return false;
+    const n0 = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement; const cur = parseFloat(getComputedStyle(n0).fontSize) || 30;
+    const px = Math.max(8, Math.min(400, Math.round(fn(cur)))); const frag = r.extractContents(); frag.querySelectorAll && frag.querySelectorAll('[style]').forEach(x => { x.style.fontSize = ''; if (!x.getAttribute('style')) x.removeAttribute('style'); });
+    const sp = document.createElement('span'); sp.style.fontSize = px + 'px'; sp.appendChild(frag); r.insertNode(sp);
+    lastEd.querySelectorAll('span:empty').forEach(x => x.remove()); const nr = document.createRange(); nr.selectNodeContents(sp); s.removeAllRanges(); s.addRange(nr); keepSel(); changed(); showSize(); return true; }
   function fontPx(px) { // tamaño exacto en píxeles para el texto seleccionado (o todo el cuadro si no hay selección)
     px = Math.max(8, Math.min(400, Math.round(+px || 0))); if (!px) return;
-    restoreSel(); const s = getSelection();
-    if (!s.rangeCount || s.isCollapsed) { const fr = lastEd && lastEd.closest('.free'); if (fr && D.editor && D.editor.setStyle) { D.editor.setStyle(fr.dataset.fid, { fs: px }); return; } if (lastEd) { lastEd.style.fontSize = px + 'px'; changed(); } return; }
-    document.execCommand('styleWithCSS', false, false); document.execCommand('fontSize', false, '7'); document.execCommand('styleWithCSS', false, true);
-    $$('font[size="7"]', lastEd).forEach(f => { const sp = document.createElement('span'); sp.style.fontSize = px + 'px'; while (f.firstChild) sp.appendChild(f.firstChild); f.replaceWith(sp); });
-    changed(); showSize();
+    if (sizeSel(() => px)) return;
+    const fr = lastEd && lastEd.closest('.free'); if (fr && D.editor && D.editor.setStyle) { D.editor.setStyle(fr.dataset.fid, { fs: px }); return; } if (lastEd) { lastEd.style.fontSize = px + 'px'; changed(); }
   }
   function showSize() { const inp = $('[data-c=px]', bar); if (!inp || document.activeElement === inp) return; const s = getSelection(); const n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement); if (n && lastEd && lastEd.contains(n)) inp.value = Math.round(parseFloat(getComputedStyle(n).fontSize)); }
-  function fontSize(mult, rel) {
-    restoreSel(); const s = getSelection(); if (!s.rangeCount || s.isCollapsed) { D.toast('Seleccione el texto que quiere cambiar'); return; }
-    document.execCommand('styleWithCSS', false, false); document.execCommand('fontSize', false, '7'); document.execCommand('styleWithCSS', false, true);
-    $$('font[size="7"]', lastEd).forEach(f => { const sp = document.createElement('span'); let m = mult;
-      if (rel) { const cs = parseFloat(getComputedStyle(f.parentElement).fontSize) / parseFloat(getComputedStyle(lastEd).fontSize) || 1; m = Math.max(.4, Math.min(4, cs * rel)); }
-      sp.style.fontSize = m + 'em'; while (f.firstChild) sp.appendChild(f.firstChild); f.replaceWith(sp); });
-    changed();
-  }
+  function fontSize(mult, rel) { if (!sizeSel(c => c * (rel || 1))) D.toast('Seleccione con el mouse el texto que quiere cambiar'); }
+  // ¿hay texto elegido con el mouse dentro de este cuadro? (entonces tamaño y color se aplican solo a lo elegido, no a todo el cuadro)
+  const selIn = el => { if (!el) return false; const s = getSelection();
+    if (s.rangeCount && !s.isCollapsed && el.contains(s.anchorNode) && el.contains(s.focusNode)) { lastEd = activeEd() || lastEd; keepSel(); return true; }
+    const ae = document.activeElement; return !!(savedRange && !savedRange.collapsed && el.contains(savedRange.commonAncestorContainer) && ae && ae.matches && ae.matches('input,select')); };
+  D.rt = { selIn, px: v => fontPx(v), rel: f => fontSize(0, f), color: c => exec('foreColor', c), hilite: c => exec('hiliteColor', c) };
   bar.addEventListener('mousedown', e => { if (!e.target.closest('select,input,label')) e.preventDefault(); });
   bar.addEventListener('keydown', e => { if (e.target.dataset.c === 'px' && e.key === 'Enter') { e.preventDefault(); fontPx(e.target.value); } });
   bar.addEventListener('click', e => {
@@ -333,6 +334,7 @@
   fprops.addEventListener('mousedown', e => { if (!e.target.closest('select,input,label')) e.preventDefault(); });
   fprops.addEventListener('click', e => {
     const b = e.target.closest('[data-a]'); if (!b || !selF) return; const a = b.dataset.a, f = fOf(selF), st = f.st || {};
+    if ((a === 'fs-' || a === 'fs+') && selIn($(`.free[data-fid="${selF}"]`))) { fontSize(0, a === 'fs+' ? 1.18 : .85); return; }
     if (a === 'fs-' || a === 'fs+') { const cur = +$('[data-p=fs]', fprops).value || 32; setStyle(selF, { fs: Math.max(8, Math.round(cur * (a === 'fs+' ? 1.12 : 1 / 1.12))) }); }
     else if (a === 'bold') { const el = $(`.free[data-fid="${selF}"]`), tx = el && ($('.ftx', el) || $('table', el)); const on = !(st.bold || (tx && parseInt(getComputedStyle(tx).fontWeight, 10) >= 600 && st.bold !== false));
       if (!on && tx) { stripBold(tx); if (f.html != null) f.html = f.t === 'table' ? tx.innerHTML : tx.innerHTML; } setStyle(selF, { bold: on }); }
@@ -344,7 +346,8 @@
     else if (a === 'dup') duplicateFree(selF);
     else if (a === 'del') { const id = selF; selectFree(null); D.onFreeDelete(id); }
   });
-  fprops.addEventListener('input', e => { const t = e.target, k = t.dataset.p; if (!k || !selF) return; if (k === 'fs' && !t.value) return; setStyle(selF, { [k]: ['fs', 'bw', 'op'].includes(k) ? +t.value : t.value }); });
+  fprops.addEventListener('change', e => { const t = e.target, k = t.dataset.p; if (k === 'fs' && t.value && selF && selIn($(`.free[data-fid="${selF}"]`))) fontPx(t.value); });
+  fprops.addEventListener('input', e => { const t = e.target, k = t.dataset.p; if (!k || !selF) return; if (['fs', 'color', 'bg'].includes(k) && selIn($(`.free[data-fid="${selF}"]`))) { if (k === 'color') exec('foreColor', t.value); if (k === 'bg') exec('hiliteColor', t.value); return; } if (k === 'fs' && !t.value) return; setStyle(selF, { [k]: ['fs', 'bw', 'op'].includes(k) ? +t.value : t.value }); });
   // seleccionar con un clic (modo edición); clic fuera para soltar
   document.addEventListener('pointerdown', e => {
     if (!D.editing() || (D.moving && D.moving())) return;
@@ -522,7 +525,7 @@
         if (box) tl.fromTo(inn, { x: derecha ? 70 : -70, scale: .97 }, { x: 0, scale: 1, duration: .9, ease: 'power3.out', clearProps: 'transform' }, t);
         else tl.fromTo(inn, { scale: img ? 1.08 : viz ? 1 : .96 }, { scale: 1, duration: img ? 1.2 : .8, ease: 'power3.out', clearProps: 'transform' }, t);
       }
-      if (box) { const kids = $$('.ftx > div > div, .ftx > div > b', e).slice(0, 12); if (kids.length) tl.fromTo(kids, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .3); }
+      if (box) { const kids = $$('.ftx > div > div, .ftx > div > b', e).filter(k => getComputedStyle(k).display !== 'inline').slice(0, 12); /* un texto en línea (negrita) movido con GSAP se cambiaba de lugar */ if (kids.length) tl.fromTo(kids, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .3); }
       const rows = $$('tbody tr', e); if (rows.length) tl.fromTo(rows, { opacity: 0, x: -34 }, { opacity: 1, x: 0, duration: .5, stagger: .07, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .22);
       const parts = $$('.fc-badge,.fc-ico', e); if (parts.length) tl.fromTo(parts, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2.2)', clearProps: 'opacity,transform' }, t + .2);
       const txt = $$('.fc-title,.fc-meta,.fcd .fc-body,.fbox .ftx', e); if (txt.length) tl.fromTo(txt, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .25);
@@ -531,7 +534,7 @@
       const bar = $('.fcd', e); if (bar) tl.fromTo(bar, { '--fcw': '0%' }, { '--fcw': '100%', duration: .9, ease: 'power2.inOut' }, t + .1);
     });
   }
-  function salir(sl) { if (sl._ftl) { sl._ftl.kill(); sl._ftl = null; } $$('.free', sl).forEach(e => { gsap.set(e, { clearProps: 'opacity,marginTop' }); const inn = [...e.children].filter(c => !c.matches('.fgrip,.frz,.frot')), sub = $$('tbody tr,.fc-badge,.fc-ico,.fc-title,.fc-meta,.fc-body,.fbox .ftx,.fcd,.ftx > div > div,.ftx > div > b', e); if (inn.length || sub.length) gsap.set([...inn, ...sub], { clearProps: 'opacity,transform,--fcw' }); $$('.fc-num', e).forEach(n => { if (n._orig != null) { n.innerHTML = n._orig; n._orig = null; } }); }); }
+  function salir(sl) { if (sl._ftl) { sl._ftl.kill(); sl._ftl = null; } $$('.free', sl).forEach(e => { gsap.set(e, { clearProps: 'opacity,marginTop' }); const inn = [...e.children].filter(c => !c.matches('.fgrip,.frz,.frot')), sub = $$('tbody tr,.fc-badge,.fc-ico,.fc-title,.fc-meta,.fc-body,.fbox .ftx,.fcd,.ftx > div > div,.ftx > div > b', e); const all = [...inn, ...sub].filter(k => getComputedStyle(k).display !== 'inline'); /* GSAP cambia de lugar los textos en línea */ if (all.length) gsap.set(all, { clearProps: 'opacity,transform,--fcw' }); $$('.fc-num', e).forEach(n => { if (n._orig != null) { n.innerHTML = n._orig; n._orig = null; } }); }); }
   D.slides.forEach(sl => { D.on(sl.id, 'enter', () => entrar(sl)); D.on(sl.id, 'edit', () => window.gsap && salir(sl)); D.on(sl.id, 'print', () => window.gsap && salir(sl)); D.on(sl.id, 'leave', () => setTimeout(() => window.gsap && !sl.classList.contains('active') && salir(sl), 950)); });
 
   /* ================= presentación nueva: plantilla limpia con indicaciones («Coloca el título aquí»…) ================= */

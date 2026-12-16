@@ -30,6 +30,8 @@
   function cleanHtml(html) {
     const src = document.createElement('div'); src.innerHTML = html || ''; const out = [];
     const inl = n => { if (n.nodeType === 3) return esc(n.textContent.replace(/ /g, ' ')); if (n.nodeType !== 1) return ''; if (n.tagName === 'BR') return '<br>'; const st = n.getAttribute('style') || ''; let s = [...n.childNodes].map(inl).join(''); if (!s.trim()) return s;
+      { const cm = st.match(/(?:^|;)\s*color:\s*(#[0-9a-f]{6}|rgba?\([^)]*\))/i), v = cm && rgb(cm[1]); // colores de énfasis del PPT (rojo, verde, azul…) se mantienen; grises y negros no
+        if (v && Math.max(...v) - Math.min(...v) > 60 && lum(cm[1]) < .85) s = `<span style="color:${cm[1]}">${s}</span>`; }
       if (/^(B|STRONG)$/.test(n.tagName) || /font-weight:\s*(bold|[6-9]00)/.test(st)) s = '<b>' + s + '</b>'; if (/^(I|EM)$/.test(n.tagName) || /font-style:\s*italic/.test(st)) s = '<i>' + s + '</i>'; return s; };
     const blocks = [...src.children].length ? [...src.children] : [src]; let list = null; const flush = () => { if (list) { out.push('<ul>' + list.join('') + '</ul>'); list = null; } };
     blocks.forEach(b => { if (/^(UL|OL)$/.test(b.tagName)) { flush(); out.push('<ul>' + [...b.querySelectorAll('li')].map(li => '<li>' + inl(li).trim() + '</li>').join('') + '</ul>'); return; }
@@ -100,6 +102,8 @@
     els.forEach(e => {
       if (used.has(e)) return; const bx = box(e);
       if (e.type === 'shape' && shapeOf(e)) { const sh = shapeOf(e), area = e.width * e.height; if (!hasTxt(e) && area > A * .6) return; // fondo de la lámina: lo pone la plantilla
+        // franja del título o barras de adorno arriba/abajo (la plantilla ya trae su encabezado y su barra dorada)
+        if (!hasTxt(e) && ((title && inside(title, e)) || (e.width > W * .7 && e.height < H * .25 && (e.top < H * .15 || e.top + e.height > H * .88)))) return;
         if (sh === 'linea' || !hasTxt(e) || !/^(rect|redondo)$/.test(sh)) { const f = fillOf(e), bc = e.borderColor && !/^#?(4f81bd|427abc)$/i.test(e.borderColor) ? e.borderColor : null;
           if (sh === 'linea') { const hz = e.width >= e.height; items.push({ t: 'shape', shape: 'linea', bg: bc || e.borderColor || '#1a1917', bw: 0, html: '', box: hz ? { x: bx.x, y: bx.y + bx.h / 2 - 4, w: Math.max(bx.w, 20), h: 8 } : { x: bx.x + bx.w / 2 - 4, y: bx.y, w: 8, h: Math.max(bx.h, 20) } }); return; }
           if (!f && !bc && !hasTxt(e)) return; items.push({ t: 'shape', shape: sh, bg: f || '#ffffff', bc: bc || '#c39531', bw: bc ? 4 : 0, html: hasTxt(e) ? cleanHtml(e.content) : '', fs: maxPt(e.content) ? Math.round(Math.max(18, Math.min(44, maxPt(e.content) * k))) : 26, dark: lum(f) < .5, box: bx }); return; } }
@@ -124,6 +128,9 @@
     items.forEach(i => { const gap = i.t === 'card' ? 12 : 0; i.L = { x: Math.round(ox + (i.box.x - R.x) * s + gap / 2), y: Math.round(BODY.y + (i.box.y - R.y) * s), w: Math.round(Math.max(i.t === 'shape' ? 6 : 120, i.box.w * s - gap)), h: i.t === 'text' || i.t === 'table' ? undefined : Math.round(Math.max(i.t === 'card' ? 120 : i.t === 'shape' ? 6 : 80, i.box.h * s)) };
       if (i.shape === 'linea') { if (i.box.w >= i.box.h) i.L.h = 8; else i.L.w = 8; }
       if (i.t === 'text') i.fs = Math.round(Math.max(20, Math.min(46, i.fs * Math.min(1, s * 1.05)))); });
+    // tarjetas: alto suficiente para su texto (en el PPT el recuadro podía ser más bajo que el texto)
+    items.filter(i => i.t === 'card').forEach(i => { const txt = plain([i.title, i.meta, i.html].filter(Boolean).join(' ')), cpl = Math.max(8, (i.L.w - (i.v === 'num' || i.v === 'alert' ? 110 : 60)) / 13);
+      const need = (i.v === 'stat' ? 150 : i.v === 'alert' ? 70 : 90) + Math.ceil(txt.length / cpl) * 34; i.L.h = Math.max(i.L.h || 0, Math.min(700, need)); });
     gridCards(items.filter(i => i.t === 'card' && i.v !== 'alert'));
   }
   // tarjetas de una misma fila: mismo alto

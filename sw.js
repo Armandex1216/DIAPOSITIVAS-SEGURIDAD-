@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: 4279719a9f */
-const VERSION = '4279719a9f';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: 3ccaa37236 */
+const VERSION = '3ccaa37236';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
@@ -10,7 +10,6 @@ const FILES = [
 "diario.html",
 "favicon.ico",
 "gerencia.html",
-"gum-octubre-2026.html",
 "gum.html",
 "index.html",
 "minijornada.html",
@@ -254,8 +253,6 @@ const FILES = [
 "assets/js/editor-pro.js",
 "assets/js/editor.js",
 "assets/js/export.js",
-"assets/js/gum-build.js",
-"assets/js/gum.js",
 "assets/js/importar.js",
 "assets/js/lucho-voz.js",
 "assets/js/miner-ref.js",
@@ -274,8 +271,6 @@ const FILES = [
 "data/catalogo.js",
 "data/csst-2026-11-cambios.js",
 "data/csst-2026-12.js",
-"data/gum-2026-10-cambios.js",
-"data/gum-data.js",
 "data/nube.js"
 ];
 

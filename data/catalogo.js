@@ -24,9 +24,7 @@ window.CATALOGO = [
   { id: 'minijornadas-fin', nombre: 'MINI JORNADAS CAMPAÑA FIN DE AÑO', plantilla: 'minijornada', portada: 'assets/img/minijornada/mina.jpg', items: [] },
   { id: 'reporte-diario', nombre: 'REPORTE DIARIO', plantilla: 'diario', anual: true, portada: 'assets/img/diario/portada-diario.jpg', items: [] },
   { id: 'riesgos-opt', nombre: 'RIESGOS CRÍTICOS OPT', plantilla: 'riesgos-opt', portada: 'assets/img/portada.jpg', items: [] },
-  { id: 'gum', nombre: 'REUNIÓN GUM', plantilla: 'gum', portada: 'assets/img/portada.jpg', items: [
-    { titulo: 'Reunión GUM · hallazgos y OTO', fecha: 'Octubre 2026', archivo: 'gum-octubre-2026.html', deck: 'gum-2026-10', laminas: 15, portada: 'assets/img/portada.jpg' }
-  ] },
+  { id: 'gum', nombre: 'REUNIÓN GUM', plantilla: 'gum', portada: 'assets/img/portada.jpg', items: [] },
   // GUM corta de los viernes: adicional a la REUNIÓN GUM principal (martes), solo comunicados de 1 lámina
   { id: 'gum-corta', nombre: 'GUM CORTA · VIERNES (adicional)', plantilla: 'blanco', portada: '', items: [] },
   { id: 'gerencia-co', nombre: 'REUNIÓN GERENCIA CORPORATIVA', plantilla: 'gerencia', portada: 'assets/img/portada.jpg', items: [] },

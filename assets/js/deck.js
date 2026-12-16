@@ -586,7 +586,8 @@
   function drawSel() { paintHideBtn(); paintLook(); selBox.classList.toggle('is-txt', !!(selEl && editSel && !D.moving() && !selEl.dataset.fid)); if (!selEl || !(D.moving() || (editSel && D.editing()))) { selBox.remove(); return; } selBox.classList.toggle('is-free', !!selEl.dataset.fid); const sl = selEl.closest('.slide'); if (selBox.parentNode !== sl) sl.appendChild(selBox); const a = sl.getBoundingClientRect(), r = selEl.getBoundingClientRect(), k = D.scale;
     Object.assign(selBox.style, { left: (r.left - a.left) / k + 'px', top: (r.top - a.top) / k + 'px', width: r.width / k + 'px', height: r.height / k + 'px' }); selBox.classList.toggle('bar-bajo', (r.top - a.top) / k < 90); }
   const lay = el => { const sl = el.closest('.slide'), k = mkey(sl, el); return [k, store.layout[k] || (store.layout[k] = {})]; };
-  selBox.addEventListener('input', e => { const i = e.target.closest('[data-mvc]'); if (!i || !selEl) return; const [, L] = lay(selEl); L[i.dataset.mvc] = i.value; applyLayout(selEl, L); persist(); });
+  selBox.addEventListener('mousedown', e => { if (e.target.closest('.sel-bar button')) e.preventDefault(); });
+  selBox.addEventListener('input', e => { const i = e.target.closest('[data-mvc]'); if (!i || !selEl) return; if (D.rt && D.rt.selIn(selEl)) { if (i.dataset.mvc === 'c') D.rt.color(i.value); else D.rt.hilite(i.value); drawSel(); return; } const [, L] = lay(selEl); L[i.dataset.mvc] = i.value; applyLayout(selEl, L); persist(); });
   selBox.addEventListener('pointerdown', e => { if (e.target.closest('.sel-bar')) e.stopPropagation(); });
   function toggleMove() {
     if (SOLO_VER && !D.moving()) return;
@@ -645,6 +646,7 @@
     if (b.dataset.mv === 'del') { const f = selEl.dataset.fid; if (f && D.onFreeDelete) { D.onFreeDelete(f); selEl = null; drawSel(); return; }
       store.hidden['el:' + k] = 1; selEl.classList.add('el-off'); persist(); selEl = null; editSel = false; drawSel(); toast('Elemento quitado · Ctrl+Z lo devuelve (o clic en él → «👁 Mostrar»)', 3200); return; }
     if (b.dataset.mv === 'fs-' || b.dataset.mv === 'fs+') { const up = b.dataset.mv === 'fs+';
+      if (D.rt && D.rt.selIn(selEl)) { D.rt.rel(up ? 1.18 : .85); drawSel(); return; } // texto elegido con el mouse: solo eso
       if (ownText(selEl) && !selEl.querySelector('svg,img,canvas')) { const cur = L.fs || parseFloat(getComputedStyle(selEl).fontSize) || 20; L.fs = Math.max(6, Math.round(cur * (up ? 1.12 : .89))); }
       else { L.sc = Math.round(Math.max(.2, Math.min(6, (L.sc || 1) * (up ? 1.12 : .89))) * 100) / 100; if (L.sc === 1) delete L.sc; }
       applyLayout(selEl, L); persist(); drawSel(); return; }
