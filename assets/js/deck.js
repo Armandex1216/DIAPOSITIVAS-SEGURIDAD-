@@ -604,6 +604,8 @@
   const DOCK_SEL = '.rt-bar,.fprops,.ep-align';
   const toDock = () => $$(DOCK_SEL).forEach(b => { if (b.parentElement !== dock && b.parentElement === body) dock.appendChild(b); });
   new MutationObserver(toDock).observe(body, { childList: true }); toDock();
+  // la alineación actual del texto se ve marcada (izquierda, al medio, derecha o justificado)
+  document.addEventListener('selectionchange', () => { if (!D.editing()) return; $$('.rt-bar [data-c^=justify]').forEach(b => { let on = false; try { on = document.queryCommandState(b.dataset.c); } catch (e) { } b.classList.toggle('on', on); }); });
   D.toggleMove = toggleMove; D.applyLayout = applyLayout; D.ANIM_SEL = ANIM_SEL; D.base = el => ({ x: bx(el), y: by(el) }); D.drawSel = drawSel; D.select = el => { selEl = el; drawSel(); }; D.textKey = el => { const sl = el.closest('.slide'), list = editablesIn(sl); return keyOf(sl, el, list); };
 
   /* ---------- seguro para proyector (HDMI) ---------- */
