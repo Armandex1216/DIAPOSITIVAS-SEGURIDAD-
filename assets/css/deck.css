@@ -193,6 +193,8 @@ body.moving [data-editable]{outline:none!important}
 [data-lc] :is(path,circle,rect,polygon,ellipse,polyline,line)[fill]:not([fill=none]):not([fill^=url]){fill:var(--lc)!important}
 [data-lc] :is(path,circle,rect,polygon,ellipse,polyline,line)[stroke]:not([stroke=none]){stroke:var(--lc)!important}
 [data-lc] .arc{stroke:var(--lc)!important}
+[data-lc] text,svg[data-lc] text{fill:var(--lc)!important}
+body.editing .slide svg text{cursor:text}
 [data-lc] :not(svg,svg *){color:var(--lc)!important;-webkit-text-fill-color:var(--lc)!important}
 .sel-bar button{font:800 17px Montserrat,sans-serif;padding:8px 14px;border-radius:10px;border:0;background:#1a1917;color:#f2e6c8;cursor:pointer!important;white-space:nowrap}
 @media print{.sel-box{display:none!important}}

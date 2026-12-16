@@ -361,6 +361,12 @@
     if (el.closest(NO_AUTO) || (el.parentElement && el.parentElement.closest('h1,h2,h3,h4,p,li,td,th,dt,dd,.edit,.lead,.kick,.pill,.sub,.lbl,.rich,[data-count],[data-ed]'))) return; el.setAttribute('data-tk', 'a' + (k++)); }); });
   const editablesIn = sl => $$(EDIT_SEL, sl).filter(el => !el.closest('[data-noedit]') && (el.classList.contains('rich') || !el.querySelector(EDIT_SEL)) && !(el.parentElement && el.parentElement.closest('.rich')) && !el.closest('.chartbox') && !el.closest('[data-tbl]') && !el.closest('.free-layer'));
   const keyOf = (sl, el, list) => el.dataset.tk ? sl.id + ':' + el.dataset.tk : sl.id + ':' + list.filter(x => !x.dataset.tk).indexOf(el);
+  // textos sueltos dentro de un bloque con otras piezas (p. ej. «Avance <cifra> %», «3.5<small>m</small>»): cada trozo pasa a un texto editable propio
+  // (claves «w…», aparte de las anteriores, para no mover lo ya guardado)
+  slides.forEach(sl => { const E = new Set(editablesIn(sl)); let k = 0; const nodes = []; const tw = document.createTreeWalker(sl, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) { const t = n.nodeValue.trim(); if (!t || !/[\p{L}\p{N}]/u.test(t)) continue; const pe = n.parentElement;
+      if (!pe || pe.closest(NO_AUTO + ',.cover-bg,.vs-ui,.slot-ui,.vacia-hint,button')) continue; let cov = false; for (let e = pe; e && e !== sl; e = e.parentElement) if (E.has(e)) { cov = true; break; } if (cov) continue; nodes.push(n); }
+    nodes.forEach(n => { const sp = document.createElement('span'); sp.setAttribute('data-tk', 'w' + (k++)); n.parentNode.insertBefore(sp, n); sp.appendChild(n); }); });
   function loadEdits() {
     slides.forEach(sl => { const list = editablesIn(sl); list.forEach(el => { const k = keyOf(sl, el, list); if (store.text[k] != null) { el.innerHTML = store.text[k]; if (el.classList.contains('rich')) $$('[data-count]', el).forEach(syncCount); } if (el.hasAttribute('data-count')) { if (store.text[k] != null) syncCount(el); el.dataset.orig0 = el.dataset.count; } }); });
   }
@@ -564,6 +570,11 @@
   function lookOf(el, L) { L = L || {}; ovr(el, 'color', L.c); ovr(el, '--lc', L.c); el.toggleAttribute('data-lc', !!L.c); ovr(el, 'background', L.bg); ovr(el, 'font-size', L.fs, 'px'); ovr(el, 'rotate', L.r, 'deg'); ovr(el, 'scale', L.sc); ovr(el, 'opacity', L.op);
     const inl = (L.x || L.y || L.w || L.h || L.r || L.sc) && getComputedStyle(el).display === 'inline'; ovr(el, 'display', inl ? 'inline-block' : null); }
   function loadLayout() { try { aplicarOcultos(); } catch (e) { } slides.forEach(sl => { movables(sl).forEach((el, i) => { const L = store.layout[sl.id + ':' + i]; if (L) applyLayout(el, L); }); movX(sl).forEach((el, i) => { const L = store.layout[sl.id + ':x' + i]; if (L) applyLayout(el, L); }); movY(sl).forEach((el, i) => { const L = store.layout[sl.id + ':y' + i]; if (L) applyLayout(el, L); }); genEach(sl, store.layout, (el, L) => applyLayout(el, L)); }); }
+  /* textos de los dibujos de la plantilla (cifras de medidores, rótulos de diagramas): doble clic para cambiarlos */
+  const svgTexts = sl => $$('svg text', sl).filter(t => !t.closest('.free-layer,.free,.vizbox,.chartbox,[data-noedit]'));
+  const applySvgT = sl => { const m = store.meta.svgt || {}; svgTexts(sl).forEach((t, i) => { const v = m[sl.id + ':' + i]; if (v != null) t.textContent = v; }); };
+  stage.addEventListener('dblclick', e => { if (!D.editing() || SOLO_VER) return; const t = e.target.closest && e.target.closest('text'); if (!t) return; const sl = t.closest('.slide'), i = svgTexts(sl).indexOf(t); if (i < 0) return;
+    e.preventDefault(); e.stopPropagation(); const v = prompt('Nuevo texto:', t.textContent); if (v == null) return; t.textContent = v; store.meta.svgt = Object.assign({}, store.meta.svgt, { [sl.id + ':' + i]: v }); persist(); D.fire(sl, 'edited'); }, true);
   D.relayout = sl => { genEach(sl, store.layout, (el, L) => applyLayout(el, L)); genEach(sl, store.hidden, (el, v) => el.classList.toggle('el-off', !!v)); };
   let selEl = null, editSel = false; const selBox = document.createElement('div'); selBox.className = 'sel-box'; selBox.innerHTML = '<i class="mve t" title="Arrastre el borde para mover"></i><i class="mve b" title="Arrastre el borde para mover"></i><i class="mve l" title="Arrastre el borde para mover"></i><i class="mve r" title="Arrastre el borde para mover"></i><i class="mvh" title="Arrastre para mover el cuadro">✥</i><i class="rz" title="Arrastre para cambiar el tamaño"></i><div class="sel-bar"><button data-mv="up" title="Traer al frente">⬆ Frente</button><button data-mv="reset" title="Volver a la posición y tamaño originales">↺ Original</button><button data-mv="hide" title="Ocultar este elemento de la plantilla (no sale al presentar; se puede volver a mostrar)">👁 Ocultar</button><button data-mv="del" class="mv-del" title="Eliminar este elemento">🗑 Eliminar</button><span class="mv-look"><label title="Color de la letra, ícono o figura">🎨<input type="color" data-mvc="c"></label><label title="Color de fondo">▧<input type="color" data-mvc="bg"></label><button data-mv="fs-" title="Letra o ícono más chico">A−</button><button data-mv="fs+" title="Letra o ícono más grande">A+</button><button data-mv="rot" title="Girar 15° (Mayús: al revés)">⟳</button><button data-mv="in" title="Elegir la pieza de adentro (ícono, figura, número…)">⤓ Pieza</button><button data-mv="out" title="Elegir el cuadro que lo contiene">⤒ Cuadro</button></span></div>';
   D.moving = () => body.classList.contains('moving');
@@ -703,7 +714,7 @@
     const mo = new MutationObserver(ms => { ms.forEach(m => { if (m.type === 'attributes' && !(D.editing && D.editing())) return; if (m.type === 'characterData' && !(D.editing && D.editing()) && /^[\d.,\s%]*$/.test(m.target.nodeValue || '')) return; const t = m.target.nodeType === 1 ? m.target : m.target.parentElement; const sl = t && t.closest && t.closest('.slide'); if (sl) pend.add(sl); }); if (!tmr) tmr = setTimeout(run, 250); });
     const go = () => { slides.forEach(sinGris); mo.observe(stage, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['style', 'color'] }); };
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 400)); }
-  loadEdits(); loadLayout(); applyHidden(); initSlots(); initBoxes();
+  loadEdits(); slides.forEach(sl => { try { applySvgT(sl); } catch (e) { } }); loadLayout(); applyHidden(); initSlots(); initBoxes();
   slides.forEach(s => resetSlide(s));
   let start = Math.min(slides.length - 1, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
   if (isHidden(slides[start])) start = visibleIdx()[0] || 0;
