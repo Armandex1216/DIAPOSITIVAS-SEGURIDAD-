@@ -63,6 +63,9 @@
     const title = ps.length > 1 && ps[0].t.length <= 70 && (ps[0].bold || ps[0].pt > (ps[1].pt || 0)) ? ps[0] : null;
     return { v: 'plain', title: title ? title.html : undefined, html: ps.filter(p => p !== title).map(p => p.html).join('<br>'), tone: 'gold' };
   }
+  // forma de PowerPoint → forma del editor (se puede cambiar de color, tamaño y forma después)
+  const SHAPE_OF = { rect: 'rect', roundRect: 'redondo', snipRoundRect: 'redondo', round2SameRect: 'redondo', ellipse: 'circulo', triangle: 'triangulo', rtTriangle: 'triangulo', diamond: 'rombo', hexagon: 'hexagono', octagon: 'hexagono', star5: 'estrella5', star4: 'estrella5', star6: 'estrella5', star7: 'estrella5', star8: 'estrella5', irregularSeal1: 'estrella', irregularSeal2: 'estrella', rightArrow: 'flecha', notchedRightArrow: 'flecha', stripedRightArrow: 'flecha', leftArrow: 'flechai', upArrow: 'flechaa', downArrow: 'flechaa', chevron: 'cheuron', homePlate: 'cheuron', plus: 'cruz', mathPlus: 'cruz', line: 'linea', straightConnector1: 'linea', bentConnector3: 'linea', curvedConnector3: 'linea', wedgeRectCallout: 'globo', wedgeRoundRectCallout: 'globo', wedgeEllipseCallout: 'ovalo', cloudCallout: 'nube', cloud: 'nube', plaque: 'escudo', flowChartProcess: 'rect', flowChartAlternateProcess: 'redondo', flowChartDecision: 'rombo', flowChartConnector: 'circulo', pentagon: 'cheuron' };
+  const shapeOf = e => SHAPE_OF[e.shapType] || (/arrow/i.test(e.shapType || '') ? 'flecha' : /star/i.test(e.shapType || '') ? 'estrella5' : /connector|line/i.test(e.shapType || '') ? 'linea' : null);
   function flatten(els, dx = 0, dy = 0, out = []) { (els || []).forEach(e => { if (e.type === 'group') flatten(e.elements, dx + e.left, dy + e.top, out); else out.push(Object.assign({}, e, { left: e.left + dx, top: e.top + dy })); }); return out; }
   const inside = (e, p, tol = 4) => { const cx = e.left + e.width / 2, cy = e.top + e.height / 2; return cx > p.left - tol && cx < p.left + p.width + tol && cy > p.top - tol && cy < p.top + p.height + tol; };
 
@@ -85,7 +88,7 @@
       const inner = els.filter(e => e !== p && !used.has(e) && (hasTxt(e) || isBadge(e)) && !isPanel(e) && inside(e, p)), badgeEl = inner.find(isBadge);
       const ps = (hasTxt(p) ? paras(p.content) : []).concat(...inner.filter(e => e !== badgeEl && hasTxt(e)).sort((a, b) => a.top - b.top || a.left - b.left).map(e => paras(e.content)));
       if (!ps.length) return; used.add(p); inner.forEach(e => used.add(e));
-      if (lum(fillOf(p)) < .35) { items.push({ t: 'text', quote: true, box: box(p), html: ps.map(x => x.html).join('<br>'), len: 99 }); return; }
+      if (lum(fillOf(p)) < .35) { items.push({ t: 'text', quote: true, bg: fillOf(p), box: box(p), html: ps.map(x => x.html).join('<br>'), len: 99 }); return; }
       const c = cardFrom(ps, badgeEl ? { t: plain(badgeEl.content), fill: fillOf(badgeEl) } : null); if (c) items.push(Object.assign({ t: 'card', box: box(p) }, c)); });
     // 2) círculos sueltos con «!» o un número y el texto a su derecha → aviso o tarjeta numerada
     els.filter(e => isBadge(e) && !used.has(e)).forEach(b => {
@@ -93,25 +96,33 @@
       if (!next) return; used.add(b); used.add(next); const bt = plain(b.content), r = { left: b.left, top: Math.min(b.top, next.top), width: next.left + next.width - b.left, height: Math.max(b.top + b.height, next.top + next.height) - Math.min(b.top, next.top) };
       if (/^[!¡⚠iI?]$/.test(bt) || !bt) { const tn = toneOf(fillOf(b)); items.push({ t: 'card', v: 'alert', num: bt && !/^[iI]$/.test(bt) ? bt : '!', html: paras(next.content).map(x => x.html).join('<br>'), tone: tn === 'ink' ? 'orange' : tn, box: box(r) }); }
       else { const c = cardFrom(paras(next.content), { t: bt, fill: fillOf(b) }); if (c) items.push(Object.assign({ t: 'card', box: box(r) }, c)); } });
-    // 3) lo demás: textos, fotos, tablas, gráficos, SmartArt y ecuaciones
+    // 3) lo demás: textos, fotos, tablas, gráficos, formas (flechas, estrellas, líneas…), SmartArt y ecuaciones
     els.forEach(e => {
-      if (used.has(e)) return; const bx = box(e); if (bx.w < 8 || bx.h < 6) return;
+      if (used.has(e)) return; const bx = box(e);
+      if (e.type === 'shape' && shapeOf(e)) { const sh = shapeOf(e), area = e.width * e.height; if (!hasTxt(e) && area > A * .6) return; // fondo de la lámina: lo pone la plantilla
+        if (sh === 'linea' || !hasTxt(e) || !/^(rect|redondo)$/.test(sh)) { const f = fillOf(e), bc = e.borderColor && !/^#?(4f81bd|427abc)$/i.test(e.borderColor) ? e.borderColor : null;
+          if (sh === 'linea') { const hz = e.width >= e.height; items.push({ t: 'shape', shape: 'linea', bg: bc || e.borderColor || '#1a1917', bw: 0, html: '', box: hz ? { x: bx.x, y: bx.y + bx.h / 2 - 4, w: Math.max(bx.w, 20), h: 8 } : { x: bx.x + bx.w / 2 - 4, y: bx.y, w: 8, h: Math.max(bx.h, 20) } }); return; }
+          if (!f && !bc && !hasTxt(e)) return; items.push({ t: 'shape', shape: sh, bg: f || '#ffffff', bc: bc || '#c39531', bw: bc ? 4 : 0, html: hasTxt(e) ? cleanHtml(e.content) : '', fs: maxPt(e.content) ? Math.round(Math.max(18, Math.min(44, maxPt(e.content) * k))) : 26, dark: lum(f) < .5, box: bx }); return; } }
+      if (bx.w < 8 || bx.h < 6) return;
       if (hasTxt(e)) { const ps = paras(e.content); // un número grande suelto con su explicación debajo también es una cifra
         if (ps.length >= 2 && NUM.test(ps[0].t) && ps[0].pt >= 28) { items.push(Object.assign({ t: 'card', box: bx }, cardFrom(ps))); return; }
-        items.push({ t: 'text', box: bx, html: cleanHtml(e.content), fs: maxPt(e.content) ? Math.round(Math.max(22, Math.min(48, maxPt(e.content) * k))) : 32, fill: fillOf(e), sub: e === sub, len: plain(e.content).length }); return; }
+        const lista = /content|contenido|body|cuerpo|text placeholder|marcador/i.test(e.name || '') && ps.length >= 2 && ps.every(p => p.t.length > 3 && !NUM.test(p.t));
+        items.push({ t: 'text', box: bx, html: lista ? '<ul>' + ps.map(p => '<li>' + p.html + '</li>').join('') + '</ul>' : cleanHtml(e.content), fs: maxPt(e.content) ? Math.round(Math.max(22, Math.min(48, maxPt(e.content) * k))) : 32, fill: fillOf(e), sub: e === sub, len: plain(e.content).length }); return; }
       if (e.type === 'image' && (e.base64 || e.blob)) { if (bx.w * bx.h > 1920 * 1080 * .8) return; items.push({ t: 'img', box: bx, src: e.base64 || e.blob }); return; }
       if (e.type === 'table' && e.data && e.data.length) { items.push({ t: 'table', box: bx, html: tableHtml(e.data), rows: e.data.length }); return; }
       if (e.type === 'chart') { try { const c = chartOf(e); if (c.def.labels.length) items.push(Object.assign({ t: 'chart', box: bx }, c)); } catch (err) { } return; }
       if (e.type === 'diagram' && e.textList && e.textList.length) { items.push({ t: 'text', box: bx, html: '<ul>' + e.textList.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>', fs: 28, len: 200 }); return; }
       if (e.type === 'math' && (e.picBase64 || e.text)) { if (e.picBase64) items.push({ t: 'img', box: bx, src: e.picBase64 }); else items.push({ t: 'text', box: bx, html: esc(e.text), fs: 30 }); }
     });
+    const fondo = i => i.t === 'shape' && !i.html ? 0 : 1; items.sort((a, b) => fondo(a) - fondo(b)); // formas sin texto detrás de lo demás
     return { title: title ? plain(title.content) : '', subtitle: sub ? plain(sub.content) : '', items };
   }
   // acomoda los elementos en la zona de contenido de la plantilla, respetando cómo estaban ubicados
   function fit(items) {
     if (!items.length) return; const R = { x: Math.min(...items.map(i => i.box.x)), y: Math.min(...items.map(i => i.box.y)) }; R.r = Math.max(...items.map(i => i.box.x + i.box.w)); R.b = Math.max(...items.map(i => i.box.y + i.box.h));
     const s = Math.min(BODY.w / Math.max(1, R.r - R.x), BODY.h / Math.max(1, R.b - R.y), 1.25), ox = BODY.x + (BODY.w - (R.r - R.x) * s) / 2;
-    items.forEach(i => { const gap = i.t === 'card' ? 12 : 0; i.L = { x: Math.round(ox + (i.box.x - R.x) * s + gap / 2), y: Math.round(BODY.y + (i.box.y - R.y) * s), w: Math.round(Math.max(120, i.box.w * s - gap)), h: i.t === 'text' || i.t === 'table' ? undefined : Math.round(Math.max(i.t === 'card' ? 120 : 80, i.box.h * s)) };
+    items.forEach(i => { const gap = i.t === 'card' ? 12 : 0; i.L = { x: Math.round(ox + (i.box.x - R.x) * s + gap / 2), y: Math.round(BODY.y + (i.box.y - R.y) * s), w: Math.round(Math.max(i.t === 'shape' ? 6 : 120, i.box.w * s - gap)), h: i.t === 'text' || i.t === 'table' ? undefined : Math.round(Math.max(i.t === 'card' ? 120 : i.t === 'shape' ? 6 : 80, i.box.h * s)) };
+      if (i.shape === 'linea') { if (i.box.w >= i.box.h) i.L.h = 8; else i.L.w = 8; }
       if (i.t === 'text') i.fs = Math.round(Math.max(20, Math.min(46, i.fs * Math.min(1, s * 1.05)))); });
     gridCards(items.filter(i => i.t === 'card' && i.v !== 'alert'));
   }
@@ -131,11 +142,12 @@
       let z = 2;
       for (const it of S.items) {
         const fid = uid(), L = Object.assign({ z: z++ }, it.L || {});
-        if (it.t === 'text') { const big = it.len < 70 && it.fs >= 34; store.free[fid] = it.quote ? { s: id, t: 'box', html: it.html } : { s: id, t: 'text', html: it.html, st: Object.assign({ fs: it.fs || 30 }, big || it.sub ? { bold: true, color: '#9a7422' } : {}, it.fill && lum(it.fill) < .97 ? { bg: '#f6efe0' } : {}) }; }
+        if (it.t === 'text') { const big = it.len < 70 && it.fs >= 34; store.free[fid] = it.quote ? { s: id, t: 'box', html: it.html, st: { bg: it.bg && lum(it.bg) < .35 ? it.bg : '#1a1917' } } : { s: id, t: 'text', html: it.html, st: Object.assign({ fs: it.fs || 30 }, big || it.sub ? { bold: true, color: '#9a7422' } : {}, it.fill && lum(it.fill) < .97 ? { bg: '#f6efe0' } : {}) }; }
         else if (it.t === 'card') store.free[fid] = { s: id, t: 'card', v: it.v, num: it.num, title: it.title, meta: it.meta, html: it.html, tone: it.tone };
         else if (it.t === 'img') { prog && prog(`Comprimiendo fotos (${imgs + 1} de ${tot})…`, .6 + .3 * imgs / tot); const u = await shrink(it.src); if (!u) continue; store.free[fid] = { s: id, t: 'img' }; store.images['free-' + fid] = u; imgs++; }
         else if (it.t === 'table') store.free[fid] = { s: id, t: 'table', html: it.html };
         else if (it.t === 'chart') store.free[fid] = { s: id, t: 'chart', kind: it.kind, def: it.def };
+        else if (it.t === 'shape') store.free[fid] = { s: id, t: 'bubble', html: it.html || '<br>', st: { shape: it.shape, bg: it.bg, bc: it.bc, bw: it.bw, tail: 'ninguna', al: 'center', va: 'middle', fs: it.fs || 26, color: it.dark ? '#ffffff' : '#1a1917', bold: true } };
         else continue;
         store.layout['free:' + fid] = L;
       }
@@ -292,8 +304,8 @@ Nov, 15, 6
   const AYUDA = 'Entrégame el contenido para diapositivas en este formato Markdown (una lámina por cada #; ## es la sección). Cifras: lista con el número en **negrita** (agrega (rojo) o (verde) al final para el color). Tarjetas numeradas: lista 1. 2. 3. con **Título** — fecha · lugar · empresa — descripción. Aviso: línea que empiece con > !. Tablas con | |. Gráficos en un bloque ```grafico TIPO con datos separados por comas (tipos: barras, horizontales, apiladas, lineas, area, dona, pastel, medidor, radar, pareto, cascada, embudo, dispersion, burbujas, calor, arbol, meta, histograma).\n\nEjemplo:\n\n' + FORMATO;
 
   let W = null, state = null;
-  const CHIP = { card: ['🔢', 'tarjeta', 'tarjetas'], chart: ['📊', 'gráfico', 'gráficos'], table: ['▦', 'tabla', 'tablas'], img: ['🖼', 'foto', 'fotos'], text: ['¶', 'texto', 'textos'] };
-  function mini(S) { const col = { text: '#d8cfbd', card: '#fff', chart: '#c39531', table: '#1f3a63', img: '#8aa4c0' }, k = 100 / 1920;
+  const CHIP = { card: ['🔢', 'tarjeta', 'tarjetas'], chart: ['📊', 'gráfico', 'gráficos'], table: ['▦', 'tabla', 'tablas'], img: ['🖼', 'foto', 'fotos'], text: ['¶', 'texto', 'textos'], shape: ['⬟', 'forma', 'formas'] };
+  function mini(S) { const col = { text: '#d8cfbd', card: '#fff', chart: '#c39531', table: '#1f3a63', img: '#8aa4c0', shape: '#e2be6a' }, k = 100 / 1920;
     return `<div class="mini ${S.dark ? 'dk' : ''}"><span class="mk">${esc(S.kick || kickOf(S))}</span><span class="mt">${esc(S.title || 'Sin título')}</span>${S.items.map(i => { const L = i.L || { x: 110, y: 300, w: 600 }, h = L.h || (i.t === 'table' ? 60 + 52 * (i.rows || 3) : Math.min(300, 60 + (i.len || 60) * .6));
       return `<i style="left:${L.x * k}%;top:${L.y * k * 16 / 9}%;width:${L.w * k}%;height:${h * k * 16 / 9}%;background:${col[i.t] || '#ddd'};${i.t === 'card' ? `box-shadow:0 1px 3px rgba(0,0,0,.25);border-top:2px solid ${{ red: '#d23c3c', green: '#1f9d5c', orange: '#e07b39', blue: '#2f6db5' }[i.tone] || '#c39531'}` : ''}"></i>`; }).join('')}</div>`; }
   function chips(S) { const c = {}; S.items.forEach(i => { c[i.t] = (c[i.t] || 0) + 1; }); return Object.entries(c).map(([t, n]) => { const x = CHIP[t] || ['•', t, t]; return `<span>${x[0]} ${n} ${n > 1 ? x[2] : x[1]}</span>`; }).join(''); }

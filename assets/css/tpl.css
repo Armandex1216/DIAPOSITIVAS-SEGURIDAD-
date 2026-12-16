@@ -427,8 +427,6 @@ body.editing .lv-empty{color:transparent}
 .slide .tbx table.tt tbody tr td.pc.rp-bar[data-lv="2"],.slide .tbx table.tt tbody tr:nth-child(even) td.pc.rp-bar[data-lv="2"]{background:linear-gradient(180deg,#e3f6ea,#c9ecd6)!important;color:#0f7a3c;box-shadow:inset 0 0 0 2px #8fd3aa}
 .slide .tbx table.tt tbody tr td.pc.rp-bar[data-lv="2"]::after{background:#bfe6cd}
 /* elementos de la plantilla ocultos (Mover → «Ocultar»): no salen al presentar; en edición se ven tenues */
-.el-off{opacity:0!important;pointer-events:none!important}
-body.editing .el-off{opacity:.28!important;pointer-events:auto!important;outline:3px dashed #c8102e;outline-offset:4px}
 .sel-box .sel-bar [data-mv=hide]{display:inline-block}
 .sel-box.is-free .sel-bar [data-mv=hide]{display:none}
 body.editing .slide .tbx table.tt tbody tr{opacity:1!important;transform:none!important;translate:none!important}
