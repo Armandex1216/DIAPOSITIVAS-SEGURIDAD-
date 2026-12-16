@@ -5,7 +5,7 @@
   Chart.defaults.font.family = 'Montserrat, system-ui, sans-serif';
   // nitidez en proyectores y pantallas grandes: el escenario 1920×1080 se escala, así que se dibuja con más resolución
   Chart.defaults.devicePixelRatio = Math.max(2, (window.devicePixelRatio || 1) * Math.max(1, Math.min(innerWidth / 1920, innerHeight / 1080)) );
-  Chart.defaults.font.size = 20; Chart.defaults.color = '#4c4a46';
+  Chart.defaults.font.size = 20; Chart.defaults.color = '#111';
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
   Chart.defaults.plugins.tooltip.backgroundColor = '#1a1917'; Chart.defaults.plugins.tooltip.padding = 14;
   Chart.defaults.plugins.tooltip.titleFont = { weight: '700', size: 18 }; Chart.defaults.plugins.tooltip.bodyFont = { size: 17 };
@@ -22,12 +22,12 @@
       const t = c.config.options.animation === false ? 1 : Math.min(1, (performance.now() - c.$hcT0) / 1500), e = 1 - Math.pow(1 - t, 3), v = Math.round(tot * e);
       const x = c.ctx, r = m.data[0].innerRadius || 80; x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#1a1917';
       x.font = `900 ${Math.round(r * .62)}px Montserrat, sans-serif`; x.fillText(v.toLocaleString('es-PE'), cx, cy - r * .1);
-      x.font = `700 ${Math.round(r * .2)}px Montserrat, sans-serif`; x.fillStyle = '#8d8a83'; x.fillText(o.label || 'TOTAL', cx, cy + r * .36); x.restore();
+      x.font = `700 ${Math.round(r * .2)}px Montserrat, sans-serif`; x.fillStyle = '#111'; x.fillText(o.label || 'TOTAL', cx, cy + r * .36); x.restore();
       if (t < 1) requestAnimationFrame(() => { try { c.draw(); } catch (e) { } }); } });
   const lum = hex => { const h = String(hex || '').replace('#', ''); if (!/^[0-9a-f]{6}$/i.test(h)) return 0; const n = parseInt(h, 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
   Chart.register({ id: 'hcGauge', afterDraw(c) { const g = c.config.options.hcGauge; if (!g) return; const m = c.getDatasetMeta(0).data[0]; if (!m) return; const x = c.ctx;
       x.save(); x.textAlign = 'center'; x.fillStyle = '#1a1917'; x.font = `900 ${Math.round(m.outerRadius * .42)}px Montserrat`; x.textBaseline = 'alphabetic'; x.fillText(g.txt, m.x, m.y - m.outerRadius * .08);
-      x.font = `700 ${Math.max(14, Math.round(m.outerRadius * .13))}px Montserrat`; x.fillStyle = '#6f6b63'; x.fillText(g.lab, m.x, m.y + m.outerRadius * .14); x.restore(); } });
+      x.font = `700 ${Math.max(14, Math.round(m.outerRadius * .13))}px Montserrat`; x.fillStyle = '#111'; x.fillText(g.lab, m.x, m.y + m.outerRadius * .14); x.restore(); } });
   Chart.register({ id: 'hcStackTotal', // total encima (o a la derecha) de cada barra apilada
     afterDatasetsDraw(c) { const o = c.config.options; if (!o.hcStackTotal) return; const metas = c.data.datasets.map((_, i) => c.getDatasetMeta(i)).filter(m => !m.hidden && m.data.length); if (!metas.length) return;
       const horiz = o.indexAxis === 'y', x = c.ctx, n = c.data.labels.length, sz = o.hcStackTotal.size || 22;
@@ -56,7 +56,7 @@
         x.globalAlpha = fade; x.fillStyle = o.colors[i % o.colors.length]; x.fillRect(lx, y + 8, 14, lh * .62);
         x.fillStyle = '#1a1917'; x.textBaseline = 'top'; x.font = `900 ${Math.round(Math.min(46, lh * .42))}px Montserrat, sans-serif`;
         x.fillText((o.pct ? (Math.round(v[i] * 10) / 10).toLocaleString('es-PE') + ' %' : Math.round(ex[i] * 10) / 10 + ' %'), lx + 30, y + 4);
-        x.font = `700 ${Math.round(Math.min(22, lh * .22))}px Montserrat, sans-serif`; x.fillStyle = '#4c4a46';
+        x.font = `700 ${Math.round(Math.min(22, lh * .22))}px Montserrat, sans-serif`; x.fillStyle = '#111';
         const txt = String(lab) + (o.pct ? '' : ' · ' + v[i].toLocaleString('es-PE')); x.fillText(txt.length * 11 > lw ? txt.slice(0, Math.floor(lw / 11)) + '…' : txt, lx + 30, y + lh * .48); });
       x.restore(); if (t < 1) requestAnimationFrame(() => { try { c.draw(); } catch (e) { } }); } });
   // aplica las animaciones y el estilo «Hochschild» a una configuración de Chart.js
@@ -249,7 +249,7 @@
     const R = o.rows.length, K = o.cols.length; if (!R || !K) return; const all = o.rows.flatMap(r => r.values.map(v => +v || 0)), mx = Math.max(1, ...all), mn = Math.min(0, ...all);
     const lw = Math.min(260, (a.right - a.left) * .22), th = 44, gw = (a.right - a.left - lw) / K, gh = (a.bottom - a.top - th) / R, t = easeT(c, '$hcH0', 1200);
     x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
-    o.cols.forEach((l, j) => { x.font = `700 ${Math.min(18, gw * .2)}px Montserrat, sans-serif`; x.fillStyle = '#4c4a46'; x.fillText(fitTxt(x, l, gw - 6), a.left + lw + gw * (j + .5), a.top + th / 2); });
+    o.cols.forEach((l, j) => { x.font = `700 ${Math.min(18, gw * .2)}px Montserrat, sans-serif`; x.fillStyle = '#111'; x.fillText(fitTxt(x, l, gw - 6), a.left + lw + gw * (j + .5), a.top + th / 2); });
     o.rows.forEach((r, i) => { const y = a.top + th + i * gh; x.textAlign = 'right'; x.font = `800 ${Math.min(20, gh * .3)}px Montserrat, sans-serif`; x.fillStyle = '#1a1917'; x.fillText(fitTxt(x, r.name, lw - 16), a.left + lw - 14, y + gh / 2); x.textAlign = 'center';
       o.cols.forEach((_, j) => { const v = r.values[j], k = Math.max(0, Math.min(1, ((+v || 0) - mn) / (mx - mn || 1))), show = Math.min(1, Math.max(0, t * 2 - (i * K + j) / (R * K)));
         x.globalAlpha = show; x.fillStyle = o.scale ? o.scale(k) : shade(o.color, .92 - k * .92); rr(x, a.left + lw + gw * j + 3, y + 3, gw - 6, gh - 6, 8); x.fill();

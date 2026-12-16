@@ -186,7 +186,14 @@ body.moving [data-editable]{outline:none!important}
 .sel-box{position:absolute;z-index:80;outline:3px solid #c39531;outline-offset:2px;pointer-events:none;border-radius:6px;box-shadow:0 0 0 9999px rgba(20,18,14,.04)}
 .sel-box .mvh{display:none;position:absolute;left:-26px;top:-26px;width:48px;height:48px;border-radius:50%;background:#c39531;color:#fff;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:auto;cursor:move!important;font:900 26px/40px system-ui;text-align:center;font-style:normal}.sel-box.is-txt .mvh{display:block}.sel-box.is-txt{box-shadow:none}
 .sel-box .rz{position:absolute;right:-16px;bottom:-16px;width:28px;height:28px;border-radius:8px;background:#c39531;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:auto;cursor:nwse-resize!important}
-.sel-bar{position:absolute;left:0;top:-58px;display:flex;gap:8px;pointer-events:auto}
+.sel-bar{position:absolute;left:0;top:-58px;display:flex;gap:8px;pointer-events:auto;width:max-content;max-width:1500px}
+.sel-bar .mv-look{display:flex;gap:6px;padding-left:6px;border-left:2px solid #c39531}
+.sel-bar .mv-look label{display:grid;place-items:center;min-width:40px;padding:0 8px;border-radius:10px;background:#1a1917;color:#f2e6c8;font:800 18px Montserrat,sans-serif;cursor:pointer!important;position:relative}
+.sel-bar .mv-look input[type=color]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+[data-lc] :is(path,circle,rect,polygon,ellipse,polyline,line)[fill]:not([fill=none]):not([fill^=url]){fill:var(--lc)!important}
+[data-lc] :is(path,circle,rect,polygon,ellipse,polyline,line)[stroke]:not([stroke=none]){stroke:var(--lc)!important}
+[data-lc] .arc{stroke:var(--lc)!important}
+[data-lc] :not(svg,svg *){color:var(--lc)!important;-webkit-text-fill-color:var(--lc)!important}
 .sel-bar button{font:800 17px Montserrat,sans-serif;padding:8px 14px;border-radius:10px;border:0;background:#1a1917;color:#f2e6c8;cursor:pointer!important;white-space:nowrap}
 @media print{.sel-box{display:none!important}}
 
@@ -227,7 +234,7 @@ html.nube-cargando .viewport::after{content:"Cargando la última versión…";po
 .ins-menu .sub-ins button{padding:7px 10px;font-size:12.5px}
 .ins-menu .row2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 body:not(.editing) .ins-btn{display:none}
-.sel-box:not(.is-free) .mv-del{display:none}.sel-bar .mv-del{background:#9e1f1f!important;color:#fff!important}
+.sel-box.is-free .mv-look{display:none}.sel-bar .mv-del{background:#9e1f1f!important;color:#fff!important}
 /* capa de elementos libres */
 .free-layer{position:absolute;inset:0;pointer-events:none;z-index:6}
 .free{position:absolute;left:0;top:0;pointer-events:auto}
@@ -448,7 +455,6 @@ body.proyector .ui [data-k=proy].on{background:#f1d48a;color:#1a1917}
 .solo-ver .ui > *:not([data-k=prev]):not(.num):not([data-k=next]):not([data-k=fs]){display:none!important}
 .solo-ver .home,.solo-ver .edit-badge,.solo-ver .ins-btn,.solo-ver .ins-menu,.solo-ver .rt-bar,.solo-ver .tbl-tool,.solo-ver .fprops,.solo-ver .modal.nube,.solo-ver .slot-ui,.solo-ver .vs-ui,.solo-ver .box-tg,.solo-ver .overview,.solo-ver .undo-imp{display:none!important}
 /* lámina vacía (diseñar desde cero) y menú de 15 gráficos */
-.slide.vacia{background:#fff}
 .vacia-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:22px 34px;border:3px dashed #d8cfbb;border-radius:22px;font:700 26px/1.3 Montserrat,sans-serif;color:#a49c8b;text-align:center;max-width:1100px;pointer-events:none;display:none}
 body.editing .slide.vacia .vacia-hint{display:block}
 body.editing .slide.vacia:has(.free) .vacia-hint{display:none}
@@ -614,3 +620,8 @@ body.editing .slot:not(.has):not(.cover):not(.slot-off){visibility:hidden;pointe
 .rt-bar .al-g button,.fprops .al-g button{display:inline-grid;place-items:center;min-width:34px}
 [data-editable][style*="justify"],.ftx[style*="justify"]{hyphens:auto}
 .rt-bar .al-g button.on{background:#f4ecda;box-shadow:inset 0 0 0 2px #c39531}
+
+/* elementos quitados por el usuario (vale para todas las plantillas) */
+.el-off{opacity:0!important;pointer-events:none!important}
+body.editing .el-off{opacity:.28!important;pointer-events:auto!important;outline:3px dashed #c8102e;outline-offset:4px}
+.vs-x.vs-ch{right:200px;background:rgba(154,116,34,.92)}

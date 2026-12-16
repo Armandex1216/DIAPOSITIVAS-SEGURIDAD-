@@ -76,6 +76,14 @@ Cada gráfico llega como una lámina con título, gráfico editable («✎ Datos
 - `supabase/optimizar-historial.sql` (ejecutar una vez): una versión del historial cada 3 minutos como máximo, en vez de una por cada guardado.
 - El lector de PPT (`assets/lib/pptxtojson.min.js`, MIT) y el importador se cargan solo cuando se usan.
 
+## Diciembre 2026 · edición completa, sin letras plomas y video solo local (PR de 16/12/2026)
+- **Lámina en blanco** con el mismo fondo, colores y adornos de la presentación (hexágonos, barra dorada, logo; en Navidad los adornos navideños). Sin contenido.
+- **Todo se edita**: en modo edición un clic en cualquier pieza (íconos, figuras, círculos, flechas, logos, portada) la selecciona. Barra del marco: 🎨 color, ▧ fondo, A− / A+ (letra o tamaño del ícono), ⟳ girar 15° (Mayús: al revés), ⤓ Pieza (lo de adentro), ⤒ Cuadro (lo que lo contiene), 👁 Ocultar, 🗑 Eliminar, ↺ Original. Alt+clic = la pieza de adentro. Se guarda en `layout['<lámina>:p<camino>']`.
+- **Sin letras plomas**: todo texto gris pasa solo a negro (lámina clara) o a blanco (fondo oscuro), también en gráficos, para que se lea en el proyector.
+- **Importar PPT**: además de textos, tarjetas, tablas, gráficos y fotos, ahora entran las formas (flechas, cheurones, estrellas, líneas, rombos, círculos…) como formas editables, los recuadros oscuros con su color y las viñetas de los marcadores de contenido.
+- **Riesgos críticos corporativo · «📝 Datos de la reunión»** (modo edición): formulario con unidades, control de fatiga, indicadores OPT, cada lámina de OPT (riesgo crítico, PETS, área, supervisor, nivel, fortalezas, oportunidades de mejora), «＋ Agregar otra OPT» y el video.
+- **Video solo en esta PC**: «🔄 Cambiar video» / «✕ Quitar video»; nunca se sube a Supabase (se quitó `D.uploadVideo`). Va dentro del archivo «⬇ Descargar» (.html).
+
 ## Guardado en la nube (Supabase)
 - Edición libre: no hay inicio de sesión. Todo lo que se edita (textos, cifras, gráficos, imágenes, posiciones, láminas ocultas) se guarda solo en la nube y todos lo ven al abrir.
 - Botón **☁ Guardado**: muestra el estado y permite **restaurar una versión anterior** (se guardan las últimas 300 por presentación).

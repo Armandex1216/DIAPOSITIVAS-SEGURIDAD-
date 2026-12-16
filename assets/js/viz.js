@@ -4,7 +4,7 @@
 (function () {
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nf = (v, d = 0) => Number(v).toLocaleString('es-PE', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const C = { ink: '#1a1917', mute: '#6f6b63', line: '#e6dfd1', soft: '#f4efe5', gold: '#c39531', red: '#d23c3c', green: '#1f9d5c', amber: '#e6a316', blue: '#2f6db5' };
+  const C = { ink: '#1a1917', mute: '#111', line: '#e6dfd1', soft: '#f4efe5', gold: '#c39531', red: '#d23c3c', green: '#1f9d5c', amber: '#e6a316', blue: '#2f6db5' };
   const css = `
 .fviz{overflow:visible}.vizbox{position:absolute;inset:0}.vizbox svg{display:block;width:100%;height:100%;overflow:visible;font-family:Montserrat,sans-serif}
 .vz-kpis{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px;height:100%}
