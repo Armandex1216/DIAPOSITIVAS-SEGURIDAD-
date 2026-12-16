@@ -12,7 +12,7 @@
   'use strict';
   const D = window.DECK, cfg = window.NUBE || {};
   if (!D || !cfg.url || !cfg.key || !window.supabase) { document.documentElement.classList.remove('nube-cargando'); return; }
-  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } });
+  const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false } }); D.sb = sb; // también lo usa «Elegir artículo» para correr los días siguientes
   const TABLE = 'diapo_cambios', BUCKET = 'diapositivas', id = D.deckId;
   const DIRTY = D.LSK + ':pendiente', STAMP = D.LSK + ':nube';
   const ui = document.querySelector('.ui'); const user = { email: 'libre' };

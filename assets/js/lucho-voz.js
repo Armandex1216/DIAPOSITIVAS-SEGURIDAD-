@@ -197,9 +197,11 @@
     /* ---------- controles en la lámina ---------- */
     slides.forEach(sl => {
       const lv = sl.querySelector('.lv'); if (!lv) return;
+      if (!lv.querySelector('[data-lv=art]')) lv.insertAdjacentHTML('beforeend', '<button class="lv-art" data-lv="art" title="Elegir el artículo del reglamento (uno o dos) que explicará el Ingeniero">📖 Elegir artículo</button>');
       lv.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; e.stopPropagation(); e.preventDefault();
         const a = b.dataset.lv, cur = run && run.sl === sl ? run.i : -1;
         if (a === 'edit') return openPanel(sl);
+        if (a === 'art') return openArts(sl);
         if (a === 'play') return run && run.sl === sl ? togglePause(sl) : play(sl, 0);
         if (a === 'next') return play(sl, Math.min(cfg().esc.length - 1, cur + 1));
         if (a === 'prev') return play(sl, Math.max(0, cur - 1)); });
@@ -226,9 +228,9 @@
     function openPanel(sl) {
       if (panel) panel.remove(); stop();
       panel = document.createElement('div'); panel.className = 'lp'; panel.setAttribute('data-noedit', '');
-      panel.innerHTML = `<div class="lp-box"><div class="lp-hd"><b>🎙 Guion del ingeniero</b><span>Escriba lo que el Ingeniero dirá, por partes. A cada parte puede ponerle una imagen (pegar con Ctrl+V, arrastrar o elegir): aparece mientras el Ingeniero la explica.</span><button class="lp-x" title="Cerrar">✕</button></div>
+      panel.innerHTML = `<div class="lp-box"><div class="lp-hd"><b>🎙 Guion del ingeniero</b><span>Lo que el Ingeniero dirá, por partes. Cada parte ya trae su animación. Para cambiar de artículo use «📖 Elegir artículo».</span><button class="lp-x" title="Cerrar">✕</button></div>
         <div class="lp-cfg"><label>Voz <select class="lp-voz"></select></label><label>Velocidad <input class="lp-vel" type="range" min=".7" max="1.3" step=".05"><em class="lp-velv"></em></label><button class="lp-test">🔊 Probar voz</button></div>
-        <div class="lp-warn"></div><div class="lp-list"></div><div class="lp-ft"><button class="lp-add">＋ Agregar parte</button><button class="lp-play">▶ Escuchar todo</button><button class="lp-ok">Listo</button></div>
+        <div class="lp-warn"></div><div class="lp-list"></div><div class="lp-ft"><button class="lp-arts">📖 Elegir artículo</button><button class="lp-add">＋ Agregar parte</button><button class="lp-play">▶ Escuchar todo</button><button class="lp-ok">Listo</button></div>
         <p class="lp-tip">Marcas: <b>*palabra*</b> = la dice con énfasis · <b>[pausa]</b> o <b>…</b> = pausa dramática · <b>¡…!</b> = más energía. Consejo: frases cortas y claras. Escriba los números como se leen si hace falta (por ejemplo «artículo cien»). La <b>voz natural</b> se descarga una vez y queda guardada: luego el Ingeniero habla aunque no haya señal (también en el archivo descargado).</p></div>`;
       document.body.appendChild(panel);
       const C = cfg(), list = panel.querySelector('.lp-list');
@@ -244,39 +246,95 @@
           catch (e) { D.toast('No se pudo cargar la voz natural (¿sin internet?). Se usará la voz del equipo.', 5000); } b.textContent = '🔊 Probar voz'; return; }
         if (!SS) return D.toast('Este navegador no tiene voz'); const u = new SpeechSynthesisUtterance(t); const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } u.rate = (+C.vel || 1) * 1.1; u.pitch = 1; SS.speak(u); };
       const draw = () => { list.innerHTML = C.esc.map((e, i) => `<div class="lp-row" data-i="${i}"><div class="lp-num">${i + 1}</div><div class="lp-tx"><select class="lp-tono" title="Cómo lo dice el Ingeniero">${Object.entries(TONOS).map(([k, t]) => `<option value="${k}" ${(e.tono || 'normal') === k ? 'selected' : ''}>${t.n}</option>`).join('')}</select><textarea placeholder="Lo que el Ingeniero dirá en esta parte… (use *palabra* para resaltar, [pausa] para una pausa)">${esc(e.t || '')}</textarea></div>
-          <div class="lp-img" tabindex="0" title="Clic para elegir, Ctrl+V para pegar o arrastre una imagen">${imgSrc(e.id) ? '<img>' : '<span>🖼 Imagen<br><small>clic · Ctrl+V · arrastrar</small></span>'}</div>
-          <div class="lp-acts"><button data-a="up" title="Subir">↑</button><button data-a="down" title="Bajar">↓</button><button data-a="noimg" title="Quitar imagen">🚫🖼</button><button data-a="play" title="Escuchar desde aquí">▶</button><button data-a="del" title="Borrar parte">✕</button></div></div>`).join('');
-        list.querySelectorAll('.lp-row').forEach(row => { const i = +row.dataset.i, e = C.esc[i], im = row.querySelector('.lp-img img'); if (im) resolve(imgSrc(e.id)).then(u => { if (u) im.src = u; }); }); };
+          <div class="lp-acts"><button data-a="up" title="Subir">↑</button><button data-a="down" title="Bajar">↓</button><button data-a="play" title="Escuchar desde aquí">▶</button><button data-a="del" title="Borrar parte">✕</button></div></div>`).join(''); };
       draw();
-      const putImg = (i, file) => { if (!file || !/^image\//.test(file.type)) return; D.compress(file, url => { store().images['lucho-' + C.esc[i].id] = url; D.persist(); draw(); refresh(); }); };
-      const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/*'; pick.hidden = true; panel.appendChild(pick); let pickI = 0;
-      pick.onchange = () => { putImg(pickI, pick.files[0]); pick.value = ''; };
       let focusI = 0;
       list.addEventListener('input', e => { const row = e.target.closest('.lp-row'); if (!row) return; const sc = C.esc[+row.dataset.i]; if (e.target.matches('.lp-tono')) sc.tono = e.target.value; else sc.t = e.target.value; save(); refresh(); });
       list.addEventListener('change', e => { if (!e.target.matches('.lp-tono')) return; const row = e.target.closest('.lp-row'); C.esc[+row.dataset.i].tono = e.target.value; D.persist(); });
       list.addEventListener('focusin', e => { const row = e.target.closest('.lp-row'); if (row) focusI = +row.dataset.i; });
       list.addEventListener('click', e => { const row = e.target.closest('.lp-row'); if (!row) return; const i = +row.dataset.i; focusI = i;
-        if (e.target.closest('.lp-img')) { pickI = i; pick.click(); return; }
         const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a;
         if (k === 'del') { if (C.esc.length > 1 || C.esc[0].t) { delete store().images['lucho-' + C.esc[i].id]; C.esc.splice(i, 1); if (!C.esc.length) C.esc.push({ id: uid(), t: '' }); } }
         if (k === 'up' && i > 0) [C.esc[i - 1], C.esc[i]] = [C.esc[i], C.esc[i - 1]];
         if (k === 'down' && i < C.esc.length - 1) [C.esc[i + 1], C.esc[i]] = [C.esc[i], C.esc[i + 1]];
-        if (k === 'noimg') delete store().images['lucho-' + C.esc[i].id];
         if (k === 'play') { close(); setTimeout(() => play(sl, i), 300); return; }
         D.persist(); draw(); refresh(); });
-      list.addEventListener('dragover', e => e.preventDefault());
-      list.addEventListener('drop', e => { const row = e.target.closest('.lp-row'); if (!row) return; e.preventDefault(); e.stopPropagation(); putImg(+row.dataset.i, [...e.dataTransfer.files].find(f => /^image\//.test(f.type))); });
-      panel.addEventListener('paste', e => { const it = [...(e.clipboardData || {}).items || []].find(x => x.type.startsWith('image/')); if (!it) return; e.preventDefault(); e.stopPropagation(); putImg(focusI, it.getAsFile()); }, true);
       panel.querySelector('.lp-add').onclick = () => { C.esc.push({ id: uid(), t: '' }); D.persist(); draw(); const ta = list.querySelectorAll('textarea'); ta[ta.length - 1].focus(); };
       const close = () => { D.persist(); refresh(); panel.remove(); panel = null; prefetch(); };
+      panel.querySelector('.lp-arts').onclick = () => { close(); openArts(sl); };
       panel.querySelector('.lp-x').onclick = close; panel.querySelector('.lp-ok').onclick = close;
       panel.querySelector('.lp-play').onclick = () => { close(); setTimeout(() => play(sl, 0), 300); };
       panel.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); }, true);
       panel.addEventListener('pointerdown', e => e.stopPropagation());
       setTimeout(() => { const ta = list.querySelector('textarea'); ta && ta.focus(); }, 50);
     }
+    /* ---------- elegir el artículo (uno o dos) del reglamento ---------- */
+    // Catálogo: data/articulos.js (Art. 102 al 423, texto literal y una animación por parte). Se carga solo cuando se usa.
+    const loadArts = () => window.ARTICULOS ? Promise.resolve(window.ARTICULOS) : (D.loadScript ? D.loadScript('data/articulos.js?v=20261215a') : Promise.reject()).then(() => window.ARTICULOS);
+    const artsDe = () => { const C = cfg(); if (Array.isArray(C.arts) && C.arts.length) return C.arts.map(Number);
+      const h = (slides[0].querySelector('.bd-art') || {}).textContent || ''; const m = h.match(/ART[ÍI]CULOS?\s*(?:N\.?\s*°?\s*)?(\d+)(?:\s*y\s*(\d+))?/i); if (m) return [+m[1], m[2] ? +m[2] : 0].filter(Boolean);
+      const e = C.esc.find(x => /^a\d+p/.test(x.id || '')); return e ? [+e.id.match(/^a(\d+)/)[1]] : []; };
+    const cabecera = (A, nums) => { const a = A[nums[0]]; if (!a) return '';
+      const sub = a.s ? ` <i>›</i> Subcapítulo ${esc(a.s)}` : ''; return `<b>${nums.length > 1 ? 'ARTÍCULOS ' + nums.join(' y ') : 'ARTÍCULO ' + nums[0]}</b> Capítulo ${esc(a.c)}${nums.length > 1 && A[nums[1]] && A[nums[1]].c !== a.c ? ' · ' + esc(A[nums[1]].c) : sub}`; };
+    const saludo = nums => `Buenos días con todos los presentes. [pausa] Hoy vamos a ver ${nums.length > 1 ? `los artículos ${nums[0]} y ${nums[1]}` : `el artículo ${nums[0]}`} del Reglamento de Seguridad y Salud Ocupacional en Minería. [pausa] `;
+    // arma el guion y las animaciones de los artículos elegidos sobre un «store» (el de esta presentación u otra)
+    function armar(A, nums, st, keys) {
+      st.meta = st.meta || {}; const old = st.meta.lucho || {}; st.images = st.images || {}; st.text = st.text || {};
+      Object.keys(st.images).forEach(k => { if (k.startsWith('lucho-')) delete st.images[k]; });
+      const out = []; nums.forEach((n, j) => (A[n].p || []).forEach(([t, svg], i) => { const id = `a${n}p${i + 1}`; out.push({ id, t: (i === 0 ? (j === 0 ? saludo(nums) : '[pausa] ') : '') + t, tono: 'normal' }); if (svg) st.images['lucho-' + id] = svg; }));
+      st.meta.lucho = { voz: old.voz || '', vel: old.vel || 1, esc: out, arts: nums, modo: 'literal-ds-pdf' };
+      const h = cabecera(A, nums); keys.forEach(k => { st.text[k] = h; }); return h; }
+    let artBox = null;
+    async function openArts(sl) {
+      if (artBox) artBox.remove(); stop();
+      artBox = document.createElement('div'); artBox.className = 'lp lp-arts'; artBox.setAttribute('data-noedit', '');
+      artBox.innerHTML = `<div class="lp-box"><div class="lp-hd"><b>📖 Elegir el artículo del día</b><span>Busque por número o por palabra. Si un día no se expuso, elija de nuevo ese artículo. Puede marcar «Dos artículos» para que el Ingeniero los explique en la misma lámina.</span><button class="lp-x" title="Cerrar">✕</button></div>
+        <div class="la-top"><input class="la-q" type="search" placeholder="Ej.: 150 · ventilación · explosivos · trabajos en altura"><label class="la-dos"><input type="checkbox"> Dos artículos en esta lámina</label></div>
+        <div class="la-sel"></div><div class="la-list"><p class="la-load">Cargando los artículos…</p></div>
+        <div class="lp-ft"><label class="la-run" title="Los reportes de los días siguientes que ya están creados toman los artículos que siguen, en orden"><input type="checkbox"> Correr también los días siguientes (ya creados) en orden</label><span style="flex:1"></span><button class="lp-cancel">Cancelar</button><button class="lp-ok">✔ Usar</button></div></div>`;
+      document.body.appendChild(artBox);
+      const box = artBox, close = () => { box.remove(); if (artBox === box) artBox = null; };
+      box.querySelector('.lp-x').onclick = close; box.querySelector('.lp-cancel').onclick = close;
+      box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') close(); }, true); box.addEventListener('pointerdown', e => e.stopPropagation());
+      box.onclick = e => { if (e.target === box) close(); };
+      let A; try { A = await loadArts(); } catch (e) { box.querySelector('.la-list').innerHTML = '<p class="la-load">No se pudo cargar la lista de artículos (¿sin internet?).</p>'; return; }
+      if (!A) return;
+      const ahora = artsDe(), dos = box.querySelector('.la-dos input'), q = box.querySelector('.la-q'), list = box.querySelector('.la-list'), selBox = box.querySelector('.la-sel');
+      let pick = ahora.length ? ahora.slice() : []; dos.checked = pick.length > 1;
+      const nums = Object.keys(A).map(Number).sort((a, b) => a - b), sig = ahora.length ? Math.max(...ahora) + 1 : 0;
+      const norm = x => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+      const paintSel = () => { selBox.innerHTML = pick.length ? `Elegido: ${pick.map(n => `<b>Art. ${n}</b> · ${esc(A[n].t)}`).join(' <i>+</i> ')}` : '<i>Elija un artículo de la lista</i>'; };
+      const paint = () => { const t = norm(q.value.trim()); let k = 0, html = '', cap = '';
+        for (const n of nums) { const a = A[n]; if (t && (/^\d+$/.test(t) ? !String(n).startsWith(t) : !norm(a.c + ' ' + a.s + ' ' + a.t + ' ' + a.x).includes(t))) continue; if (++k > 400) break;
+          if (a.c !== cap) { cap = a.c; html += `<h6>Capítulo ${esc(a.c)}</h6>`; }
+          html += `<button class="la-it ${pick.includes(n) ? 'on' : ''} ${n === sig ? 'sig' : ''} ${ahora.includes(n) ? 'hoy' : ''}" data-n="${n}"><b>Art. ${n}</b><span><em>${esc(a.t)}${n === sig ? ' · <u>siguiente</u>' : ''}${ahora.includes(n) ? ' · <u>actual</u>' : ''}</em>${esc(a.x.slice(0, 170))}${a.x.length > 170 ? '…' : ''}</span><small>${a.p.length} ${a.p.length > 1 ? 'partes' : 'parte'}</small></button>`; }
+        list.innerHTML = html || '<p class="la-load">No hay artículos con esa búsqueda.</p>'; paintSel(); };
+      paint(); const go = list.querySelector('.la-it.sig') || list.querySelector('.la-it.hoy'); if (go) go.scrollIntoView({ block: 'center' });
+      q.oninput = paint; dos.onchange = () => { if (!dos.checked) pick = pick.slice(0, 1); paint(); };
+      list.onclick = e => { const b = e.target.closest('.la-it'); if (!b) return; const n = +b.dataset.n;
+        if (dos.checked) { pick = pick.includes(n) ? pick.filter(x => x !== n) : pick.concat(n).slice(-2); pick.sort((a, b) => a - b); } else pick = [n]; paint(); };
+      setTimeout(() => q.focus(), 60);
+      box.querySelector('.lp-ok').onclick = async () => { if (!pick.length) return D.toast('Elija un artículo de la lista');
+        const keys = slides.map(s => s.querySelector('.bd-art')).filter(Boolean).map(el => D.textKey(el));
+        const h = armar(A, pick, store(), keys);
+        slides.forEach(s => { const el = s.querySelector('.bd-art'); if (el) { el.innerHTML = h; el.dataset.orig = h; } });
+        D.persist(); refresh(); prefetch(); const run2 = box.querySelector('.la-run input').checked; close();
+        D.toast(`Listo: ${pick.length > 1 ? 'artículos ' + pick.join(' y ') : 'artículo ' + pick[0]} con su guion y animaciones`, 3500);
+        if (run2) correrSiguientes(A, Math.max(...pick) + 1, keys); };
+    }
+    // los reportes de los días siguientes (ya creados en la misma carpeta) toman los artículos que siguen, uno por día
+    async function correrSiguientes(A, desde, keys) {
+      const sb = D.sb; if (!sb || !D.deckId) return D.toast('Sin conexión con la nube: no se pudieron correr los días siguientes', 5000);
+      try { const yo = (await sb.from('diapo_decks').select('carpeta,fecha,plantilla').eq('id', D.deckId).single()).data; if (!yo || !yo.fecha) throw new Error('sin fecha');
+        const sig = (await sb.from('diapo_decks').select('id,fecha').eq('carpeta', yo.carpeta).eq('plantilla', yo.plantilla).eq('borrado', false).gt('fecha', yo.fecha).order('fecha')).data || [];
+        let n = desde, k = 0;
+        for (const d of sig) { while (!A[n] && n < 1000) n++; if (!A[n]) break;
+          const r = (await sb.from('diapo_cambios').select('data').eq('deck_id', d.id).maybeSingle()).data; const st = (r && r.data) || {};
+          armar(A, [n], st, keys); const up = await sb.from('diapo_cambios').upsert({ deck_id: d.id, data: st, updated_at: new Date().toISOString(), updated_by: 'elegir-articulo' }); if (up.error) throw up.error; n++; k++; }
+        D.toast(k ? `Días siguientes actualizados: ${k} reporte(s), desde el artículo ${desde}` : 'No hay reportes de días siguientes creados', 5000);
+      } catch (e) { console.warn(e); D.toast('No se pudieron correr los días siguientes: ' + (e.message || e), 6000); } }
     // para la descarga: deja todo el audio del guion dentro del archivo (Lucho habla sin internet)
     async function bundle() { const list = allChunks(); await prefetch(list); const out = {}; list.forEach(c => { const k = keyOf(nParams(c)); if (MEM[k]) out[k] = MEM[k]; }); return out; }
-    D.lucho = { play: () => play(slides[0], 0), stop, open: () => openPanel(slides[0]), prefetch: () => prefetch(), bundle };
+    D.lucho = { play: () => play(slides[0], 0), stop, open: () => openPanel(slides[0]), arts: () => openArts(slides[0]), prefetch: () => prefetch(), bundle };
   }
 })();

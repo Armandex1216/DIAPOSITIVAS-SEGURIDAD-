@@ -329,7 +329,7 @@
     if (op === 'split') { if (P.cs === 1 && P.rs === 1) { D.toast('La celda no está unida'); return; } const tag = cell.tagName.toLowerCase(); cell.colSpan = 1; cell.rowSpan = 1; let ref = cell; for (let j = 1; j < P.cs; j++) { const n = newCell(tag); ref.after(n); ref = n; }
       const T2 = tgrid(t); for (let i = 1; i < P.rs; i++) for (let j = 0; j < P.cs; j++) placeCell(T2, P.r + i, P.c + j, newCell(tag)); }
     if (op === 'clear') { cell.innerHTML = '&nbsp;'; }
-    if (op === 'alL' || op === 'alC' || op === 'alR') { const al = { alL: 'left', alC: 'center', alR: 'right' }[op]; for (let r = 0; r < T.rows.length; r++) { const x = T.g[r][P.c]; if (x) x.style.textAlign = al; } }
+    if (op === 'alL' || op === 'alC' || op === 'alR' || op === 'alJ') { const al = { alL: 'left', alC: 'center', alR: 'right', alJ: 'justify' }[op]; for (let r = 0; r < T.rows.length; r++) { const x = T.g[r][P.c]; if (x) x.style.textAlign = al; } }
     if (op === 'bold') cell.style.fontWeight = parseInt(getComputedStyle(cell).fontWeight, 10) >= 600 ? '400' : '800';
     if (op === 'hdr') { const tr = cell.closest('tr'); if (tr.parentElement.tagName === 'THEAD') return; let th = $('thead', t); if (!th) { th = document.createElement('thead'); t.prepend(th); } [...tr.children].forEach(c => { const n = document.createElement('th'); n.innerHTML = c.innerHTML; n.colSpan = c.colSpan; n.rowSpan = c.rowSpan; n.contentEditable = 'true'; c.replaceWith(n); }); th.appendChild(tr); }
     $$('td,th', t).forEach(c => { if (D.editing()) c.contentEditable = 'true'; }); saveT(t); D.toast('Tabla actualizada', 900);
@@ -339,7 +339,7 @@
     openCtx(x, y, `<h6>Tabla</h6><button data-c="rowAbove">⬆ Insertar fila arriba</button><button data-c="rowBelow">⬇ Insertar fila abajo</button><button data-c="colLeft">⬅ Insertar columna a la izquierda</button><button data-c="colRight">➡ Insertar columna a la derecha</button><hr>
       <button data-c="rowDel" class="danger">✕ Eliminar fila</button><button data-c="colDel" class="danger">✕ Eliminar columna</button><hr>
       <button data-c="mergeR">⇥ Unir con la celda de la derecha</button><button data-c="mergeD">⤓ Unir con la celda de abajo</button><button data-c="split">⊞ Separar celdas</button><hr>
-      <button data-c="alL">⯇ Columna a la izquierda</button><button data-c="alC">≡ Columna centrada</button><button data-c="alR">⯈ Columna a la derecha</button><button data-c="bold">N Negrita en la celda</button><button data-c="hdr">▤ Convertir fila en encabezado</button><button data-c="clear">⌫ Vaciar celda</button>
+      <button data-c="alL">⯇ Columna a la izquierda</button><button data-c="alC">≡ Columna centrada</button><button data-c="alR">⯈ Columna a la derecha</button><button data-c="alJ">☰ Columna justificada</button><button data-c="bold">N Negrita en la celda</button><button data-c="hdr">▤ Convertir fila en encabezado</button><button data-c="clear">⌫ Vaciar celda</button>
       <p class="ep-help">Arrastre el borde derecho de una celda para cambiar el ancho · pegue celdas de Excel con Ctrl+V</p>`, op => tOp(cell, op));
   }
   // ancho de columnas: arrastrar el borde derecho de cualquier celda

@@ -151,3 +151,13 @@ assets/img/                fotos y logos del PPT original
 - `data-go="s-agenda"`: al hacer clic salta a esa lámina.
 
 > Las presentaciones contienen datos internos con nombres de trabajadores. No publicarlas en un sitio abierto sin protección de acceso.
+
+## Diciembre 2026 (15/12): todo se mueve, barra a la izquierda, artículo a elección
+- **Todo editable como Canva**: en modo edición, un clic en cualquier título, texto, tabla o cuadro de la plantilla lo marca; se mueve con ✥ o arrastrando el borde y cambia de tamaño con la esquina dorada (el texto se acomoda solo, no se corta). «↺ Original» lo devuelve a su lugar. Alt+clic marca el bloque de adentro.
+- **Barra de edición a la izquierda**: los paneles de texto, elemento, foto y alinear se juntan en una columna a la izquierda; ya no tapan la lámina.
+- **＋ Lámina en blanco** al final de la tira de láminas (en todas las presentaciones): agrega una lámina vacía.
+- **Sin casillas para fotos**: las casillas vacías no se ven ni al editar; las fotos se pegan libres con Ctrl+V donde esté el mouse.
+- **Reporte diario · 📖 Elegir artículo** (lámina «Aprendamos juntos», modo edición): cualquier artículo del 102 al 423 del reglamento, buscando por número o palabra; uno o **dos artículos** en la misma lámina. Cada artículo trae su guion literal y sus animaciones (`data/articulos.js`, `assets/img/lucho/art<N>/`). Opción «Correr también los días siguientes»: los reportes ya creados de los días siguientes toman los artículos que siguen, en orden. El guion ya no lleva fotos.
+- Reporte diario nuevo: toma solo el artículo que sigue al del último reporte.
+- **Carpeta**: menú ⋯ de cada presentación → ✎ Nombre (renombrar) y **⧉ Hacer una copia** (misma carpeta, nombre + «COPIA»).
+- Generador de artículos y animaciones: `tools/articulos/` (ver LEEME.md).
