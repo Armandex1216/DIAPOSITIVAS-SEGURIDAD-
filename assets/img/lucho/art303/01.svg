@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="A" viewBox="0 0 960 340" width="960" height="340"><style>
+svg.A text{font-family:Montserrat,'Segoe UI','Arial Black',Arial,sans-serif}
+.A .p{animation:Ap .7s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.A .u{animation:Au .7s cubic-bezier(.2,.8,.2,1) both}
+.A .f{animation:Af 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.A .sh{animation:Ash .18s linear infinite}
+.A .sp{animation:Asp 9s linear infinite;transform-box:fill-box;transform-origin:center}
+.A .bl{animation:Abl 1.2s ease-in-out infinite}
+.A .fl{animation:Afl .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.A .wv{animation:Awv 2s ease-in-out infinite}
+.A .mv{animation:Amv 3s linear infinite}
+.A .pl{animation:Apl 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.A .gr{animation:Agr 1.2s .6s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:50% 100%}
+.A .dr{stroke-dasharray:120;animation:Adr 1s 1s ease-out both}
+@keyframes Ap{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes Au{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes Af{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes Ash{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,-2px)}}
+@keyframes Asp{to{transform:rotate(360deg)}}
+@keyframes Abl{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes Afl{from{transform:scale(1,1)}to{transform:scale(.92,1.08)}}
+@keyframes Awv{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+@keyframes Amv{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes Apl{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes Agr{from{transform:scaleY(0)}to{transform:none}}
+@keyframes Adr{from{stroke-dashoffset:120}to{stroke-dashoffset:0}}
+</style>
+<g class="u"><rect x="16" y="10" width="322" height="42" rx="10" fill="#7a4fb5"/><text x="177" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" letter-spacing="1.5" textLength="282" lengthAdjust="spacingAndGlyphs">ART. 303 · CABLES</text></g>
+<g class="u" style="animation-delay:0.30s"><rect x="20" y="124" width="450" height="110" rx="14" fill="#fff" stroke="#7a4fb5" stroke-width="5"/><circle cx="42" cy="124" r="18" fill="#7a4fb5"/><text x="42" y="131" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">a</text><text x="245" y="174" text-anchor="middle" font-size="19" font-weight="800" fill="#1a1917">Que la resistencia existente haya</text><text x="245" y="198" text-anchor="middle" font-size="19" font-weight="800" fill="#1a1917">disminuido</text></g><g class="u" style="animation-delay:0.65s"><rect x="490" y="124" width="450" height="110" rx="14" fill="#fff" stroke="#7a4fb5" stroke-width="5"/><circle cx="512" cy="124" r="18" fill="#7a4fb5"/><text x="512" y="131" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">b</text><text x="715" y="186" text-anchor="middle" font-size="19" font-weight="800" fill="#1a1917">Que la sección de un segmento de cable</text></g><g class="p" style="animation-delay:1.20s"><g transform="translate(330 292) scale(.36)"><g class="f"><path d="M-70 -50 C-20 -50 -40 50 10 50 C50 50 50 -10 70 -10" fill="none" stroke="#5a554b" stroke-width="14" stroke-linecap="round"/><path d="M-70 -50 C-20 -50 -40 50 10 50 C50 50 50 -10 70 -10" fill="none" stroke="#c9c2b4" stroke-width="4" stroke-dasharray="6 8"/></g></g></g><g class="p" style="animation-delay:1.50s"><g transform="translate(480 292) scale(.36)"><g class="f"><rect x="-70" y="-70" width="140" height="14" fill="#5a554b"/><line x1="0" y1="-56" x2="0" y2="10" stroke="#1a1917" stroke-width="5"/><g class="f"><path d="M-12 10 h24 v10 q0 18 -12 18 q-12 0 -12 -12" fill="none" stroke="#1a1917" stroke-width="6"/><rect x="-34" y="34" width="68" height="34" rx="4" fill="#c39531" stroke="#1a1917" stroke-width="4"/></g></g></g></g><g class="p" style="animation-delay:1.80s"><g transform="translate(630 292) scale(.36)"><g class="f"><path d="M-60 -70 v140 M60 -70 v140" stroke="#5a554b" stroke-width="10"/><path d="M-60 -40 h120 M-60 0 h120 M-60 40 h120" stroke="#8a9097" stroke-width="5"/><g class="f"><rect x="-30" y="-24" width="60" height="50" rx="4" fill="#f5c400" stroke="#1a1917" stroke-width="5"/><line x1="0" y1="-24" x2="0" y2="-70" stroke="#1a1917" stroke-width="4"/></g></g></g></g></svg>

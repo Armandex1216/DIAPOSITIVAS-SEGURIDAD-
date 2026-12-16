@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: 77aa39a549 */
-const VERSION = '20261215anim';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: 74447663e7 */
+const VERSION = '74447663e7';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
@@ -269,6 +269,7 @@ const FILES = [
 "assets/lib/pptxtojson.min.js",
 "assets/lib/supabase.min.js",
 "assets/lib/three.min.js",
+"data/articulos.js",
 "data/catalogo.js",
 "data/csst-2026-11-cambios.js",
 "data/csst-2026-12.js",

@@ -587,3 +587,24 @@ body.ui-on .navtop,body.editing .navtop,.navtop:hover{opacity:1}
 .navtop button[data-nv=menu]{background:var(--gold);color:#1a1917}
 @media print{.navtop{display:none!important}}
 body.editing:has(.navtop) .edit-badge{left:50%;max-width:calc(100vw - 760px);white-space:normal;text-align:center}
+
+/* ===== Diciembre 2026: barra de edición a la IZQUIERDA (no tapa la lámina) y marco para mover cualquier bloque ===== */
+.ed-dock{position:fixed;left:10px;top:62px;bottom:182px;width:282px;z-index:97;display:none;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden;padding:2px 4px 2px 0;scrollbar-width:thin}
+body.editing .ed-dock{display:flex}
+.ed-dock:empty,.ed-dock:not(:has(> .on)){pointer-events:none}
+.ed-dock>.rt-bar,.ed-dock>.fprops,.ed-dock>.ep-align{position:static!important;left:auto!important;top:auto!important;transform:none!important;max-width:none!important;width:auto!important;justify-content:flex-start!important;flex-wrap:wrap!important;margin:0!important}
+.ed-dock>:not(.on){display:none!important}
+.ed-dock>.rt-bar select,.ed-dock>.fprops select{max-width:124px}
+.ed-dock .fp-img{justify-content:flex-start}
+.ed-dock .fp-img label.rg input{width:60px}
+.ed-dock>.rt-bar .sep,.ed-dock>.fprops .sep{display:none}
+.ed-dock .dock-h{font:900 11px Montserrat,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e8c97f;padding:2px 4px}
+.sel-box .mve{position:absolute;pointer-events:auto;cursor:move!important;display:none}
+.sel-box.is-txt .mve{display:block}
+.sel-box .mve.t{left:0;right:0;top:-12px;height:10px}.sel-box .mve.b{left:0;right:0;bottom:-12px;height:10px}
+.sel-box .mve.l{top:0;bottom:0;left:-12px;width:10px}.sel-box .mve.r{top:0;bottom:0;right:-12px;width:10px}
+.sel-box.bar-bajo .sel-bar{top:auto;bottom:-62px}
+/* sin casillas que «exigen» foto: las vacías no se ven ni al editar (la foto se pega libre con Ctrl+V donde uno quiera) */
+body.editing .slot:not(.has):not(.cover):not(.slot-off){visibility:hidden;pointer-events:none}
+.filmstrip .fs-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:132px}
+.filmstrip .fs-add small{font:800 11px/1.2 Montserrat,sans-serif;letter-spacing:.04em;text-transform:uppercase}

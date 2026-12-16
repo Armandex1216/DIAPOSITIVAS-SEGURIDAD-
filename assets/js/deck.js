@@ -88,7 +88,7 @@
   // al guardar, se quitan los restos de las animaciones (translate/rotate/scale/transform/opacity en línea) y marcas del editor
   D.cleanHTML = h => String(h).replace(/\s*style="([^"]*)"/g, (m, st) => { const keep = st.split(';').map(x => x.trim()).filter(x => x && !/^(translate|rotate|scale|transform|opacity|visibility|will-change|filter)\s*:/i.test(x)); return keep.length ? ` style="${keep.join('; ')};"` : ''; })
     .replace(/\s*class="([^"]*)"/g, (m, c) => { const k = c.split(/\s+/).filter(x => x && !/^(tt-row|tt-sel|is-sel|sel-on)$/.test(x)); return k.length ? ` class="${k.join(' ')}"` : ''; });
-  function fit() { const ed = body.classList.contains('editing') || body.classList.contains('moving'), R = ed ? 128 : 0, T = ed ? 124 : 0, Bm = ed ? 168 : 0, Lm = ed ? 14 : 0;
+  function fit() { const ed = body.classList.contains('editing') || body.classList.contains('moving'), R = ed ? 128 : 0, T = ed ? 70 : 0, Bm = ed ? 168 : 0, Lm = ed ? 300 : 0; // a la izquierda va la barra de edición (dock)
     const s = Math.min((innerWidth - R - Lm) / W, (innerHeight - T - Bm) / H), dx = (Lm - R) / 2, dy = (T - Bm) / 2;
     stage.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${s})`; D.scale = s; if (D.drawSel) D.drawSel(); }
   new MutationObserver(() => { const k = body.classList.contains('editing') + ':' + body.classList.contains('moving'); if (k !== fit._k) { fit._k = k; fit(); } }).observe(body, { attributes: true, attributeFilter: ['class'] });
@@ -312,7 +312,7 @@
     const firma = slides.map(sl => sl.id + (isHidden(sl) ? '·o' : '')).join('|');
     if (todas || strip._firma !== firma || strip.children.length !== slides.length + 1) {
       strip._firma = firma;
-      strip.innerHTML = slides.map((sl, i) => `<div class="fs-it ${isHidden(sl) ? 'off' : ''}" data-n="${i}" data-id="${sl.id}" draggable="true" title="${(sl.dataset.title || '').replace(/"/g, '')}"><div class="fs-th"></div><span class="fs-n">${i + 1}</span>${isHidden(sl) ? '<span class="fs-oc">oculta</span>' : ''}<span class="fs-b"><button data-f="eye" title="${isHidden(sl) ? 'Mostrar esta lámina al presentar' : 'Ocultar esta lámina al presentar (no se borra)'}">${isHidden(sl) ? '👁' : '🚫'}</button><button data-f="dup" title="Duplicar">⧉</button><button data-f="del" title="Eliminar u ocultar">🗑</button></span></div>`).join('') + '<button class="fs-add" title="Agregar una lámina en blanco después de la actual">＋</button>';
+      strip.innerHTML = slides.map((sl, i) => `<div class="fs-it ${isHidden(sl) ? 'off' : ''}" data-n="${i}" data-id="${sl.id}" draggable="true" title="${(sl.dataset.title || '').replace(/"/g, '')}"><div class="fs-th"></div><span class="fs-n">${i + 1}</span>${isHidden(sl) ? '<span class="fs-oc">oculta</span>' : ''}<span class="fs-b"><button data-f="eye" title="${isHidden(sl) ? 'Mostrar esta lámina al presentar' : 'Ocultar esta lámina al presentar (no se borra)'}">${isHidden(sl) ? '👁' : '🚫'}</button><button data-f="dup" title="Duplicar">⧉</button><button data-f="del" title="Eliminar u ocultar">🗑</button></span></div>`).join('') + '<button class="fs-add" title="Agregar una lámina en blanco, vacía, después de la actual">＋<small>Lámina en blanco</small></button>';
       const its = $$('.fs-it', strip); let k = 0; const next = () => { const t = performance.now(); while (k < its.length && performance.now() - t < 30) { const it = its[k]; miniatura(slides[+it.dataset.n], $('.fs-th', it)); k++; } if (k < its.length) requestAnimationFrame(next); }; requestAnimationFrame(next);
     } else { const it = strip.querySelector(`.fs-it[data-n="${D.i}"]`); if (it) miniatura(slides[D.i], $('.fs-th', it)); }
     strip.mark();
@@ -320,7 +320,7 @@
   strip.mark = () => { $$('.fs-it', strip).forEach(it => it.classList.toggle('cur', +it.dataset.n === D.i)); const c = strip.querySelector('.fs-it.cur'); if (c) { const r = c.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth - 130) c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } };
   strip.refrescar = todas => { clearTimeout(stripT); stripT = setTimeout(() => pintarTira(todas), todas ? 50 : 900); };
   strip.addEventListener('click', e => { const b = e.target.closest('[data-f]'), it = e.target.closest('.fs-it');
-    if (e.target.closest('.fs-add')) { if (D.editor) D.editor.newSlide('blank'); return; }
+    if (e.target.closest('.fs-add')) { if (D.editor) D.editor.newSlide('empty'); return; }
     if (!it) return; const n = slides.findIndex(sl => sl.id === it.dataset.id); if (n < 0) { strip.refrescar(true); return; } // por id, no por posición
     if (b && b.dataset.f === 'eye') { e.stopPropagation(); const sl = slides[n]; store.hidden[sl.id] = !isHidden(sl); persist(); applyHidden(); update(); strip.refrescar(true); toast(isHidden(sl) ? 'Lámina oculta: no sale al presentar ni en el PDF' : 'Lámina visible otra vez', 2200); return; }
     if (b) { e.stopPropagation(); if (n !== D.i) go(n); setTimeout(() => D.editor && D.editor.newSlide(b.dataset.f), n !== D.i ? 350 : 0); return; }
@@ -534,15 +534,15 @@
   function applyLayout(el, L) {
     const x = (L && L.x) || 0, y = (L && L.y) || 0;
     if (window.gsap && el.matches(ANIM_SEL)) { el._lay = { x, y }; el.style.translate = ''; gsap.set(el, { x, y }); }
-    else el.style.translate = x || y ? `${x}px ${y}px` : ''; el.style.width = L && L.w ? L.w + 'px' : ''; el.style.height = L && L.h ? L.h + 'px' : ''; if (L && (L.w || L.h)) el.style.maxWidth = 'none'; el.style.zIndex = L && L.z ? L.z : ''; if (L && L.z && getComputedStyle(el).position === 'static') el.style.position = 'relative'; }
+    else el.style.translate = x || y ? `${x}px ${y}px` : ''; el.style.width = L && L.w ? L.w + 'px' : ''; { const txt = !el.matches('img,.slot,.chartbox,.free,.photos') && !el.querySelector('img,canvas,video,iframe,.slot,svg'); /* textos: el alto es mínimo y el texto se acomoda solo (no se corta) */ el.style.height = L && L.h && !txt ? L.h + 'px' : ''; el.style.minHeight = L && L.h && txt ? L.h + 'px' : ''; } if (L && (L.w || L.h)) el.style.maxWidth = 'none'; el.style.zIndex = L && L.z ? L.z : ''; if (L && L.z && getComputedStyle(el).position === 'static') el.style.position = 'relative'; }
   function loadLayout() { try { aplicarOcultos(); } catch (e) { } slides.forEach(sl => { movables(sl).forEach((el, i) => { const L = store.layout[sl.id + ':' + i]; if (L) applyLayout(el, L); }); movX(sl).forEach((el, i) => { const L = store.layout[sl.id + ':x' + i]; if (L) applyLayout(el, L); }); movY(sl).forEach((el, i) => { const L = store.layout[sl.id + ':y' + i]; if (L) applyLayout(el, L); }); }); }
-  let selEl = null, editSel = false; const selBox = document.createElement('div'); selBox.className = 'sel-box'; selBox.innerHTML = '<i class="mvh" title="Arrastre para mover el cuadro">✥</i><i class="rz" title="Arrastre para cambiar el tamaño"></i><div class="sel-bar"><button data-mv="up" title="Traer al frente">⬆ Frente</button><button data-mv="reset" title="Volver a la posición y tamaño originales">↺ Original</button><button data-mv="hide" title="Ocultar este elemento de la plantilla (no sale al presentar; se puede volver a mostrar)">👁 Ocultar</button><button data-mv="del" class="mv-del" title="Eliminar este elemento">🗑 Eliminar</button></div>';
+  let selEl = null, editSel = false; const selBox = document.createElement('div'); selBox.className = 'sel-box'; selBox.innerHTML = '<i class="mve t" title="Arrastre el borde para mover"></i><i class="mve b" title="Arrastre el borde para mover"></i><i class="mve l" title="Arrastre el borde para mover"></i><i class="mve r" title="Arrastre el borde para mover"></i><i class="mvh" title="Arrastre para mover el cuadro">✥</i><i class="rz" title="Arrastre para cambiar el tamaño"></i><div class="sel-bar"><button data-mv="up" title="Traer al frente">⬆ Frente</button><button data-mv="reset" title="Volver a la posición y tamaño originales">↺ Original</button><button data-mv="hide" title="Ocultar este elemento de la plantilla (no sale al presentar; se puede volver a mostrar)">👁 Ocultar</button><button data-mv="del" class="mv-del" title="Eliminar este elemento">🗑 Eliminar</button></div>';
   D.moving = () => body.classList.contains('moving');
   const paintHideBtn = () => { const hb = selBox.querySelector('[data-mv=hide]'); if (!hb || !selEl || selEl.dataset.fid) return; const sl = selEl.closest('.slide'); hb.textContent = store.hidden['el:' + mkey(sl, selEl)] ? '👁 Mostrar' : '🚫 Ocultar'; };
   function aplicarOcultos() { slides.forEach(sl => { const m = movables(sl), x = movX(sl); m.forEach((el, i) => el.classList.toggle('el-off', !!store.hidden['el:' + sl.id + ':' + i])); x.forEach((el, i) => el.classList.toggle('el-off', !!store.hidden['el:' + sl.id + ':x' + i])); movY(sl).forEach((el, i) => el.classList.toggle('el-off', !!store.hidden['el:' + sl.id + ':y' + i])); }); }
   D.aplicarOcultos = aplicarOcultos;
-  function drawSel() { paintHideBtn(); selBox.classList.toggle('is-txt', !!(selEl && editSel && !D.moving() && selEl.matches('.rich'))); if (!selEl || !(D.moving() || (editSel && D.editing()))) { selBox.remove(); return; } selBox.classList.toggle('is-free', !!selEl.dataset.fid); const sl = selEl.closest('.slide'); if (selBox.parentNode !== sl) sl.appendChild(selBox); const a = sl.getBoundingClientRect(), r = selEl.getBoundingClientRect(), k = D.scale;
-    Object.assign(selBox.style, { left: (r.left - a.left) / k + 'px', top: (r.top - a.top) / k + 'px', width: r.width / k + 'px', height: r.height / k + 'px' }); }
+  function drawSel() { paintHideBtn(); selBox.classList.toggle('is-txt', !!(selEl && editSel && !D.moving() && !selEl.dataset.fid)); if (!selEl || !(D.moving() || (editSel && D.editing()))) { selBox.remove(); return; } selBox.classList.toggle('is-free', !!selEl.dataset.fid); const sl = selEl.closest('.slide'); if (selBox.parentNode !== sl) sl.appendChild(selBox); const a = sl.getBoundingClientRect(), r = selEl.getBoundingClientRect(), k = D.scale;
+    Object.assign(selBox.style, { left: (r.left - a.left) / k + 'px', top: (r.top - a.top) / k + 'px', width: r.width / k + 'px', height: r.height / k + 'px' }); selBox.classList.toggle('bar-bajo', (r.top - a.top) / k < 90); }
   const lay = el => { const sl = el.closest('.slide'), k = mkey(sl, el); return [k, store.layout[k] || (store.layout[k] = {})]; };
   function toggleMove() {
     if (SOLO_VER && !D.moving()) return;
@@ -558,9 +558,18 @@
   const imgTarget = e => { if (!D.editing() || D.moving() || e.button || SOLO_VER) return null; if (e.target.closest('[data-s],.sel-bar,.free,.free-layer,.cover-bg,.bg-ui,input,button')) return null;
     let el = e.target.closest(IMG_SEL); if (!el || !slides[D.i].contains(el)) return null; if (el.matches('.slot')) { if (el.classList.contains('slot-off')) return null; el = wrapOf(el) || el; } return el; };
   let tapImg = null;
+  // en modo edición, cualquier bloque de la plantilla (títulos, textos, tablas, cuadros, etiquetas) se selecciona con un clic: se mueve con ✥ o el borde y cambia de tamaño con la esquina
+  const blockTarget = e => { if (!D.editing() || D.moving() || SOLO_VER || e.button) return null; const t = e.target, sl = slides[D.i];
+    if (!sl || !sl.contains(t) || t.closest('.sel-box,.free,.free-layer,.cover-bg,.lv,button,input,select,textarea,.tbl-tool,.slot-ui,.box-tg,.data-btn,.slot-btns,.vs-ui')) return null;
+    const ok = new Set([...movables(sl), ...movX(sl)]); let best = null;
+    for (let el = t; el && el !== sl; el = el.parentElement) if (ok.has(el) && !el.matches('.slot,.photos,.cover-bg')) best = el;
+    if (best && e.altKey) { for (let el = t; el && el !== sl; el = el.parentElement) if (ok.has(el) && el !== best) return el; }
+    return best; };
   stage.addEventListener('pointerdown', e => {
-    const imgEl = !D.moving() && (imgTarget(e) || (editSel && e.target.closest('.sel-box .rz,.sel-box .mvh') ? selEl : null));
-    if (!D.moving() && !imgEl) { if (editSel && !e.target.closest('.sel-bar') && !(selEl && selEl.matches('.rich') && selEl.contains(e.target))) { editSel = false; selEl = null; drawSel(); } return; }
+    const imgEl = !D.moving() && (imgTarget(e) || (editSel && e.target.closest('.sel-box .rz,.sel-box .mvh,.sel-box .mve') ? selEl : null));
+    if (!D.moving() && !imgEl) { if (e.target.closest('.sel-bar')) return; const blk = blockTarget(e);
+      if (blk) { if (blk !== selEl || !editSel) { selEl = blk; editSel = true; drawSel(); } return; } // como Canva: clic en cualquier texto, título, tabla o cuadro → marco para moverlo y cambiar su tamaño
+      if (editSel && !(selEl && selEl.contains(e.target))) { editSel = false; selEl = null; drawSel(); } return; }
     if (e.target.closest('.sel-bar')) return; e.preventDefault(); e.stopPropagation();
     const sl = slides[D.i]; const rz = e.target.closest('.rz');
     if (imgEl && !rz) { const sh = imgEl.querySelector && imgEl.matches('.slot') ? imgEl : imgEl.querySelector('.slot'); tapImg = { el: imgEl, slot: sh || imgEl.closest('.slot'), moved: false }; selEl = imgEl; editSel = true; drawSel(); }
@@ -588,8 +597,13 @@
   addEventListener('resize', drawSel);
   // cuadros de texto (observaciones, acciones…): al escribir en ellos aparece el marco con ✥ para moverlo y la esquina dorada para el tamaño
   const richOf = t => { const el = t && t.closest && t.closest('.rich'); return el && !el.closest('.free,.free-layer,.chartbox,[data-noedit]') && slides[D.i] && slides[D.i].contains(el) && movX(slides[D.i]).includes(el) ? el : null; };
-  document.addEventListener('focusin', e => { if (!D.editing() || D.moving() || SOLO_VER) return; const el = richOf(e.target); if (!el) return; selEl = el; editSel = true; drawSel(); });
+  document.addEventListener('focusin', e => { if (!D.editing() || D.moving() || SOLO_VER) return; const el = richOf(e.target); if (!el) return; if (editSel && selEl && selEl !== el && selEl.contains(el)) return; selEl = el; editSel = true; drawSel(); });
   document.addEventListener('input', e => { if (editSel && selEl && richOf(e.target) === selEl) drawSel(); });
+  // barra de edición a la izquierda: los paneles de formato (texto, elemento, foto, alinear) se juntan en una columna que no tapa la lámina
+  const dock = document.createElement('div'); dock.className = 'ed-dock'; dock.setAttribute('data-noedit', ''); body.appendChild(dock);
+  const DOCK_SEL = '.rt-bar,.fprops,.ep-align';
+  const toDock = () => $$(DOCK_SEL).forEach(b => { if (b.parentElement !== dock && b.parentElement === body) dock.appendChild(b); });
+  new MutationObserver(toDock).observe(body, { childList: true }); toDock();
   D.toggleMove = toggleMove; D.applyLayout = applyLayout; D.ANIM_SEL = ANIM_SEL; D.base = el => ({ x: bx(el), y: by(el) }); D.drawSel = drawSel; D.select = el => { selEl = el; drawSel(); }; D.textKey = el => { const sl = el.closest('.slide'), list = editablesIn(sl); return keyOf(sl, el, list); };
 
   /* ---------- seguro para proyector (HDMI) ---------- */

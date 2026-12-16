@@ -9,6 +9,10 @@ for d, ds, fs in os.walk(root):
     for f in sorted(fs):
         if f in ('sw.js', 'README.md', '.gitignore', 'vercel.json') or f.startswith('.'): continue
         p = os.path.join(d, f); rel = os.path.relpath(p, root).replace(os.sep, '/')
+        # animaciones de los artículos del 145 en adelante: no se descargan todas al abrir; cada una se guarda la primera vez que se usa
+        import re as _re
+        _m = _re.match(r'assets/img/lucho/art(\d+)/', rel)
+        if _m and int(_m.group(1)) >= 145: continue
         files.append(rel); h.update(rel.encode()); h.update(open(p, 'rb').read())
 version = h.hexdigest()[:10]
 tpl = open(os.path.join(root, 'tools', 'sw.template.js'), encoding='utf-8').read()

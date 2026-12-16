@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="A" viewBox="0 0 960 340" width="960" height="340"><style>
+svg.A text{font-family:Montserrat,'Segoe UI','Arial Black',Arial,sans-serif}
+.A .p{animation:Ap .7s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.A .u{animation:Au .7s cubic-bezier(.2,.8,.2,1) both}
+.A .f{animation:Af 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.A .sh{animation:Ash .18s linear infinite}
+.A .sp{animation:Asp 9s linear infinite;transform-box:fill-box;transform-origin:center}
+.A .bl{animation:Abl 1.2s ease-in-out infinite}
+.A .fl{animation:Afl .9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+.A .wv{animation:Awv 2s ease-in-out infinite}
+.A .mv{animation:Amv 3s linear infinite}
+.A .pl{animation:Apl 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.A .gr{animation:Agr 1.2s .6s cubic-bezier(.2,.8,.2,1) both;transform-box:fill-box;transform-origin:50% 100%}
+.A .dr{stroke-dasharray:120;animation:Adr 1s 1s ease-out both}
+@keyframes Ap{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+@keyframes Au{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes Af{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes Ash{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,-2px)}}
+@keyframes Asp{to{transform:rotate(360deg)}}
+@keyframes Abl{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes Afl{from{transform:scale(1,1)}to{transform:scale(.92,1.08)}}
+@keyframes Awv{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+@keyframes Amv{from{transform:translateX(-30px)}to{transform:translateX(30px)}}
+@keyframes Apl{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes Agr{from{transform:scaleY(0)}to{transform:none}}
+@keyframes Adr{from{stroke-dashoffset:120}to{stroke-dashoffset:0}}
+</style>
+<g class="u"><rect x="16" y="10" width="455" height="42" rx="10" fill="#7a4fb5"/><text x="244" y="40" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" letter-spacing="1.5" textLength="415" lengthAdjust="spacingAndGlyphs">ART. 283 · ALMACENAMIENTO</text></g>
+<g class="p" style="animation-delay:0.30s"><g transform="translate(173 190) scale(1.0)"><g class=""><g transform="scale(.85) translate(0 10)"><path d="M-26 -40 l-18 50 M26 -40 l18 50" stroke="#f3c9a4" stroke-width="13" stroke-linecap="round"/><path d="M-30 -50 q30 -14 60 0 l4 70 h-68 z" fill="#e8f000" stroke="#1a1917" stroke-width="4"/><rect x="-30" y="-14" width="60" height="7" fill="#b9b9b9"/><path d="M-26 20 l-4 50 M26 20 l4 50" stroke="#2c3e66" stroke-width="20" stroke-linecap="round"/><circle cy="-78" r="26" fill="#f3c9a4"/><path d="M-30 -84 C-30 -122 30 -122 30 -84 Z" fill="#fff" stroke="#1a1917" stroke-width="4"/><rect x="-36" y="-88" width="72" height="9" rx="4" fill="#fff" stroke="#1a1917" stroke-width="3"/><circle cx="-9" cy="-74" r="3.5" fill="#1a1917"/><circle cx="9" cy="-74" r="3.5" fill="#1a1917"/><path d="M-9 -62 q9 7 18 0" fill="none" stroke="#1a1917" stroke-width="3" stroke-linecap="round"/></g></g></g></g><text class="u" style="animation-delay:0.55s" x="173" y="300" text-anchor="middle" font-size="22" font-weight="800" fill="#1a1917">Trabajadores</text><g class="p" style="animation-delay:0.75s"><g transform="translate(480 190) scale(1.0)"><g class="f"><circle r="58" fill="#3a8f5c"/><path class="dr" d="M-28 0 l18 20 40 -44" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><text class="u" style="animation-delay:1.00s" x="480" y="300" text-anchor="middle" font-size="22" font-weight="800" fill="#1a1917">Obligatorio</text><g class="p" style="animation-delay:1.20s"><g transform="translate(787 190) scale(1.0)"><g class=""><g transform="rotate(-20)"><rect x="-22" y="-56" width="44" height="112" rx="8" fill="#d4402b" stroke="#1a1917" stroke-width="5"/><rect x="-22" y="-26" width="44" height="12" fill="#1a1917"/></g><path d="M18 -52 q20 -24 40 -10" fill="none" stroke="#5a554b" stroke-width="5"/><g class="bl"><circle cx="60" cy="-62" r="10" fill="#f5c400"/><circle cx="60" cy="-62" r="5" fill="#e8731a"/></g></g></g></g><text class="u" style="animation-delay:1.45s" x="787" y="300" text-anchor="middle" font-size="22" font-weight="800" fill="#1a1917">Explosivos</text></svg>
