@@ -454,6 +454,9 @@ body.editing .lv-art{display:block}body.moving .lv-art{display:none}
 .la-it em{display:block;font-style:normal;font-weight:800;color:#9a7422;font-size:12px;margin-bottom:2px}
 .la-it em u{text-decoration:none;background:#3a8f5c;color:#fff;border-radius:6px;padding:0 6px}
 .la-it.hoy em u{background:#2f7fc1}
-.la-it small{font-weight:700;color:#9d978a;white-space:nowrap}
+.la-it small{font-weight:700;color:#3d3a34;white-space:nowrap}
+.la-it .la-r{display:block;font-weight:700;font-size:14px;line-height:1.35;color:#1a1917;margin:1px 0 3px}
+.la-it .la-x{display:block;font-size:12px;color:#4a463e}
+.la-sel span{font-weight:600}
 .la-it.on{border-color:#c39531;background:#fbf1d8;box-shadow:0 0 0 3px rgba(195,149,49,.25)}
 .la-load{color:#9d978a;font-weight:700;padding:20px}

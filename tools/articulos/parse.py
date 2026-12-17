@@ -1,7 +1,7 @@
 import re, json, sys
 L = open(sys.argv[1], encoding='utf-8').read().split('\n')
 # body starts at first "ARTÍCULO 1.-"
-start = next(i for i,l in enumerate(L) if re.match(r'ART[ÍI]CULO 1\.-', l, re.I))
+start = next(i for i,l in enumerate(L) if re.match(r'ARTÍCULO 1\.-', l))  # en mayúsculas: el Art. 1 del reglamento, no el del decreto
 # go back to include headings before art 1
 start = max(0, start-15)
 clean = []

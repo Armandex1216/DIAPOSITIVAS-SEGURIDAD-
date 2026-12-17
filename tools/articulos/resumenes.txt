@@ -1,0 +1,423 @@
+1|Objetivo del reglamento: prevenir incidentes, accidentes y enfermedades ocupacionales y promover la cultura de prevención.
+2|A qué actividades se aplica: exploración, explotación, beneficio, transporte, almacenamiento y actividades conexas.
+3|A quiénes alcanza: toda persona o empresa que haga minería o actividades conexas, con personal propio o de terceros.
+4|El reglamento fija normas mínimas; la empresa y los trabajadores pueden poner estándares más exigentes.
+5|Cuando el reglamento dice «Ley» se refiere a la Ley General de Minería (D.S. 014-92-EM).
+6|Finalidad del reglamento: cultura de prevención, gestión de riesgos, capacitación y participación de los trabajadores.
+7|Glosario: definiciones de los términos del reglamento (accidente, incidente, IPERC, PETS, PETAR, supervisor, etc.).
+8|El Ministerio de Energía y Minas como autoridad en política y normas de SSO y las funciones de la DGM.
+9|SUNAFIL fiscaliza SSO en gran y mediana minería; OSINERGMIN supervisa la infraestructura y seguridad de la operación.
+10|SUNAFIL y OSINERGMIN informan cada semestre al MINEM los resultados de sus inspecciones.
+11|Los gobiernos regionales fiscalizan el reglamento en la pequeña minería y la minería artesanal.
+12|Los gobiernos regionales informan cada semestre al MINEM los resultados de sus fiscalizaciones.
+13|Los fiscalizadores pueden inspeccionar todos los trabajos e instalaciones y la empresa debe darles facilidades.
+14|Las observaciones anotadas en el Libro de SSO por los fiscalizadores deben levantarse dentro del plazo fijado.
+15|Qué se verifica en una fiscalización: política, estándares, procedimientos, reglamentos internos y recomendaciones.
+16|Facilidades que deben darse al fiscalizador: entrar libremente, revisar documentos, tomar muestras, entrevistar.
+17|Por qué se origina una fiscalización: orden de la autoridad (inopinada), denuncia, accidente u otras causas.
+18|El costo de las fiscalizaciones se rige por las normas de la materia.
+19|Lo que la autoridad debe verificar para el cumplimiento del reglamento (comités, programas, capacitación, etc.).
+20|Las multas no eximen de la responsabilidad civil y penal que corresponda.
+21|Si un accidente o enfermedad se debió a una infracción de la empresa, la autoridad la sanciona.
+22|El fiscalizador puede paralizar un área con condición de alto riesgo no controlada o riesgo inminente de accidente grave.
+23|La empresa no puede obstaculizar la fiscalización; dar información falsa o incumplir el reglamento se sanciona.
+24|La empresa tiene derecho a elegir a su Gerente de SSO y supervisores de seguridad que cumplan el perfil.
+25|Prohibido el ingreso de personas extrañas a la mina sin permiso; visitas autorizadas (p. ej. universidades) bajo responsabilidad del titular.
+26|Lista de obligaciones generales del titular minero: costos de SSO, programas anuales, EPP, capacitación, exámenes, etc.
+27|El titular es responsable de la seguridad y salud de sus trabajadores dentro y fuera del centro de trabajo.
+28|Si una mina vecina amenaza con inundación, gases o aguas ácidas, el titular debe actuar de inmediato y avisar.
+29|Requisitos y autorizaciones con que debe contar el titular para explorar, explotar o beneficiar minerales.
+30|Nadie entra a labores abandonadas sin antes evaluar riesgos y comprobar que son seguras; se deben señalizar o cerrar.
+31|Los turnos de trabajo deben afectar lo menos posible la vida diaria, cuidando salud, seguridad y rendimiento.
+32|Las jornadas de trabajo deben cumplir la Ley de Jornada de Trabajo, Horario y Sobretiempo.
+33|Antes y durante la operación se requieren estudios de geología, geomecánica, hidrología, taludes, voladura, etc.
+34|El plan de minado debe considerar los riesgos de cada proceso (ventilación, desatado, sostenimiento, voladura…).
+35|El titular debe reclutar, evaluar, seleccionar y capacitar a los trabajadores.
+36|Para trabajos de alto riesgo o equipos con material radiactivo es obligatorio contar con PETAR.
+37|Los ingenieros extranjeros deben estar colegiados y habilitados en el Colegio de Ingenieros del Perú.
+38|Obligaciones del supervisor: hacer cumplir el reglamento, orden y limpieza, proteger al personal, paralizar si hay riesgo.
+39|Relevo de turno: el supervisor saliente informa por escrito los peligros y el entrante los evalúa antes de iniciar.
+40|Derechos de los trabajadores: pedir inspecciones, conocer los riesgos, retirarse ante peligro inminente, elegir representantes.
+41|Prestaciones al trabajador accidentado: primeros auxilios, atención médica, hospitalización, prótesis y reeducación.
+42|El trabajador accidentado cobra el salario íntegro del día del accidente; debe avisar de inmediato.
+43|Derechos de los representantes de los trabajadores ante el Comité de SSO (inspecciones, investigaciones, auditorías).
+44|Obligaciones de los trabajadores: prevenir y reportar incidentes, usar EPP, cumplir estándares y PETS, no trabajar bajo efectos de alcohol o drogas.
+45|El reglamento también se aplica a practicantes y a trabajadores temporales o permanentes de cualquier régimen.
+46|El trabajador enfermo o accidentado debe cumplir las indicaciones médicas para recuperarse.
+47|El trabajador debe usar bien los resguardos, dispositivos y EPP, y acatar las instrucciones de seguridad.
+48|Prohibido manipular, retirar o dañar dispositivos de seguridad o desobedecer los procedimientos.
+49|Quien malogre equipos o EPP o incumpla las reglas de seguridad será sancionado.
+50|Las empresas contratistas mineras deben estar inscritas en la Dirección General de Minería.
+51|Las contratistas deben cumplir este reglamento y el reglamento interno de SSO del titular.
+52|Vivienda de los trabajadores contratistas: debe ser segura e higiénica y ser supervisada.
+53|Las contratistas, junto con el titular, deben dar capacitación y EPP adecuados a sus trabajadores.
+54|La Alta Gerencia lidera el Sistema de Gestión de SSO y brinda los recursos para implementarlo.
+55|La Política de SSO debe estar por escrito y reflejar el compromiso de la gerencia; requisitos que debe cumplir.
+56|La Alta Gerencia establece la Política de SSO consultando a los trabajadores; debe estar firmada y difundida.
+57|Programa Anual de SSO: contenido, aprobación por el Comité y envío a la autoridad antes del 31 de diciembre.
+58|Desde 20 trabajadores se debe tener Reglamento Interno de SSO; contenido mínimo.
+59|El Reglamento Interno de SSO lo aprueba el Comité, se actualiza con los cambios y se entrega a cada trabajador.
+60|Objetivo del Comité de SSO: promover la seguridad e higiene y asesorar al titular; puede haber subcomités.
+61|Con 20 trabajadores o más se debe constituir un Comité de SSO paritario; quiénes lo integran.
+62|Con menos de 20 trabajadores se elige un Supervisor de SSO con las mismas funciones del Comité.
+63|Funciones del Comité de SSO: vigilar el reglamento, aprobar programas, inspeccionar, investigar accidentes, reunirse cada mes.
+64|El Comité debe tener un ambiente implementado (Anexo 3) y puede apoyarse en asesores.
+65|Perfil del Gerente de SSO: profesional con conocimientos, liderazgo y amplia experiencia en minería y seguridad.
+66|Requisitos del Gerente de SSO en minas a cielo abierto o subterráneas (profesión, colegiatura, años de experiencia).
+67|Requisitos del Gerente de SSO en plantas de beneficio y almacenes de concentrados.
+68|El Gerente de SSO reporta directamente a la Alta Gerencia.
+69|Funciones del Gerente de SSO: verificar estándares y PETS, asesorar, auditar, investigar incidentes y accidentes.
+70|Perfil y funciones del Ingeniero de SSO.
+71|Programa Anual de Capacitación: obligatorio para titulares y contratistas, para todos los niveles.
+72|Trabajador nuevo: inducción básica (8 h, Anexo 4) y capacitación en el puesto (Anexo 5) antes de trabajar.
+73|Trabajador que cambia de puesto o de área: recibe capacitación según el Anexo 5 antes de asignarlo.
+74|Todo trabajador, incluidos supervisores y gerencia, recibe capacitación anual (Anexo 6).
+75|Temas de capacitación según puesto e IPERC: caída de rocas, voladura, espacios confinados, altura, etc.
+76|Cuándo más capacitar: nuevos métodos o equipos, accidentes, cambios; y las charlas de 5 minutos antes de iniciar labores.
+77|Capacitación de las brigadas de emergencia: entrenamiento bimensual en campo con equipos de respiración y salvamento.
+78|La inducción a visitantes no será menor de 30 minutos.
+79|Las empresas mineras deben recibir practicantes universitarios y de institutos en especialidades afines.
+80|La empresa puede dar facilidades a egresados de minería, geología, metalurgia y afines para sus tesis.
+81|Prohibido entrar o trabajar en la mina sin el EPP certificado; el EPP es la última opción de control.
+82|Cambio de ropa antes y después del trabajo en vestuarios limpios, separados por género.
+83|EPP especial para labores peligrosas; quien maneja sustancias tóxicas se cambia antes de comer o salir.
+84|EPP del soldador de arco eléctrico (careta, lentes filtrantes, respirador, guantes, mandil) y aislamiento visual del área.
+85|Protección de ojos y cara al trabajar con metales fundidos, ácidos, cáusticos o partículas que salen volando.
+86|Respiradores adecuados y suficientes donde haya gases, humos, vapores o polvos.
+87|En emergencias, para entrar a ambientes tóxicos se usa equipo de protección especial.
+88|Los respiradores contra polvo y gases se usan todo el tiempo que dure la labor.
+89|Reparar chimeneas o pozos con más de 20° de inclinación exige arnés, línea de vida y anclaje.
+90|Todo el que entra a la mina usa EPP con cintas reflectivas para que lo vean los operadores.
+91|EPP para sangría de hornos y metal fundido; el metal solo se vacía en moldes en buen estado.
+92|EPP obligatorio (lentes, caretas, polainas, guantes especiales) cerca de hornos.
+93|EPP para operar esmeril o amoladora: respirador, lentes, protector facial y ropa adecuada.
+94|Chaleco salvavidas y cuerdas donde haya peligro de caer al agua.
+95|IPERC continua con participación de los trabajadores: qué evaluar y cómo dejar constancia firmada.
+96|Jerarquía de controles: eliminación, sustitución, ingeniería, señalización/controles administrativos y EPP.
+97|Línea base IPERC (Anexo 8), mapa de riesgos, IPERC continua y su actualización.
+98|Elaborar, actualizar y difundir estándares (Anexo 9) y PETS (Anexo 10) con participación de los trabajadores.
+99|Explicar estándares y PETS en la orden de trabajo; para tareas no rutinarias usar el ATS (Anexo 11).
+100|Quiénes planifican y validan los monitoreos de agentes de riesgo (profesionales especializados que reportan al Gerente de SSO).
+101|Qué incluye la gestión de higiene ocupacional: identificar, evaluar y controlar agentes físicos, químicos, biológicos, ergonómicos y psicosociales.
+102|Monitorear los agentes físicos: ruido, temperaturas extremas, vibraciones, iluminación y radiaciones.
+103|Si el ruido supera el Anexo 12 se aplica la jerarquía de controles; medición según Guía 1.
+104|Estrés térmico (calor): descansos, agua potable y aclimatación; medición según Guía 2.
+105|Riesgo de congelamiento por frío: medidas para proteger las partes expuestas del cuerpo (Anexo 14).
+106|Si la temperatura corporal es mayor de 38 °C o menor de 36 °C, el trabajador no ingresa ni sigue trabajando.
+107|Medición de radiaciones (área y dosimetría) según el IPEN.
+108|Protección contra la radiación solar: manga larga, bloqueador (FPS mínimo 30), visera con cubrenuca.
+109|Límites de exposición a vibración de cuerpo completo y mano-brazo; medición según Guía 3.
+110|Monitoreo periódico de agentes químicos (polvo, gases, humos, vapores) bajo los límites del Anexo 15.
+111|Polvo respirable: límite de 3 mg/m³ en 8 horas; si se supera, se paralizan las labores.
+112|Identificar y controlar peligros biológicos (hongos, bacterias, parásitos), también en viviendas y oficinas.
+113|Identificar, evaluar y controlar los peligros ergonómicos.
+114|Riesgos disergonómicos: diseño del puesto, posturas, carga manual, movimientos repetitivos (RM 375-2008-TR).
+115|Identificar y evaluar los factores de riesgo psicosocial.
+116|Controles para la salud mental: prevención y promoción, priorizando los riesgos más importantes.
+117|La gestión de salud ocupacional la dirige un médico ocupacional: vigilancia médica, registros, primeros auxilios, promoción.
+118|Exámenes médicos preocupacional, anual y de retiro (Anexo 16); sin constancia de aptitud no se trabaja.
+119|Examen médico de retiro: el trabajador tiene 30 días, y 15 más tras una segunda convocatoria.
+120|Las enfermedades profesionales (silicosis, plomo, mercurio…) se rigen por la OIT y los sectores Salud y Trabajo.
+121|Trabajos cortos (hasta 30 días): examen en cualquier centro autorizado; la ficha médica vale un año.
+122|Resultados médicos confidenciales; se habla de «aptitud» y se entrega el informe firmado al trabajador.
+123|La historia médica ocupacional se archiva en el centro médico y se envía copia al médico de la unidad.
+124|Ficha médica ocupacional anual y ficha de antecedentes ocupacionales (Anexo 16).
+125|Medición de metales pesados en trabajadores expuestos en los exámenes pre, periódico y de retiro.
+126|Educación sanitaria a trabajadores y familias: higiene, enfermedades, alcohol y drogas.
+127|Señalización de áreas con el Código de Señales y Colores (Anexo 17); tuberías y válvulas por colores.
+128|Letreros en zonas de alto riesgo, en lugares visibles y con el teléfono del responsable.
+129|Lista de trabajos de alto riesgo: espacios confinados, en caliente, excavaciones, altura, alta tensión, radiactivos.
+130|Todo trabajo de alto riesgo requiere PETAR (Anexo 18) firmado en cada turno por el supervisor y el jefe de área.
+131|Trabajos en caliente: inspección previa, extintores, EPP, ventilación, vigía y retiro de inflamables.
+132|Espacios confinados: monitoreo de gases con equipo calibrado, ventilación, vigía; chimeneas y piques en desarrollo lo son.
+133|Excavaciones: sostenimiento según el terreno y, desde 1,80 m de profundidad, protección contra caídas.
+134|Trabajos en altura desde 1,80 m: arnés, línea de vida y anclaje; quiénes no pueden trabajar en altura.
+135|Alta tensión: solo personal autorizado, desenergizar, PETAR y las «5 reglas de oro».
+136|Equipos y materiales radiactivos: cumplir el Reglamento de Seguridad Radiológica y normas del IPEN.
+137|Sistema de comunicación obligatorio entre áreas, con su propia fuente de energía.
+138|La lista de usuarios del sistema de comunicación se mantiene actualizada y a la vista.
+139|Comunicación de SSO: afiches, boletines, estadísticas, sugerencias y retroalimentación del sistema de gestión.
+140|Los supervisores inspeccionan cada día al inicio del turno e instruyen a sus trabajadores.
+141|La Alta Gerencia hace inspecciones planeadas y no planeadas, priorizando zonas críticas.
+142|Inspecciones inopinadas por supervisores, seguridad y el Comité, en cualquier momento.
+143|Frecuencia de inspecciones (diaria, semanal, mensual, trimestral) y su registro.
+144|Las observaciones de las inspecciones se entregan por escrito o correo con un plazo para corregir.
+145|Auditoría externa del sistema de gestión en los tres primeros meses de cada año.
+146|El informe de la auditoría externa se presenta a SUNAFIL o al Gobierno Regional.
+147|Auditorías internas del sistema de gestión según el programa anual.
+148|Plan de Preparación y Respuesta para Emergencias: contenido, difusión y prueba.
+149|Información y capacitación de las brigadas de emergencia de todas las áreas.
+150|La autoridad fiscaliza el Plan de Emergencias; debe estar disponible y actualizado.
+151|Toda mina subterránea tiene estaciones de refugio herméticas (Anexo 19) y se instruye su uso.
+152|Las brigadas deben poder responder en superficie y en interior mina.
+153|Selección de brigadistas: voluntarios o invitados por su supervisor.
+154|Requisitos del brigadista: exámenes médicos especializados y nota mínima de 80 sobre 100.
+155|Simulacros al menos una vez por trimestre, sistemas de alarma y equipos de salvataje (Anexo 20).
+156|Atención médica de urgencia gratuita: centro asistencial con médico, enfermería, primeros auxilios y botiquín.
+157|Ambulancia obligatoria: alcance de 25 km o 30 minutos, equipada y con personal.
+158|Empresas cercanas (a menos de una hora) pueden compartir un establecimiento de salud.
+159|Botiquines con antídotos donde haya sustancias químicas peligrosas, e información al personal.
+160|Procedimiento para el manejo de residuos biomédicos.
+161|Botiquín en cada sección según sus riesgos; lavaojos y duchas de emergencia (ANSI).
+162|Trabajadores instruidos en primeros auxilios y en el uso de los botiquines.
+163|Docencia e investigación en los centros médicos, con autorización del titular.
+164|Notificar incidentes peligrosos, emergencias y accidentes mortales dentro de 24 horas (Anexo 21).
+165|Los centros médicos notifican al Ministerio de Trabajo los accidentes y enfermedades ocupacionales (Anexo 23).
+166|Cuándo un accidente se considera accidente de trabajo (dentro y fuera de las instalaciones) y cuándo no.
+167|La supervisión investiga todo incidente, accidente y enfermedad para hallar las causas y evitar que se repitan.
+168|La autoridad puede designar inspectores por altos índices de frecuencia y severidad o por denuncias.
+169|Ante un accidente mortal la autoridad dispone de inmediato la fiscalización e investigación.
+170|Dos accidentes mortales en 12 meses en una unidad generan una fiscalización especial.
+171|Cuadros estadísticos que se presentan a la DGM: incidentes, incidentes peligrosos, accidentes leves e incapacitantes (Anexos 24–29).
+172|Reporte mensual de accidentes incapacitantes (Anexo 30) dentro de los 10 días de vencido el mes.
+173|Estadísticas médicas: ausentismo, enfermedades prevalentes, monitoreo de agentes y programas de control.
+174|El centro médico registra evacuaciones, transferencias, accidentes, hospitalizaciones y procedimientos.
+175|Registro de enfermedades profesionales según la NTS 068-MINSA.
+176|La DGM puede pedir inspecciones especiales según los índices de seguridad de las estadísticas.
+177|Bienestar: obligaciones de la Ley a favor de trabajadores y dependientes que residen en la unidad.
+178|Transporte gratuito al poblado más cercano en los días de descanso (régimen especial D. Leg. 713).
+179|Vivienda para trabajadores de zonas alejadas: multipersonal para solteros y familiar para casados.
+180|La vivienda debe ser decorosa y cómoda según clima y terreno; el trabajador la mantiene aseada.
+181|La vivienda es del titular pero es el domicilio legal del trabajador mientras dure el vínculo laboral.
+182|Los proyectos de construcción de viviendas se tramitan ante el sector correspondiente.
+183|El derecho a vivienda no se negocia entre empresa y trabajadores.
+184|Trabajadores casados que quieran vivir con su familia en la unidad solicitan vivienda acreditando su condición.
+185|La vivienda solo es para habitar; el trabajador y su familia deben cuidarla.
+186|La vivienda asignada no se transfiere ni se cede a otros.
+187|Las vías de las zonas de vivienda deben tener alumbrado público.
+188|Comedores para trabajadores solteros o sin familia, con luz, agua, desagüe y mobiliario.
+189|Alojamiento cerca del trabajo para quienes deben estar disponibles por la operación.
+190|Facilidades del art. 206 de la Ley para jornada normal y régimen especial.
+191|Procedimiento para acogerse al régimen especial de jornada (Ley de Jornada de Trabajo).
+192|Al terminar el vínculo laboral la vivienda se devuelve en máximo 30 días.
+193|Las viviendas se inspeccionan al menos cada trimestre (programas sanitarios y sociales).
+194|Educación básica gratuita en unidades con más de 200 trabajadores alejadas de poblados.
+195|Formas de dar el servicio educativo gratuito (colegio fiscalizado, particular, convenios).
+196|El titular paga a los docentes y les da alojamiento adecuado.
+197|Servicios de recreación básica según el tamaño de la unidad, el clima y el terreno.
+198|Con más de 100 trabajadores debe haber servicio de asistencia social.
+199|Funciones de la asistencia social: integración familiar, orientación, actividades y apoyo.
+200|Asistencia médica y hospitalaria a trabajadores y dependientes cuando la unidad está alejada.
+201|Los establecimientos de salud deben cumplir el Reglamento de Establecimientos de Salud (D.S. 013-2006-SA).
+202|Obligación de contratar el Seguro Complementario de Trabajo de Riesgo (SCTR).
+203|Cobertura de salud, subsidios e infraestructura según las normas del Sector Salud.
+204|Atención odontológica y oftalmológica anual a trabajadores y dependientes residentes.
+205|Servicios higiénicos y lavaderos en buen estado, con jabón y toallas; separados por género.
+206|Baños accesibles, limpios y separados por género en las operaciones.
+207|Los silos se reemplazan por baños químicos, lejos de comedores y zonas de aseo.
+208|Agua potable en campamentos y comedores según el reglamento de calidad de agua.
+209|Las fuentes y depósitos de agua potable se analizan, protegen y vigilan contra contaminación.
+210|Lugares de trabajo, pasadizos y almacenes siempre limpios y ordenados.
+211|Recipientes de residuos sólidos según el código de colores, vaciados con frecuencia.
+212|Prohibido comer o guardar alimentos en baños o áreas con material tóxico.
+213|Sostenimiento sistemático e inmediato según el estudio geomecánico antes de seguir perforando.
+214|Geomecánica en exploración y explotación: plan de minado, condiciones desfavorables, dimensiones y personal especializado.
+215|Carreteras de alivio (escape) en rampas y accesos con más de 5 % de pendiente.
+216|Refugios peatonales y puntos de cruce en rampas cada 50 m (30 m en curvas y tangentes cortas).
+217|Señalización de labores de interior mina con material de alta reflexividad.
+218|Juegos de barretillas para el desatado en cada labor y su estado.
+219|Mantenimiento de chimeneas: plataforma guarda cabeza, tapones y avisos arriba y abajo.
+220|Recuperación de puentes y pilares o reapertura de labores paralizadas: trabajo de alto riesgo con estudio geomecánico.
+221|Precauciones al conectar galerías o chimeneas: aviso «PELIGRO CONEXIÓN» a 50 m y coordinación.
+222|Separación de compartimientos de chimeneas con tablas firmes, reparadas al deteriorarse.
+223|Chimeneas o embudos (glory hole) que salen a superficie: parrillas y cerco perimétrico.
+224|Reglas para evitar caída de rocas al ingresar: inspeccionar, desatar, sostener y no exponerse.
+225|Si los trabajos ponen en riesgo la estabilidad, se instala sostenimiento según el estándar.
+226|Medidas de seguridad en el relleno de labores explotadas (estudios del material, drenaje, barreras).
+227|Relleno: estudio hidrogeológico, pruebas de laboratorio y diseño de barreras y drenaje.
+228|Uso de concreto (hormigón) como sostenimiento con su resistencia y control de calidad.
+229|Minería sin rieles: elegir el método de minado más seguro.
+230|Techos de más de 4 m: desatado mecanizado obligatorio.
+231|Techos de más de 5 m que requieran sostenimiento: equipo de sostenimiento mecanizado obligatorio.
+232|Jumbos, scoops y dumpers solo por operadores capacitados, autorizados y con licencia A-I mínimo.
+233|Instalar tuberías y cables en partes altas usando equipos utilitarios de izaje, no escaleras improvisadas.
+234|Normas para perforación y voladura subterránea: ventilar, regar, desatar, revisar tiros fallados, etc.
+235|Chimeneas convencionales de más de 20 m: dos compartimientos (tránsito y echadero).
+236|Monitoreo periódico de vibraciones por voladura con sismógrafos.
+237|Reglas de la voladura no eléctrica: preparar el cebo, cargar, chispear y prohibiciones.
+238|Voladura no eléctrica con cordón detonante y tubo de choque: conexiones y precauciones.
+239|Reglas de la voladura eléctrica: fuente exclusiva, cables, prueba de circuito y prohibiciones.
+240|Prohibido ingresar tras un disparo hasta que gases y polvo estén bajo los límites.
+241|Disparos primarios al final de la guardia, máximo 3 en 24 horas; evaluar precorte.
+242|Disparar de modo que se forme el arco o bóveda de seguridad; si no, desatar y sostener.
+243|Diseños, equipos y materiales de perforación y voladura probados en campo.
+244|Chimeneas con máquinas especiales: cumplir los manuales de operación.
+245|Chimeneas de gran dimensión (raise boring, plataforma trepadora): control de riesgos y PETAR.
+246|Suministro de aire limpio para personas y equipos y evacuación de gases, humos y polvo.
+247|Aire mínimo por persona: 3 m³/min hasta 1 500 m s. n. m. y más según la altitud.
+248|Velocidad del aire entre 20 y 250 m/min en las labores; más con ANFO.
+249|Ventiladores principales: casetas incombustibles, protección, mantenimiento y respaldo.
+250|Si falla un ventilador se paralizan las labores y se cierra el acceso hasta normalizar.
+251|Ventiladores principales grandes (≥ 2 831 m³/min): panel de control y monitoreo remoto.
+252|Evaluación integral de la ventilación cada semestre y parcial ante cambios de circuito.
+253|Prohibido ingresar vehículos a gasolina a minas subterráneas.
+254|Equipos diésel en mina subterránea: control de emisiones, mantenimiento y monitoreo de gases.
+255|Autorrescatador obligatorio contra monóxido de carbono donde hay explosivos y equipos diésel.
+256|Labores con gases o abandonadas gaseadas: ventilación forzada, monitoreo y tapones herméticos.
+257|Salas de carga de baterías bien ventiladas (hidrógeno) y con prohibición de fumar o llamas.
+258|Ventilación en minas de carbón: 4,5 m³/min por persona y demás condiciones.
+259|Minas de carbón: zona «gaseada» si el metano supera 0,5 % y medidas a tomar.
+260|Sistema de drenaje sustentado en estudios hidrogeológicos; manejo de aguas subterráneas.
+261|Minas sin drenaje por gravedad con riesgo de inundación: bombeo seguro, estaciones de respaldo y plan de emergencia.
+262|Diseño del tajo abierto según la geomecánica: altura y talud de bancos, bermas, vías y estabilidad.
+263|Estudios de geología, geomecánica, hidrología y suelos para mantener seguras labores e instalaciones.
+264|Pendiente general del tajo calculada con sismo y lluvias de un periodo de retorno de 100 años.
+265|Tajo abierto cerca de labores subterráneas: planos actualizados y medidas de seguridad.
+266|Botaderos de desmonte y top soil operados según lo aprobado por la autoridad.
+267|Perforación y voladura en tajo: carguío de día o noche, amarre y disparo solo de día, vigías y alarmas.
+268|Monitorear las vibraciones de la voladura y corregir si es necesario.
+269|El titular fija los horarios de disparo cuidando a trabajadores y pobladores.
+270|El reglamento interno de voladura distingue disparo primario y secundario (cachorreo, plastas, tiros cortados).
+271|Equipos en tajo abierto: programas de inspección y mantenimiento, cables, frenos y alarmas.
+272|Equipos móviles en tajo solo por operadores autorizados; reglas de circulación y seguridad.
+273|Programas para identificar y controlar la fatiga y somnolencia de los operadores.
+274|Minas de carbón: alcance y disposiciones especiales que se les aplican.
+275|Placeres de terrazas altas y morrénicos: se aplican las normas de cielo abierto.
+276|Tolvas y canales en placeres: carretillas y cargadores cumplen las normas de cielo abierto.
+277|Condiciones de seguridad en accesos y vías de escape (bocaminas, piques, chimeneas, caminos, escaleras).
+278|Para usar explosivos se requiere el Certificado de Operación Minera (COM) y autorización de SUCAMEC.
+279|Los polvorines se construyen según la ley de explosivos y con autorización de SUCAMEC.
+280|Muros o terraplenes de protección entre polvorines e instalaciones o zonas transitadas.
+281|Requisitos de los polvorines subterráneos y superficiales: ubicación, construcción, ventilación, pararrayos.
+282|Los explosivos se guardan solo en polvorines dedicados a eso.
+283|Explosivos y accesorios (fulminantes) en depósitos separados con aviso «Peligro Explosivos».
+284|Polvorines provisionales subterráneos: máximo lo necesario para 24 horas y fuera de vías de tránsito.
+285|Normas de almacenamiento de explosivos: responsable, inventario, orden, sin fuentes de chispa.
+286|Alrededor de polvorines de superficie, 10 m libres de pasto seco y material combustible.
+287|Transporte de explosivos: envases originales, explosivos y fulminantes nunca juntos, vehículo acondicionado.
+288|Uso y manipuleo de explosivos solo por personal autorizado (carné SUCAMEC) y sus reglas.
+289|Destrucción de explosivos malogrados y envolturas (Anexos 34 y 35).
+290|Agentes de voladura (ANFO, emulsiones): dónde y cómo pueden usarse.
+291|Almacenamiento, transporte y uso del ANFO bajo supervisión de personal competente.
+292|Carga, acarreo y descarga subterránea sin rieles: estándares, vías, señales, velocidades.
+293|Acarreo sobre rieles: luces, frenos y bocina en locomotoras, señales y reglas de circulación.
+294|El motorista revisa la locomotora y sus herramientas antes de trabajar; reglas de operación.
+295|Extracción de mineral sin rieles: equipo de bajo perfil con guarda cabeza, control remoto en zonas inseguras.
+296|Diseño, construcción y mantenimiento de piques para carga o personal.
+297|Diseño y construcción del castillo (headframe) en superficie o subsuelo.
+298|Código de señales de timbre del pique (toques) obligatorio en la casa de winche y cada nivel.
+299|Frenos y embragues del winche: requisitos y pruebas.
+300|Tambor del winche, su relación con el cable y el enrollamiento.
+301|Cables de jaulas de personal: cambio cada 3 años y factor de seguridad mínimo.
+302|Registro de cables: fabricación, instalación, cambios, inspecciones y pruebas.
+303|Defectos por los que un cable de izaje ya no se puede usar (pérdida de resistencia, alambres rotos, corrosión).
+304|Prueba de laboratorio del cable de izaje cada 6 meses de uso.
+305|Inspección electromagnética de cables de izaje en toda su longitud cada 6 meses.
+306|No se usa cable empalmado, volteado o con resistencia reducida por encima de los límites.
+307|Seguridad en chutes, tolvas y echaderos: caminos, parrillas, señales, prohibiciones.
+308|Tolvas y echaderos subterráneos: construcción en roca competente, parrillas y control.
+309|Romper bancos grandes antes de cargar y cargar los equipos de acarreo de forma segura.
+310|Cargar, transportar y descargar equipos y suministros sin que caigan o se muevan.
+311|Los artículos de este capítulo se aplican también al cielo abierto en lo que corresponda.
+312|Vías férreas diseñadas, instaladas y mantenidas para operar con seguridad.
+313|Los cambios de vía deben dar espacio a los brequeros para no ser alcanzados por el tren.
+314|Cruces de ferrocarril señalizados o con tranqueras según el Reglamento de Tránsito.
+315|En plantas y laboratorios, polvo y gases bajo los límites y sistemas de control operativos.
+316|Si la ventilación natural de la planta no basta, se instala ventilación mecánica.
+317|Colectores de polvo, campanas y extractores donde el proceso genere partículas.
+318|Estándares y procedimientos para todas las etapas de la planta concentradora.
+319|Reparación y limpieza de equipos de planta: autorización escrita, bloqueo y señalización.
+320|Guardas de protección en partes móviles (fajas, poleas, engranajes) para evitar atrapamientos.
+321|Prohibido entrar a tolvas de mineral mientras operan.
+322|Plantas concentradoras: disposiciones de depósitos de concentrados y transporte de concentrados.
+323|Relaveras, pads de lixiviación y botaderos según su expediente técnico y autorizaciones.
+324|Mineroductos: diseño, operación, inspección y mantenimiento según las normas.
+325|Fajas transportadoras concesionadas: supervisión, mantenimiento y monitoreo.
+326|Estándares y procedimientos para fundiciones (pirometalurgia).
+327|Trabajo en fundiciones: hornos herméticos, control de gases, EPP y precauciones.
+328|Plantas de lixiviación y electrometalurgia: disposiciones de seguridad propias.
+329|Depósitos de concentrados, carbón activado y refinados fuera de la unidad: medidas de prevención.
+330|Depósitos de concentrados en zona portuaria: sistemas de control de riesgos.
+331|Depósitos de carbón activado y residuos de refinación cumplen el artículo 329.
+332|Todas las sustancias químicas con etiqueta que identifique el producto y sus peligros.
+333|Archivo central de hojas de datos de seguridad (HDSM/MSDS) disponible para los trabajadores.
+334|Listado base de sustancias y materiales peligrosos usados en la operación.
+335|Duchas, lavaojos y materiales de emergencia donde se usen materiales peligrosos.
+336|Las lámparas de carburo se entregan en superficie.
+337|Sustancias peligrosas en contenedores adecuados y etiquetados.
+338|Uso de cianuro: EPP, monitoreo de HCN, antídotos y medidas de seguridad.
+339|Comercialización, almacenamiento y uso del cianuro según la Ley 29023.
+340|Mercurio como subproducto del oro: manipuleo, almacenamiento y transporte seguros.
+341|Juego de planos actualizados de la mina (UTM WGS 84): superficie, labores, ventilación, escape.
+342|Planos de cable carriles, planos inclinados y ferrocarriles.
+343|Planos de tajo abierto y placeres: explotación, relaves, botaderos, vías.
+344|Planos de plantas y talleres: general, combustibles, drenaje, contra incendios, eléctrico.
+345|Planos de las instalaciones de agua, desagüe, relleno hidráulico y electricidad.
+346|Identificar todas las fuentes de energía (eléctrica, neumática, hidráulica, mecánica, química, térmica) para bloquearlas.
+347|Todo equipo, válvula o interruptor debe permitir colocar candado y tarjeta (LOTO).
+348|El bloqueo aísla la fuente principal de energía, no los circuitos de control.
+349|La energía eléctrica solo la operan personas autorizadas por el responsable eléctrico.
+350|Antes de trabajar se verifica que no quede energía residual.
+351|El equipo permanece bloqueado hasta terminar el trabajo.
+352|Iluminación adecuada en estructuras, pasillos, escaleras, tableros y áreas de trabajo.
+353|Iluminación individual (lámpara) para quien la necesite por su trabajo.
+354|Lámparas mineras en buen estado, con 2 500 lux o más a 1,2 m.
+355|Luces encendidas en estaciones, bombas, talleres y lugares clave mientras haya personal en mina.
+356|Salas de máquinas con 200 lux y sin efecto estroboscópico.
+357|Canales, zanjas, pozas y vías de tránsito con 300 lux mínimo y barandas o mallas.
+358|Iluminación artificial uniforme donde la natural no alcance.
+359|Iluminación natural por tragaluces y ventanas, limpiados regularmente.
+360|Instalaciones eléctricas según el Código Nacional de Electricidad y la norma de uso de electricidad en minas.
+361|Instalaciones eléctricas en polvorines: equipos a prueba de explosión y restricciones.
+362|Instalaciones eléctricas subterráneas: tensiones, cables, protecciones y puesta a tierra.
+363|Instalaciones eléctricas en tajo abierto: cables portátiles, protección de falla a tierra.
+364|Tableros eléctricos de planta aislados y con acceso controlado.
+365|Redes de distribución, subestaciones y casetas eléctricas según estándares.
+366|Las herramientas eléctricas manuales no se operan a alto voltaje.
+367|Tuberías de agua, aire, gas y relleno separadas al menos 1 m de las instalaciones eléctricas.
+368|Calderos con válvulas de seguridad, manómetros e indicador de agua; registro de mantenimiento.
+369|Tanques de aire comprimido y balones de gas con manómetro, válvula de seguridad e inspección periódica.
+370|Nunca dirigir el aire comprimido hacia una persona.
+371|Izaje con grúas, tecles y winches: equipos certificados, operador autorizado y zona delimitada.
+372|Selección y uso de escaleras portátiles y andamios.
+373|Escaleras y caminos en bocaminas, piques, chimeneas e inclinados (descansos, pasamanos).
+374|Equipos mecánicos instalados y mantenidos según el fabricante.
+375|Mantener máquinas, equipos y herramientas en condiciones estandarizadas y operativas.
+376|Salas de máquinas amplias, con guardas y pasillos libres.
+377|Fajas transportadoras: guardas, paradas de emergencia (cordón) y mantenimiento.
+378|Equipo móvil: inspección antes de cada turno, cinturón, alarmas y reglas de operación.
+379|Protección contra vuelcos (ROPS) en tractores, cargadores y motoniveladoras.
+380|Edificaciones seguras y firmes según los reglamentos de construcción.
+381|Ascensores y elevadores resistentes con la carga máxima indicada.
+382|Zanjas y aberturas con cubiertas o barandas; protección del trabajador a la intemperie.
+383|Instalaciones subterráneas de estacionamiento, aceites y grasas separadas y seguras.
+384|Estación de petróleo en interior mina: informarla y cumplir requisitos.
+385|Tuberías para transporte de petróleo: materiales y especificaciones.
+386|Instalación de tuberías de petróleo: soporte, identificación y protección.
+387|Tanques de transferencia de petróleo: construcción en acero y diseño normado.
+388|Depósitos de petróleo: medición, identificación y protección contra incendios.
+389|Talleres de mantenimiento con diseño de ingeniería y estructuras adecuadas.
+390|Talleres iluminados, ventilados y señalizados.
+391|Talleres con ingresos y salidas exclusivos para personas y equipos.
+392|Playas de estacionamiento amplias para reparar y circular con seguridad.
+393|Prohibido estacionar vehículos livianos junto a volquetes en mantenimiento.
+394|Talleres subterráneos en roca competente y con sostenimiento según geomecánica.
+395|Servicentros y depósitos de aceite subterráneos ubicados para que un incendio no afecte la ventilación.
+396|Depósito subterráneo de aceites y grasas separado del estacionamiento.
+397|Apilamiento y almacenaje seguro de materiales (pisos estables, altura, pasillos).
+398|Orden y limpieza en edificaciones e instalaciones: almacenar en lugares autorizados, pasillos libres.
+399|Manejo de residuos sólidos según la Ley General de Residuos Sólidos.
+400|Desmonte, relaves, aguas ácidas y escorias dispuestos en lugares diseñados.
+401|Recipientes incombustibles para restos de lámparas de carburo a la salida de cada nivel.
+402|Combustibles e inflamables: control de stock, depósitos diseñados, ventilación y prohibiciones.
+403|Protocolo de respuesta a incendios: inventario de peligros, brigadas, equipos y simulacros.
+404|Sistemas contra incendios distribuidos en zonas críticas y personal entrenado.
+405|Extintores portátiles inspeccionados cada mes (prueba hidrostática, vigencia, precinto).
+406|Edificios e instalaciones construidos según la evaluación de riesgos de incendio.
+407|En mina subterránea, la ventilación y los depósitos deben ubicarse para que el humo no vaya hacia el personal.
+408|Transporte de personal en mina solo en vehículos diseñados para ello, con asientos y conductor autorizado.
+409|Prohibiciones en trenes: viajar en la locomotora, entre carros, sobre la carga, etc.
+410|Prohibido transportar trabajadores sobre carga o estribos; solo el número permitido en cabina.
+411|Características y uso de la jaula para personal: construcción metálica, puertas, capacidad.
+412|Unión jaula-cable según el fabricante y prueba con el doble de la carga máxima.
+413|Tras varias horas parado, la jaula recorre el pique vacía antes de llevar personas.
+414|Pruebas del sistema de izaje antes de ponerlo en operación (nuevo o reparado).
+415|Dispositivos de seguridad del winche de personal: limitadores de velocidad, frenos, indicadores.
+416|Inspección mensual de la seguridad del winche, polea, pique, balde y jaula, con registro.
+417|Transporte de personal en superficie según el MTC y un Reglamento Interno de Transporte.
+418|Monitoreo geotécnico de los depósitos de relaves firmado por un ingeniero especialista.
+419|El Plan de Emergencias debe incluir la falla o colapso del depósito de relaves.
+420|Borde libre mínimo de las presas de relaves (no menor de 1 m) según el diseño aprobado.
+421|Plan de Gestión del depósito de relaves: responsables, monitoreo, operación y emergencias.
+422|Casos en que el ingeniero geotécnico suspende la descarga de relaves.
+423|Sistema de parada automática de bombeo ante fugas en las líneas de relaves.

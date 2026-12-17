@@ -8,13 +8,23 @@ from icons import I
 arts = json.load(open(sys.argv[1], encoding='utf-8'))
 REPO = sys.argv[2]
 OUT = os.path.join(REPO, 'assets/img/lucho')
-DESDE, HASTA = 102, 423
-NUEVOS_DESDE = 145  # del 145 en adelante se generan las animaciones; los anteriores ya tienen las suyas
+DESDE, HASTA = 1, 423
+NUEVOS_DESDE = 145  # se generan las animaciones del 1 al 101 y del 145 en adelante; del 102 al 144 ya tienen las suyas (hechas a mano)
+# resumen corto de cada artículo (lo que se ve en «📖 Elegir artículo»): resumenes.txt, una línea «N|resumen»
+RES = dict((int(l.split('|', 1)[0]), l.split('|', 1)[1].strip()) for l in open(os.path.join(os.path.dirname(__file__), 'resumenes.txt'), encoding='utf-8') if '|' in l)
+# nombres de subcapítulo que en el PDF quedan partidos en dos líneas
+FIX_SUB = {'Autoridad Minera Competente:': 'Autoridad Minera Competente: Dirección General de Minería', 'Otras autoridades competentes Superintendencia': 'Otras Autoridades Competentes: SUNAFIL y OSINERGMIN',
+  'Diseño, Instalación y Mantenimiento de': 'Diseño, Instalación y Mantenimiento de Ferrocarriles', 'Depósitos de Concentrados, Carbón Activado y': 'Depósitos de Concentrados, Carbón Activado y Refinados',
+  'Plantas Hidrometalúrgicas (Lixiviación) y': 'Plantas Hidrometalúrgicas (Lixiviación) y Electrometalúrgicas (Electrólisis)', 'Edificaciones e Instalaciones en Talleres de': 'Edificaciones e Instalaciones en Talleres de Mantenimiento',
+  'El Mercurio como subproducto en la': 'El Mercurio como subproducto en la Recuperación de Oro', 'Etiquetas y Hojas de Datos de Seguridad de Sustancias': 'Etiquetas y Hojas de Datos de Seguridad de Sustancias y Materiales (HDSM)', 'DRENAJE': 'Drenaje'}
+for a in arts.values():
+    if a['sub'] and ' · ' in a['sub']:
+        r, nm = a['sub'].split(' · ', 1); a['sub'] = r + ' · ' + FIX_SUB.get(nm, nm)
 
 # ---------- texto para la voz ----------
 def voz(t):
     t = t.replace('y/o', 'y o').replace('Y/O', 'y o')
-    t = re.sub(r'\bN[º°o]\.?\s*', 'número ', t)
+    t = re.sub(r'\bN[º°]\s*|\bNo\.\s*(?=\d)', 'número ', t)  # «Nº 12» → «número 12» (sin tocar «Norma»)
     t = re.sub(r'(\d),(\d)', r'\1 coma \2', t)
     t = re.sub(r'(\d+(?:[.,]\d+)?)\s*%', r'\1 por ciento', t)
     t = re.sub(r'(\d)\s*°\s*C\b', r'\1 grados Celsius', t)
@@ -240,10 +250,10 @@ for n in range(DESDE, HASTA + 1):
         for i, p in enumerate(ps):
             f = f'{i + 1:02d}.svg'; open(os.path.join(d, f), 'w', encoding='utf-8').write(svg(n, i, tema, col, p)); nsvg += 1
             svgs.append(f'assets/img/lucho/art{n}/{f}')
-    cat[n] = {'c': a['cap'], 's': a['sub'], 't': tema, 'p': [[voz(p), s] for p, s in zip(ps, svgs)], 'x': a['txt']}
+    cat[n] = {'c': a['cap'], 's': a['sub'], 't': tema, 'r': RES[n], 'p': [[voz(p), s] for p, s in zip(ps, svgs)], 'x': a['txt']}
 
 js = ('/* Artículos del Reglamento de Seguridad y Salud Ocupacional en Minería (D.S. 024-2016-EM y modificatorias D.S. 023-2017-EM; D.S. 034-2023-EM).\n'
-      '   Texto literal (edición Compañía Minera ARES, enero 2024). Cada artículo: c = capítulo, s = subcapítulo, t = tema, p = partes del guion [texto que lee el Ingeniero, animación], x = texto original.\n'
+      '   Texto literal (edición Compañía Minera ARES, enero 2024). Cada artículo: c = capítulo, s = subcapítulo, t = tema, r = resumen corto, p = partes del guion [texto que lee el Ingeniero, animación], x = texto original.\n'
       '   Generado con tools/articulos (gen.py). */\nwindow.ARTICULOS=' + json.dumps(cat, ensure_ascii=False, separators=(',', ':')) + ';\n')
 open(os.path.join(REPO, 'data/articulos.js'), 'w', encoding='utf-8').write(js)
 print('artículos', len(cat), 'svg nuevos', nsvg, 'kB', len(js) // 1024)

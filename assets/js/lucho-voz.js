@@ -269,8 +269,8 @@
       setTimeout(() => { const ta = list.querySelector('textarea'); ta && ta.focus(); }, 50);
     }
     /* ---------- elegir el artículo (uno o dos) del reglamento ---------- */
-    // Catálogo: data/articulos.js (Art. 102 al 423, texto literal y una animación por parte). Se carga solo cuando se usa.
-    const loadArts = () => window.ARTICULOS ? Promise.resolve(window.ARTICULOS) : (D.loadScript ? D.loadScript('data/articulos.js?v=20261215a') : Promise.reject()).then(() => window.ARTICULOS);
+    // Catálogo: data/articulos.js (Art. 1 al 423, texto literal, resumen corto y una animación por parte). Se carga solo cuando se usa.
+    const loadArts = () => window.ARTICULOS ? Promise.resolve(window.ARTICULOS) : (D.loadScript ? D.loadScript('data/articulos.js?v=20261217a') : Promise.reject()).then(() => window.ARTICULOS);
     const artsDe = () => { const C = cfg(); if (Array.isArray(C.arts) && C.arts.length) return C.arts.map(Number);
       const h = (slides[0].querySelector('.bd-art') || {}).textContent || ''; const m = h.match(/ART[ÍI]CULOS?\s*(?:N\.?\s*°?\s*)?(\d+)(?:\s*y\s*(\d+))?/i); if (m) return [+m[1], m[2] ? +m[2] : 0].filter(Boolean);
       const e = C.esc.find(x => /^a\d+p/.test(x.id || '')); return e ? [+e.id.match(/^a(\d+)/)[1]] : []; };
@@ -288,8 +288,8 @@
     async function openArts(sl) {
       if (artBox) artBox.remove(); stop();
       artBox = document.createElement('div'); artBox.className = 'lp lp-arts'; artBox.setAttribute('data-noedit', '');
-      artBox.innerHTML = `<div class="lp-box"><div class="lp-hd"><b>📖 Elegir el artículo del día</b><span>Busque por número o por palabra. Si un día no se expuso, elija de nuevo ese artículo. Puede marcar «Dos artículos» para que el Ingeniero los explique en la misma lámina.</span><button class="lp-x" title="Cerrar">✕</button></div>
-        <div class="la-top"><input class="la-q" type="search" placeholder="Ej.: 150 · ventilación · explosivos · trabajos en altura"><label class="la-dos"><input type="checkbox"> Dos artículos en esta lámina</label></div>
+      artBox.innerHTML = `<div class="lp-box"><div class="lp-hd"><b>📖 Elegir el artículo del día</b><span>Busque por número o por palabra (Art. 1 al 423). Cada artículo trae un resumen corto para saber de qué trata. Si un día no se expuso, elija de nuevo ese artículo. Puede marcar «Dos artículos» para que el Ingeniero los explique en la misma lámina.</span><button class="lp-x" title="Cerrar">✕</button></div>
+        <div class="la-top"><input class="la-q" type="search" placeholder="Ej.: 26 · 150 · ventilación · explosivos · comité · trabajos en altura"><label class="la-dos"><input type="checkbox"> Dos artículos en esta lámina</label></div>
         <div class="la-sel"></div><div class="la-list"><p class="la-load">Cargando los artículos…</p></div>
         <div class="lp-ft"><label class="la-run" title="Los reportes de los días siguientes que ya están creados toman los artículos que siguen, en orden"><input type="checkbox"> Correr también los días siguientes (ya creados) en orden</label><span style="flex:1"></span><button class="lp-cancel">Cancelar</button><button class="lp-ok">✔ Usar</button></div></div>`;
       document.body.appendChild(artBox);
@@ -303,11 +303,11 @@
       let pick = ahora.length ? ahora.slice() : []; dos.checked = pick.length > 1;
       const nums = Object.keys(A).map(Number).sort((a, b) => a - b), sig = ahora.length ? Math.max(...ahora) + 1 : 0;
       const norm = x => String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-      const paintSel = () => { selBox.innerHTML = pick.length ? `Elegido: ${pick.map(n => `<b>Art. ${n}</b> · ${esc(A[n].t)}`).join(' <i>+</i> ')}` : '<i>Elija un artículo de la lista</i>'; };
+      const paintSel = () => { selBox.innerHTML = pick.length ? `Elegido: ${pick.map(n => `<b>Art. ${n}</b> · ${esc(A[n].t)}${A[n].r ? ` — <span>${esc(A[n].r)}</span>` : ''}`).join(' <i>+</i> ')}` : '<i>Elija un artículo de la lista</i>'; };
       const paint = () => { const t = norm(q.value.trim()); let k = 0, html = '', cap = '';
-        for (const n of nums) { const a = A[n]; if (t && (/^\d+$/.test(t) ? !String(n).startsWith(t) : !norm(a.c + ' ' + a.s + ' ' + a.t + ' ' + a.x).includes(t))) continue; if (++k > 400) break;
+        for (const n of nums) { const a = A[n]; if (t && (/^\d+$/.test(t) ? !String(n).startsWith(t) : !norm(a.c + ' ' + a.s + ' ' + a.t + ' ' + (a.r || '') + ' ' + a.x).includes(t))) continue; if (++k > 500) break;
           if (a.c !== cap) { cap = a.c; html += `<h6>Capítulo ${esc(a.c)}</h6>`; }
-          html += `<button class="la-it ${pick.includes(n) ? 'on' : ''} ${n === sig ? 'sig' : ''} ${ahora.includes(n) ? 'hoy' : ''}" data-n="${n}"><b>Art. ${n}</b><span><em>${esc(a.t)}${n === sig ? ' · <u>siguiente</u>' : ''}${ahora.includes(n) ? ' · <u>actual</u>' : ''}</em>${esc(a.x.slice(0, 170))}${a.x.length > 170 ? '…' : ''}</span><small>${a.p.length} ${a.p.length > 1 ? 'partes' : 'parte'}</small></button>`; }
+          html += `<button class="la-it ${pick.includes(n) ? 'on' : ''} ${n === sig ? 'sig' : ''} ${ahora.includes(n) ? 'hoy' : ''}" data-n="${n}"><b>Art. ${n}</b><span><em>${esc(a.t)}${n === sig ? ' · <u>siguiente</u>' : ''}${ahora.includes(n) ? ' · <u>actual</u>' : ''}</em>${a.r ? `<strong class="la-r">📝 ${esc(a.r)}</strong>` : ''}<span class="la-x">${esc(a.x.slice(0, 140))}${a.x.length > 140 ? '…' : ''}</span></span><small>${a.p.length} ${a.p.length > 1 ? 'partes' : 'parte'}</small></button>`; }
         list.innerHTML = html || '<p class="la-load">No hay artículos con esa búsqueda.</p>'; paintSel(); };
       paint(); const go = list.querySelector('.la-it.sig') || list.querySelector('.la-it.hoy'); if (go) go.scrollIntoView({ block: 'center' });
       q.oninput = paint; dos.onchange = () => { if (!dos.checked) pick = pick.slice(0, 1); paint(); };

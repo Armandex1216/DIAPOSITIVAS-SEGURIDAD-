@@ -159,7 +159,7 @@ h1 span{color:#c39531}
   /* ---------- crear presentación ---------- */
   const nextDay = dow => { const d = new Date(); d.setHours(12); if (dow == null) return d.toISOString().slice(0, 10); if (dow === 'm') { d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); } const add = (dow - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); return d.toISOString().slice(0, 10); };
   const GUM_OCULTAS = ['g-estad', 'g-acuerdos', 'g-hall', 'g-abiertos', 'g-s-retraso', 'g-resumen', 'g-oto', 'g-insp'];
-  const cargarArticulos = () => window.ARTICULOS ? Promise.resolve(window.ARTICULOS) : new Promise(ok => { const sc = document.createElement('script'); sc.src = 'data/articulos.js?v=20261215a'; sc.onload = () => ok(window.ARTICULOS); sc.onerror = () => ok(null); document.head.appendChild(sc); });
+  const cargarArticulos = () => window.ARTICULOS ? Promise.resolve(window.ARTICULOS) : new Promise(ok => { const sc = document.createElement('script'); sc.src = 'data/articulos.js?v=20261217a'; sc.onload = () => ok(window.ARTICULOS); sc.onerror = () => ok(null); document.head.appendChild(sc); });
   function openNew(folderId, importId, fechaIni) {
     const f = C.find(x => x.id === folderId) || C[0]; const m = $('#nmodal');
     m.innerHTML = `<form class="nbox"><h3>Nueva presentación</h3><p class="nsub">Carpeta: <b>${esc(uName(f))} › ${esc(f.nombre)}</b>${importId ? ' · con las estadísticas enviadas desde Safety HOC' : ''}</p>
