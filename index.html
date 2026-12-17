@@ -160,12 +160,28 @@ h1 span{color:#c39531}
   const nextDay = dow => { const d = new Date(); d.setHours(12); if (dow == null) return d.toISOString().slice(0, 10); if (dow === 'm') { d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); } const add = (dow - d.getDay() + 7) % 7; d.setDate(d.getDate() + add); return d.toISOString().slice(0, 10); };
   const GUM_OCULTAS = ['g-estad', 'g-acuerdos', 'g-hall', 'g-abiertos', 'g-s-retraso', 'g-resumen', 'g-oto', 'g-insp'];
   const cargarArticulos = () => window.ARTICULOS ? Promise.resolve(window.ARTICULOS) : new Promise(ok => { const sc = document.createElement('script'); sc.src = 'data/articulos.js?v=20261217a'; sc.onload = () => ok(window.ARTICULOS); sc.onerror = () => ok(null); document.head.appendChild(sc); });
+  /* GUM · formato fijo: de la GUM anterior se quedan portada, momento ambiental, horas hombre, videos de autocuidado y campañas;
+     las láminas de datos (y…, yo…, xe…, xd7, xd8, xr…) se quitan porque se vuelven a armar con los Excel (assets/js/gum-auto.js) */
+  const DATOS_VIEJOS = /^(y\d+|yo\d+|xe\d+|xd7|xd8|xr\d+)$/;
+  function gumFijo(data) {
+    data = data || {}; ['text', 'charts', 'images', 'hidden', 'layout', 'slides', 'free', 'tables', 'meta'].forEach(k => data[k] = data[k] || {});
+    Object.keys(data.slides).forEach(id => { if (DATOS_VIEJOS.test(id) || (data.slides[id] && data.slides[id].removed)) delete data.slides[id]; });
+    Object.keys(data.free).forEach(id => { const f = data.free[id]; if (!f || !data.slides[f.s] && !/^g-/.test(f.s || '')) { delete data.free[id]; delete data.layout['free:' + id]; delete data.images['free-' + id]; } });
+    Object.keys(data.layout).forEach(k => { if (k.startsWith('free:') && !data.free[k.slice(5)]) delete data.layout[k]; });
+    Object.keys(data.images).forEach(k => { if (k.startsWith('free-') && !data.free[k.slice(5)]) delete data.images[k]; });
+    data.charts = {};
+    data.hidden = Object.fromEntries(Object.entries(data.hidden).filter(([k]) => k.includes(':')));
+    GUM_OCULTAS.concat(['g-idx-pal', 'g-idx-sel', 'g-pedidos', 'g-campana']).forEach(k => data.hidden[k] = true); data.hidden['g-estad'] = false; // como en las GUM del 08 y 15/12
+    data.meta = { borradas: data._borradas || ['g-hall', 'g-abiertos', 'g-s-retraso', 'g-resumen'], programa: data.meta.programa || undefined }; delete data._borradas; if (!data.meta.programa) delete data.meta.programa;
+    return data;
+  }
   function openNew(folderId, importId, fechaIni) {
     const f = C.find(x => x.id === folderId) || C[0]; const m = $('#nmodal');
     m.innerHTML = `<form class="nbox"><h3>Nueva presentación</h3><p class="nsub">Carpeta: <b>${esc(uName(f))} › ${esc(f.nombre)}</b>${importId ? ' · con las estadísticas enviadas desde Safety HOC' : ''}</p>
       <label>Plantilla<select name="p">${Object.entries(P).map(([k, v]) => `<option value="${k}" ${k === f.plantilla ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></label>
       <label>Fecha de la reunión<input type="date" name="fecha" required></label>
       <label>Título<input name="t" required maxlength="120"></label>
+      <label class="chk" data-fijo-l style="display:none"><input type="checkbox" name="fijo" checked> <b>📊 Formato fijo GUM con Excel</b> (recomendado): mismas láminas cada semana (Pallancata y Selene). Al abrir pide el <b>ConsultaEvento</b> y el <b>OTOListaExcel</b> y actualiza toda la estadística sola. De la GUM anterior se copian la portada, el momento ambiental, las horas hombre, los videos y las campañas.</label>
       <label class="chk"><input type="checkbox" name="copy" checked> Copiar el contenido de la última presentación de esta carpeta (tablas, textos e imágenes) para solo actualizarla</label>
       <p class="nerr"></p><div class="nacts"><button type="button" data-x>Cancelar</button><button type="button" data-cero title="Una presentación sin contenido para diseñarla desde cero (se abre en modo edición)">＋ Vacía (desde cero)</button><button type="button" data-traer title="Con la plantilla elegida arriba (p. ej. Reunión GUM): su portada y fecha de siempre, y el contenido del PPT o de Claude con el encabezado, letras y animaciones de la plantilla">📥 Desde un PPT o de Claude</button><button class="ok">Crear y abrir</button></div></form>`;
     const base = pl => f.propia ? f.nombre.charAt(0) + f.nombre.slice(1).toLowerCase() : pl.titulo, fm = $('form', m), sync = () => { const pl = P[fm.p.value] || P.blanco; fm.fecha.value = fm.fecha.value || nextDay(pl.dia); fm.t.value = `${base(pl)} · ${fdate(fm.fecha.value)}`; };
@@ -174,6 +190,7 @@ h1 span{color:#c39531}
     const copyTxt = () => { const lab = fm.copy.closest('label'); lab.lastChild.textContent = fm.p.value === 'semanal' ? ' Copiar los textos, tablas y gráficos del último reporte semanal para solo actualizarlos. Las fotos no se copian: cada semana se pegan las nuevas (Ctrl+V) y se acomodan donde quiera.' : fm.p.value === 'diario' ? ' Copiar los textos del último reporte diario (responsables, tabla de hallazgos, etc.). Las fotos no se copian: cada día se ponen las nuevas.' : fm.p.value === 'gum' ? ' Copiar los acuerdos y pedidos del CSST (y textos) de la última GUM para solo actualizarlos. La GUM empieza con portada, momento ambiental, índices por unidad, pedidos del CSST del mes, campaña del mes y cierre; los gráficos de Safety HOC se agregan después.' : prev && FORMATO[f.id] === prev.deck ? ` Usar el formato de la carpeta (⭐ «${prev.titulo}»): mismas láminas, títulos, tablas y diseño, para solo actualizarlo` : ' Copiar el formato y el contenido de la última presentación de esta carpeta (láminas, títulos, tablas, textos e imágenes) para solo actualizarla'; };
     const LIMPIAS = ['gum', 'riesgos-corp']; const defCopy = () => { fm.copy.checked = !LIMPIAS.includes(fm.p.value); };
     fm.p.addEventListener('change', copyTxt); fm.p.addEventListener('change', defCopy); copyTxt(); defCopy();
+    const fijoUI = () => { const on = fm.p.value === 'gum'; $('[data-fijo-l]', m).style.display = on ? '' : 'none'; fm.copy.closest('label').style.opacity = on && fm.fijo.checked ? '.45' : ''; }; fm.p.addEventListener('change', fijoUI); fm.fijo.onchange = fijoUI; fijoUI();
     // desde un PPT o de Claude: con la plantilla elegida (portada con su nombre y la fecha de la reunión de siempre)
     $('[data-traer]', m).onclick = () => { window._traer = 1; fm.copy.checked = false; fm.requestSubmit ? fm.requestSubmit() : fm.onsubmit(new Event('submit')); };
     $('[data-cero]', m).onclick = () => { fm.p.value = 'blanco'; fm.copy.checked = false; const pl = P.blanco; fm.t.value = `Presentación nueva · ${fdate(fm.fecha.value)}`; fm.requestSubmit ? fm.requestSubmit() : fm.onsubmit(new Event('submit')); };
@@ -181,7 +198,8 @@ h1 span{color:#c39531}
     fm.onsubmit = async e => { e.preventDefault(); const err = $('.nerr', m); if (!cloud) { err.textContent = 'La nube no está configurada.'; return; }
       const pl = fm.p.value, fecha = fm.fecha.value, id = `${pl}-${fecha.replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6)}`;
       err.textContent = 'Creando…';
-      const abrir = () => location.href = `${(P[pl] || P.blanco).archivo}?d=${encodeURIComponent(id)}&fecha=${fecha}${importId ? '&importar=' + encodeURIComponent(importId) : ''}${fm.copy.checked && prev ? '' : '&limpia=1'}${pl === 'blanco' ? '&editar=1' : ''}${window._traer ? '&traer=1' : ''}`;
+      const fijo = pl === 'gum' && fm.fijo.checked && !importId && !window._traer;
+      const abrir = () => location.href = `${(P[pl] || P.blanco).archivo}?d=${encodeURIComponent(id)}&fecha=${fecha}${importId ? '&importar=' + encodeURIComponent(importId) : ''}${fijo ? '&excel=1' : fm.copy.checked && prev ? '' : '&limpia=1'}${pl === 'blanco' ? '&editar=1' : ''}${window._traer ? '&traer=1' : ''}`;
       if (!navigator.onLine) { // sin internet: se crea en este equipo y se sube a la nube al volver la conexión
         const row = { id, carpeta: f.id, plantilla: pl, titulo: fm.t.value.trim(), fecha, borrado: false, creado: new Date().toISOString() };
         const pend = JSON.parse(localStorage.getItem('decks-pend') || '[]'); pend.push(row); localStorage.setItem('decks-pend', JSON.stringify(pend));
@@ -189,17 +207,18 @@ h1 span{color:#c39531}
       }
       try {
         await api('diapo_decks', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ id, carpeta: f.id, plantilla: pl, titulo: fm.t.value.trim(), fecha }) });
-        const src = prev && fm.copy.checked ? prev : null; let data = null;
+        const src = prev && (fm.copy.checked || fijo) ? prev : null; let data = null;
         if (src && src.deck && (!src.cloud || src.cloud.plantilla === pl) && !(src.archivo || '').startsWith('gum-octubre')) {
           const rows = await api(`diapo_cambios?deck_id=eq.${encodeURIComponent(src.deck)}&select=data`);
-          if (rows && rows[0]) { data = rows[0].data || {}; data.meta = data.meta && Array.isArray(data.meta.orden) ? { orden: data.meta.orden } : {};
+          if (rows && rows[0]) { data = rows[0].data || {}; const m0 = data.meta || {}; data.meta = Array.isArray(m0.orden) ? { orden: m0.orden } : {}; if (m0.programa) data.meta.programa = m0.programa; if (m0.borradas) data._borradas = m0.borradas;
             // las láminas que se ocultaron en la presentación anterior NO llegan ocultas a la nueva: solo se oculta lo que el usuario oculta en esta
             if (data.hidden) data.hidden = Object.fromEntries(Object.entries(data.hidden).filter(([k, v]) => k.includes(':') || !v)); }
         }
         // riesgos OPT: se continúa el programa de la semana anterior (tablas, textos y la foto de la dinámica grupal); la foto del momento de seguridad se pone nueva
         if (pl === 'riesgos-opt' && data) { data.images = Object.fromEntries(Object.entries(data.images || {}).filter(([k]) => k === 'portada' || k === 'dinamica')); data.meta = {}; }
         // GUM nueva: vacía (portada, acuerdos del CSST y cierre). De la anterior solo se copian textos y tablas (acuerdos), no gráficos ni láminas agregadas.
-        if (pl === 'gum') {
+        if (fijo) data = gumFijo(data); // formato fijo: se copia lo que no sale del Excel; las láminas de datos se arman al subir los Excel
+        else if (pl === 'gum') {
           data = data || {}; data.meta = {}; data.slides = {}; data.free = {}; data.charts = {};
           data.layout = Object.fromEntries(Object.entries(data.layout || {}).filter(([k]) => !k.startsWith('free:') && !k.startsWith('x')));
           data.images = Object.fromEntries(Object.entries(data.images || {}).filter(([k]) => !k.startsWith('free-') && !k.includes('@x')));

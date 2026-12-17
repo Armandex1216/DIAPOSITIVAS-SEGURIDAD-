@@ -331,18 +331,18 @@
   K.totals = (host, d, W, H) => {
     const cx = W / 2, R = Math.min(W * .3, 120), cy = 120 + R, CC = 2 * Math.PI * R, tot = d.levels.reduce((a, b) => a + b.v, 0);
     let g = `<rect x="0" y="0" width="${W}" height="${H}" rx="26" fill="#1a1917"/>`;
-    g += T(cx, 52, d.title || 'Total del mes', { a: 'middle', fs: 24, fw: 900, c: '#e8c97f' }) + T(cx, 82, d.sub || '', { a: 'middle', fs: 17, fw: 600, c: '#bdb6a8' });
+    g += T(cx, 52, d.title || 'Total del mes', { a: 'middle', fs: 24, fw: 900, c: '#e8c97f' }) + T(cx, 82, d.sub || '', { a: 'middle', fs: 17, fw: 600, c: '#ece6da' });
     g += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2c2a26" stroke-width="34"/>`;
     let acc = 0; d.levels.forEach((l, i) => { const len = l.v / tot * CC;
       g += `<circle class="vz-don" data-len="${len}" data-off="${-acc}" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${l.c}" stroke-width="34" stroke-dasharray="0 ${CC}" stroke-dashoffset="${-acc}" transform="rotate(-90 ${cx} ${cy})"/>`; acc += len; });
-    g += T(cx, cy + 8, '', { a: 'middle', fs: 54, fw: 900, c: '#fff', at: `data-to="${tot}"` }) + T(cx, cy + 38, 'reportes', { a: 'middle', fs: 18, fw: 700, c: '#bdb6a8' });
+    g += T(cx, cy + 8, '', { a: 'middle', fs: 54, fw: 900, c: '#fff', at: `data-to="${tot}"` }) + T(cx, cy + 38, 'reportes', { a: 'middle', fs: 18, fw: 700, c: '#ece6da' });
     let y = cy + R + 60;
-    d.levels.forEach(l => { g += `<g class="vz-lv"><rect x="34" y="${y - 20}" width="26" height="26" rx="7" fill="${l.c}"/>${T(72, y, l.label, { fs: 23, fw: 800, c: '#fff' })}${T(W - 34, y, '', { a: 'end', fs: 28, fw: 900, c: l.c === '#9aa7b6' || l.c === '#7d8fa6' ? '#c9d3e0' : l.c, at: `data-to="${l.v}"` })}${T(W - 108, y, `${Math.round(l.v / tot * 100)} %`, { a: 'end', fs: 17, fw: 700, c: '#bdb6a8' })}</g>`; y += 42; });
+    d.levels.forEach(l => { g += `<g class="vz-lv"><rect x="34" y="${y - 20}" width="26" height="26" rx="7" fill="${l.c}"/>${T(72, y, l.label, { fs: 23, fw: 800, c: '#fff' })}${T(W - 34, y, '', { a: 'end', fs: 28, fw: 900, c: l.c === '#9aa7b6' || l.c === '#7d8fa6' ? '#c9d3e0' : l.c, at: `data-to="${l.v}"` })}${T(W - 108, y, `${Math.round(l.v / tot * 100)} %`, { a: 'end', fs: 17, fw: 700, c: '#ece6da' })}</g>`; y += 42; });
     y += 18; g += T(34, y, d.stLab || 'Estado', { fs: 20, fw: 900, c: '#e8c97f' }); y += 18;
     const bw = W - 68, st = d.status, sTot = st.reduce((a, b) => a + b.v, 0); let x = 34;
     g += `<clipPath id="vzt-${host.id}"><rect x="34" y="${y}" width="${bw}" height="54" rx="27"/></clipPath>`;
     st.forEach((sv, i) => { const w = sv.v / sTot * bw; g += `<g class="vz-st"><rect x="${x}" y="${y}" width="${w}" height="54" fill="${sv.c}" clip-path="url(#vzt-${host.id})"/>${T(x + w / 2, y + 28, `${sv.v} ${sv.label}`, { a: 'middle', db: 'middle', fs: w > 150 ? 22 : 18, fw: 900, c: '#fff' })}</g>`; x += w; });
-    y += 84; g += T(cx, y, d.note || '', { a: 'middle', fs: 18, fw: 700, c: '#bdb6a8' });
+    y += 84; g += T(cx, y, d.note || '', { a: 'middle', fs: 18, fw: 700, c: '#ece6da' });
     host.innerHTML = svg(W, H, g);
     const tl = gsap.timeline({ paused: true });
     host.querySelectorAll('.vz-don').forEach((c, i) => tl.to(c, { attr: { 'stroke-dasharray': `${c.dataset.len} ${CC}` }, duration: .7, ease: 'power2.out' }, .3 + i * .45));
