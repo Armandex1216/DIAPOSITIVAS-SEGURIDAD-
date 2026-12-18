@@ -300,10 +300,12 @@
     put('y10a', T('y10', `<b>Hallazgos ${rango}/${pad(S.m)} frente a la meta · verde: cumplió · amarillo: avanzando · rojo: sin reportes · ✓ hizo su OTO</b>`, 19), L(110, 232, 1700, 40, 832));
     const grp = x => x.h >= x.meta ? 0 : x.h > 0 ? 1 : 2;
     const lista = [...S.prog].sort((a, b) => grp(a) - grp(b) || (grp(a) === 1 ? b.h - a.h : 0) || (b.oto > 0) - (a.oto > 0) || a.n.localeCompare(b.n, 'es'));
-    const filas = Math.ceil(lista.length / 3), fs = lista.length > 72 ? 14 : 16, td_ = `style="padding:2px 8px; font-size:${fs}px;"`;
-    let tb = ''; for (let i = 0; i < filas; i++) { tb += '<tr>'; for (let c = 0; c < 3; c++) { const x = lista[c * filas + i]; tb += x ? `<td ${td_}>${esc(x.n)}</td><td class="${['f-ok', 'f-warn', 'f-bad'][grp(x)]}" ${td_}>${x.h}/${x.meta}</td><td ${td_}>${x.oto ? '✓' : '–'}</td>` : `<td ${td_}></td><td ${td_}></td><td ${td_}></td>`; } tb += '</tr>'; }
-    const th = 'style="padding:5px 8px; font-size:15px;"';
-    put('y10b', { s: 'y10', t: 'table', st: { fs }, html: `<thead><tr>${'<th ' + th + '>Responsable</th><th ' + th + '>Hallazgos</th><th ' + th + '>OTO</th>'}${'<th ' + th + '>Responsable</th><th ' + th + '>Hallazgos</th><th ' + th + '>OTO</th>'}${'<th ' + th + '>Responsable</th><th ' + th + '>Hallazgos</th><th ' + th + '>OTO</th>'}</tr></thead><tbody>${tb}</tbody>` }, L(110, 275, 1700, 700, 833));
+    /* tres tablas independientes (una por columna): cada una se edita y se le quitan filas por separado, sin tocar las otras dos */
+    const filas = Math.ceil(lista.length / 3), fs = lista.length > 72 ? 14 : 16, td_ = `style="padding:2px 8px; font-size:${fs}px;"`, th = 'style="padding:5px 8px; font-size:15px;"';
+    const W3 = 550, G3 = 25;
+    for (let c = 0; c < 3; c++) { const parte = lista.slice(c * filas, (c + 1) * filas); if (!parte.length) continue;
+      const tb = parte.map(x => `<tr><td ${td_}>${esc(x.n)}</td><td class="${['f-ok', 'f-warn', 'f-bad'][grp(x)]}" ${td_}>${x.h}/${x.meta}</td><td ${td_}>${x.oto ? '✓' : '–'}</td></tr>`).join('');
+      put(c ? 'y10b' + (c + 1) : 'y10b', { s: 'y10', t: 'table', st: { fs }, html: `<thead><tr><th ${th}>Responsable</th><th ${th}>Hallazgos</th><th ${th}>OTO</th></tr></thead><tbody>${tb}</tbody>` }, L(110 + c * (W3 + G3), 275, W3, 700, 833 + c * 2)); }
     put('y10c', T('y10', `Incluye Pallancata y Selene · ${esc(S.fuente || 'ConsultaEvento')} (datos hasta el ${ddmm(S.corte)}).`, 16), L(110, 985, 1700, 30, 834));
     return { slides: sl, free: fr, layout: lay };
   };
