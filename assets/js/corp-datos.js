@@ -77,6 +77,9 @@
 .cd-f .ok{background:linear-gradient(135deg,#e2be6a,#c39531);color:#111}.cd-v{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cd-v .st{flex:1 1 100%;font-size:14px;font-weight:700;color:#111}
 .corp-btn{position:fixed;left:16px;bottom:170px;z-index:60;font:800 15px Montserrat,sans-serif;border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,#e2be6a,#c39531);color:#111;cursor:pointer;box-shadow:0 10px 26px -10px rgba(0,0,0,.6);display:none}
+.corp-dl{position:fixed;right:24px;top:18px;z-index:70;display:flex;align-items:center;gap:14px;font:900 22px/1.1 Montserrat,sans-serif;letter-spacing:.02em;border:3px solid #fff;border-radius:18px;padding:16px 26px 16px 20px;background:linear-gradient(135deg,#f0cf78,#c39531);color:#111;cursor:pointer;box-shadow:0 16px 40px -12px rgba(0,0,0,.75);text-align:left}
+.corp-dl:hover{filter:brightness(1.07);transform:translateY(-1px)}.corp-dl i{font-style:normal;font-size:38px;line-height:1}.corp-dl small{display:block;font:700 13px Montserrat,sans-serif;margin-top:4px;color:#111}
+body.editing .corp-dl{top:auto;bottom:250px;right:auto;left:16px;width:268px;font-size:18px;padding:14px 16px;gap:10px}body.editing .corp-dl i{font-size:30px}body.editing .corp-dl small{font-size:11px}.corp-fs .corp-dl,.printing .corp-dl,.offline-pkg .corp-dl{display:none!important}
 body.editing .corp-btn{display:block}.printing .corp-btn,.offline-pkg .corp-btn,.solo-ver .corp-btn{display:none!important}`;
 
   function abrir() {
@@ -128,6 +131,14 @@ body.editing .corp-btn{display:block}.printing .corp-btn,.offline-pkg .corp-btn,
       else if (box._quitar) { await box._quitar(); paint(); } });
   }
   D.corpDatos = abrir;
+  // botón grande para descargar el archivo que se envía (.html con animaciones y video adentro). No se ve al presentar en pantalla completa.
+  const dl = document.createElement('button'); dl.className = 'corp-dl'; dl.setAttribute('data-noedit', '');
+  dl.innerHTML = '<i>⬇</i><span>DESCARGAR PRESENTACIÓN<small>Un archivo .html para enviar · con animaciones y video</small></span>';
+  dl.title = 'Descarga la presentación en un solo archivo .html: se abre con doble clic, sin internet, con animaciones y el video de esta PC';
+  dl.onclick = e => { e.stopPropagation(); const a = document.activeElement; if (a && a.isContentEditable) a.blur(); /* guarda lo que se estaba escribiendo */
+    setTimeout(() => { const b = $('.ui [data-k=dl]'); if (b) b.click(); }, 150); };
+  document.body.appendChild(dl);
+  document.addEventListener('fullscreenchange', () => document.body.classList.toggle('corp-fs', !!document.fullscreenElement));
   // botón en modo edición (abajo a la izquierda) y en el menú «＋ Insertar»
   const css = document.createElement('style'); css.textContent = CSS; document.head.appendChild(css);
   const btn = document.createElement('button'); btn.className = 'corp-btn'; btn.setAttribute('data-noedit', ''); btn.textContent = '📝 Datos de la reunión'; btn.title = 'Editar en un formulario los datos de fatiga, OPT y el video'; btn.onclick = abrir; document.body.appendChild(btn);
