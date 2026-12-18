@@ -10,7 +10,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const qs = new URLSearchParams(location.search);
   // enlace público de solo lectura: /navidad, /ver/... o ?ver → se presenta con animaciones pero no se edita
-  const SOLO_VER = qs.has('ver') || /^\/(navidad|ver)(\/|$)/.test(location.pathname);
+  const SOLO_VER = !!window.DECK_OFFLINE /* archivo descargado: solo para ver (se edita en el sistema) */ || qs.has('ver') || /^\/(navidad|ver)(\/|$)/.test(location.pathname);
   if (SOLO_VER) document.body.classList.add('solo-ver');
   const body = document.body, deckId = (qs.get('d') || body.dataset.deck || 'deck').replace(/[^\w\-]/g, ''), LSK = 'deck:' + deckId;
   const stage = $('.stage'); let slides = [];
