@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: a64afa7480 */
-const VERSION = 'a64afa7480';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: 10c1ade864 */
+const VERSION = '10c1ade864';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",
@@ -243,6 +243,24 @@ const FILES = [
 "assets/img/semanal/2026-12-14/sel-molienda-b.jpg",
 "assets/img/semanal/2026-12-14/sel-perforacion-a.jpg",
 "assets/img/semanal/2026-12-14/sel-perforacion-b.jpg",
+"assets/img/semanal/2026-12-28/pal-berma-a.webp",
+"assets/img/semanal/2026-12-28/pal-berma-b.webp",
+"assets/img/semanal/2026-12-28/pal-bordelibre-a.webp",
+"assets/img/semanal/2026-12-28/pal-bordelibre-b.webp",
+"assets/img/semanal/2026-12-28/pal-canal-a.webp",
+"assets/img/semanal/2026-12-28/pal-canal-b.webp",
+"assets/img/semanal/2026-12-28/pal-dique-a.webp",
+"assets/img/semanal/2026-12-28/pal-dique-b.webp",
+"assets/img/semanal/2026-12-28/pal-taller-a.webp",
+"assets/img/semanal/2026-12-28/pal-taller-b.webp",
+"assets/img/semanal/2026-12-28/pal-taller-c.webp",
+"assets/img/semanal/2026-12-28/portada.webp",
+"assets/img/semanal/2026-12-28/sel-losa-a.webp",
+"assets/img/semanal/2026-12-28/sel-losa-b.webp",
+"assets/img/semanal/2026-12-28/sel-perforacion-a.webp",
+"assets/img/semanal/2026-12-28/sel-perforacion-b.webp",
+"assets/img/semanal/2026-12-28/sel-tanques-a.webp",
+"assets/img/semanal/2026-12-28/sel-tanques-b.webp",
 "assets/js/charts.js",
 "assets/js/cloud.js",
 "assets/js/corp-datos.js",
@@ -254,6 +272,7 @@ const FILES = [
 "assets/js/editor-pro.js",
 "assets/js/editor.js",
 "assets/js/export.js",
+"assets/js/gum-auto.js",
 "assets/js/gum-build.js",
 "assets/js/gum.js",
 "assets/js/importar.js",
@@ -270,6 +289,8 @@ const FILES = [
 "assets/lib/pptxtojson.min.js",
 "assets/lib/supabase.min.js",
 "assets/lib/three.min.js",
+"assets/lib/xlsx.LICENSE.txt",
+"assets/lib/xlsx.full.min.js",
 "data/articulos.js",
 "data/catalogo.js",
 "data/csst-2026-11-cambios.js",
