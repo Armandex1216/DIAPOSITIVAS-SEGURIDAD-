@@ -202,7 +202,7 @@
     if (f.t === 'miner') { const esc = x => String(x || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;'); el.innerHTML = `<div class="miner fminer" data-miner="${f.pose || 'wave'}" data-model="ref" ${f.santa ? 'data-santa' : ''} data-zoom=".98" data-look="3.55" data-face="-0.32" data-frases="${esc(f.frases)}"></div><button class="fm-say" data-noedit contenteditable="false" title="Cambiar las frases del minero">💬 Frases</button>`;
       setTimeout(() => cargarMinero().then(() => { const m = $('.fminer', el); try { window.Miner3D && Miner3D.mount(m); } catch (e) { } }), 60);
       $('.fm-say', el).onclick = ev => { ev.stopPropagation(); const v = prompt('Frases del minero (separe cada frase con | ). Ejemplo: ¡Buenos días!|Si hay riesgo, detente', f.frases || ''); if (v == null) return; f.frases = v; D.persist(); location.reload(); }; }
-    if (f.t === 'table') { el.innerHTML = `<table class="t tt" data-tbl ${f.auto ? 'data-auto' : ''}>${f.html}</table>`; }
+    if (f.t === 'table') { el.innerHTML = `<table class="t tt" data-tbl ${f.auto ? 'data-auto' : ''}>${f.html}</table>`; if (f.imp) $('table', el).classList.add('ti'); }
     if (f.t === 'box') { el.innerHTML = `<div class="fbox" style="background:${f.bg || '#1a1917'}"><div class="ftx">${f.html || 'Comentario'}</div></div>`; const tx = $('.ftx', el); tx.addEventListener('input', () => { f.html = tx.innerHTML; saveSoon(); }); }
     if (f.t === 'viz') { el.innerHTML = `<div class="vizbox" id="vz-${fid}"></div><button class="data-btn viz-ed" data-noedit contenteditable="false">✎ Datos del gráfico</button>`; $('.viz-ed', el).onclick = e => { e.stopPropagation(); vizEdit(fid); }; }
     if (f.t === 'bubble') { el.innerHTML = `<div class="bub"><div class="ftx">${f.html || 'Escriba aquí'}</div></div>`; const tx = $('.ftx', el); tx.addEventListener('input', () => { f.html = tx.innerHTML; saveSoon(); }); }
@@ -211,6 +211,7 @@
         : v === 'num' ? `<div class="fc-head">${fx('num', 'fc-badge', '1')}${fx('title', 'fc-title', 'Título')}</div>${f.meta ? fx('meta', 'fc-meta', '') : ''}${fx('html', 'fc-body', 'Descripción')}`
         : v === 'alert' ? `<div class="fc-ico" contenteditable="false">${esc(f.num || '!')}</div>${fx('html', 'fc-body', 'Mensaje')}`
         : `${f.title != null ? fx('title', 'fc-title', 'Título') : ''}${fx('html', 'fc-body', 'Texto')}`}</div>`;
+      if (f.cv) Object.entries(f.cv).forEach(([k, x]) => $('.fcd', el).style.setProperty('--' + k, x + 'px')); // tarjeta importada: letra y márgenes a su medida
       el.addEventListener('input', ev => { const k = ev.target.closest && ev.target.closest('[data-k]'); if (!k) return; f[k.dataset.k] = k.innerHTML; saveSoon(); }); }
     el.insertAdjacentHTML('beforeend', '<i class="fgrip" data-noedit contenteditable="false" title="Arrastre para mover">✥</i><i class="frz" data-noedit contenteditable="false" title="Arrastre para cambiar el tamaño"></i>');
     layerOf(sl).appendChild(el); applyStyle(el, f);
@@ -271,6 +272,8 @@
   const TAILS = { 'abajo-izq': 'Abajo izquierda', 'abajo-der': 'Abajo derecha', 'arriba-izq': 'Arriba izquierda', 'arriba-der': 'Arriba derecha', izq: 'Izquierda', der: 'Derecha', ninguna: 'Sin cola' };
   const cloudSvg = (fill, stroke, sw) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 150' preserveAspectRatio='none'><path d='M58 132c-30 2-50-18-44-42-18-10-12-40 12-44 0-24 28-38 50-26 12-20 46-24 62-6 18-14 50-8 56 16 26 0 42 26 30 48 16 16 4 46-22 46-8 18-36 22-50 8-16 14-44 14-58 0-12 8-28 8-36 0z' fill='${fill}' stroke='${stroke}' stroke-width='${sw}' vector-effect='non-scaling-stroke'/></svg>`)}")`;
   const burstSvg = (fill, stroke, sw) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' preserveAspectRatio='none'><polygon points='100,4 118,52 168,22 150,74 198,80 156,108 190,150 138,144 140,196 104,160 70,198 66,148 14,162 46,116 2,88 52,72 30,24 82,48' fill='${fill}' stroke='${stroke}' stroke-width='${sw}' stroke-linejoin='round' vector-effect='non-scaling-stroke'/></svg>`)}")`;
+  // línea con punta de flecha (conectores de un PPT)
+  const puntaClip = p => `polygon(0 40%,calc(100% - ${p}px) 40%,calc(100% - ${p}px) 0,100% 50%,calc(100% - ${p}px) 100%,calc(100% - ${p}px) 60%,0 60%)`;
   function applyStyle(el, f) {
     const st = f.st || {}, tx = f.t === 'card' ? $('.fc-body', el) : ($('.ftx', el) || (f.t === 'table' ? $('table', el) : null));
     if (tx) { tx.style.fontFamily = st.ff || ''; tx.style.fontSize = st.fs ? st.fs + 'px' : ''; tx.style.color = st.color || ''; tx.style.textAlign = st.al || ''; tx.style.textJustify = st.al === 'justify' ? 'inter-word' : ''; tx.style.fontWeight = st.bold ? '800' : st.bold === false ? '400' : ''; tx.style.fontStyle = st.it ? 'italic' : ''; tx.style.lineHeight = st.lh || ''; }
@@ -283,7 +286,7 @@
       el.dataset.shape = shape; el.dataset.tail = ['globo', 'ovalo'].includes(shape) ? (st.tail || 'abajo-izq') : (shape === 'nube' ? (st.tail || 'abajo-izq') : 'ninguna');
       el.style.setProperty('--bg', bg); el.style.setProperty('--bc', bc);
       const svg = shape === 'nube' ? cloudSvg(bg, bw ? bc : 'none', bw) : shape === 'estrella' ? burstSvg(bg, bw ? bc : 'none', bw) : '';
-      b.style.backgroundImage = svg; b.style.backgroundColor = svg ? 'transparent' : bg;
+      b.style.padding = st.pad || ''; { const pc = shape === 'linea' && st.punta; el.toggleAttribute('data-punta', !!pc); if (pc) el.style.setProperty('--pc', puntaClip(st.punta)); } b.style.backgroundImage = svg; b.style.backgroundColor = svg ? 'transparent' : bg;
       // borde que también rodea la cola: varias sombras sin desenfoque
       el.style.filter = (!svg && bw ? [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, y]) => `drop-shadow(${x * bw}px ${y * bw}px 0 ${bc})`).join(' ') + ' ' : '') + 'drop-shadow(0 14px 22px rgba(40,30,10,.22))';
     }
@@ -512,7 +515,8 @@
     if (D.editing() || !window.gsap) return; const L = e => store.layout['free:' + e.dataset.fid] || {};
     const els = $$('.free', sl).filter(e => !e.classList.contains('el-off') && getComputedStyle(e).display !== 'none').sort((a, b) => Math.round((L(a).y || 0) / 80) - Math.round((L(b).y || 0) / 80) || (L(a).x || 0) - (L(b).x || 0));
     if (!els.length) return; salir(sl); const tl = sl._ftl = gsap.timeline({ delay: .62 });
-    els.forEach((e, i) => { const t = Math.min(i * .13, 1.6), img = e.classList.contains('fimg'), box = e.classList.contains('fbox'), viz = e.classList.contains('fviz');
+    const ID = sl.dataset.imp; let nImg = 0; // láminas importadas de un PPT: entradas más vistosas
+    els.forEach((e, i) => { const t = Math.min(i * (ID && els.length > 14 ? .08 : .13), 1.8), img = e.classList.contains('fimg'), box = e.classList.contains('fbox'), viz = e.classList.contains('fviz');
       e.dataset.ent = (.62 + t).toFixed(2); // viz.js arranca el gráfico a esta hora, cuando su cuadro ya se ve
       // la posición del elemento está en «translate»: se anima con margin-top y opacidad (GSAP no toca translate) y el zoom va en el contenido
       tl.fromTo(e, { opacity: 0, marginTop: img || box || viz ? 0 : 40 }, { opacity: 1, marginTop: 0, duration: img ? 1 : viz ? .5 : .8, ease: 'power3.out', clearProps: 'opacity,marginTop' }, t);
@@ -520,18 +524,23 @@
         // cuadros oscuros: se deslizan desde su lado de la lámina; gráficos: aparecen sin moverse (el gráfico se dibuja solo)
         const derecha = (L(e).x || 0) + (L(e).w || 0) / 2 > 960;
         if (box) tl.fromTo(inn, { x: derecha ? 70 : -70, scale: .97 }, { x: 0, scale: 1, duration: .9, ease: 'power3.out', clearProps: 'transform' }, t);
+        else if (ID && e.classList.contains('fbubble')) { const lin = /^(flecha|flechai|linea)$/.test(e.dataset.shape); // flechas y líneas se trazan; las figuras saltan
+          tl.fromTo(inn, lin ? { scaleX: 0, transformOrigin: e.dataset.shape === 'flechai' ? '100% 50%' : '0% 50%' } : { scale: .55, transformOrigin: '50% 50%' }, { scaleX: 1, scale: 1, duration: lin ? .55 : .75, ease: lin ? 'power2.out' : 'back.out(1.9)', clearProps: 'transform,transformOrigin' }, t); }
+        else if (ID && img && !L(e).str) { const lado = nImg++ % 2; tl.fromTo(inn, { clipPath: lado ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', scale: 1.06 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.05, ease: 'power3.inOut', clearProps: 'transform,clipPath' }, t); }
         else tl.fromTo(inn, { scale: img ? 1.08 : viz ? 1 : .96 }, { scale: 1, duration: img ? 1.2 : .8, ease: 'power3.out', clearProps: 'transform' }, t);
       }
-      if (box) { const kids = $$('.ftx > div > div, .ftx > div > b', e).slice(0, 12); if (kids.length) tl.fromTo(kids, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .3); }
+      if (ID) { const lis = $$('.ftx > ul > li, .ftx > ol > li', e).slice(0, 20); if (lis.length > 1) tl.fromTo(lis, { opacity: 0, x: -26 }, { opacity: 1, x: 0, duration: .45, stagger: .09, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .35); }
+      if (box) { const kids = $$('.ftx > div > div, .ftx > div > b', e).filter(k => getComputedStyle(k).display !== 'inline').slice(0, 12); /* un texto en línea (negrita) movido con GSAP se cambiaba de lugar */ if (kids.length) tl.fromTo(kids, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .3); }
       const rows = $$('tbody tr', e); if (rows.length) tl.fromTo(rows, { opacity: 0, x: -34 }, { opacity: 1, x: 0, duration: .5, stagger: .07, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .22);
       const parts = $$('.fc-badge,.fc-ico', e); if (parts.length) tl.fromTo(parts, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .6, ease: 'back.out(2.2)', clearProps: 'opacity,transform' }, t + .2);
       const txt = $$('.fc-title,.fc-meta,.fcd .fc-body,.fbox .ftx', e); if (txt.length) tl.fromTo(txt, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .5, stagger: .08, ease: 'power2.out', clearProps: 'opacity,transform' }, t + .25);
-      $$('.fc-num', e).forEach(nEl => { const orig = nEl.innerHTML, f = numFmt(nEl.textContent.trim()); if (!f) return; const o = { v: 0 }, fmt = v => f.pre + (f.sep === 'es' ? v.toFixed(f.dec).replace('.', ',') : v.toLocaleString('es-PE', { minimumFractionDigits: f.dec, maximumFractionDigits: f.dec })) + f.post;
+      const cifras = $$('.fc-num', e); if (ID && e.classList.contains('fbubble')) { const b = $('.ftx', e), h = b && (b.children.length === 1 && !b.children[0].children.length ? b.children[0] : b); if (h && /^[^\p{L}]{1,12}$/u.test(h.textContent.trim()) && /\d/.test(h.textContent) && !/\d\s*\/\s*\d/.test(h.textContent)) cifras.push(h); }
+      cifras.forEach(nEl => { nEl.dataset.cifra = 1; const orig = nEl.innerHTML, f = numFmt(nEl.textContent.trim()); if (!f) return; const o = { v: 0 }, fmt = v => f.pre + (f.sep === 'es' ? v.toFixed(f.dec).replace('.', ',') : v.toLocaleString('es-PE', { minimumFractionDigits: f.dec, maximumFractionDigits: f.dec })) + f.post;
         nEl.textContent = fmt(0); tl.to(o, { v: f.n, duration: 1.4, ease: 'power2.out', onUpdate: () => { nEl.textContent = fmt(o.v); }, onComplete: () => { nEl.innerHTML = orig; } }, t + .15); nEl._orig = orig; });
       const bar = $('.fcd', e); if (bar) tl.fromTo(bar, { '--fcw': '0%' }, { '--fcw': '100%', duration: .9, ease: 'power2.inOut' }, t + .1);
     });
   }
-  function salir(sl) { if (sl._ftl) { sl._ftl.kill(); sl._ftl = null; } $$('.free', sl).forEach(e => { gsap.set(e, { clearProps: 'opacity,marginTop' }); const inn = [...e.children].filter(c => !c.matches('.fgrip,.frz,.frot')), sub = $$('tbody tr,.fc-badge,.fc-ico,.fc-title,.fc-meta,.fc-body,.fbox .ftx,.fcd,.ftx > div > div,.ftx > div > b', e); if (inn.length || sub.length) gsap.set([...inn, ...sub], { clearProps: 'opacity,transform,--fcw' }); $$('.fc-num', e).forEach(n => { if (n._orig != null) { n.innerHTML = n._orig; n._orig = null; } }); }); }
+  function salir(sl) { if (sl._ftl) { sl._ftl.kill(); sl._ftl = null; } $$('.free', sl).forEach(e => { gsap.set(e, { clearProps: 'opacity,marginTop' }); const inn = [...e.children].filter(c => !c.matches('.fgrip,.frz,.frot')), sub = $$('tbody tr,.fc-badge,.fc-ico,.fc-title,.fc-meta,.fc-body,.fbox .ftx,.fcd,.ftx > div > div,.ftx > div > b', e); const all = [...inn, ...sub, ...$$('.ftx > ul > li, .ftx > ol > li', e)].filter(k => getComputedStyle(k).display !== 'inline'); /* GSAP cambia de lugar los textos en línea */ if (all.length) gsap.set(all, { clearProps: 'opacity,transform,transformOrigin,clipPath,--fcw' }); $$('.fc-num,[data-cifra]', e).forEach(n => { if (n._orig != null) { n.innerHTML = n._orig; n._orig = null; } }); }); }
   D.slides.forEach(sl => { D.on(sl.id, 'enter', () => entrar(sl)); D.on(sl.id, 'edit', () => window.gsap && salir(sl)); D.on(sl.id, 'print', () => window.gsap && salir(sl)); D.on(sl.id, 'leave', () => setTimeout(() => window.gsap && !sl.classList.contains('active') && salir(sl), 950)); });
 
   /* ================= presentación nueva: plantilla limpia con indicaciones («Coloca el título aquí»…) ================= */
@@ -582,5 +591,5 @@
   // presentación vacía: abre directo en modo edición
   // se abre directo en el editor (como Canva); «▶ Presentar» pone la pantalla completa. ?presentar=1 abre en modo presentación
   if (!qsE.has('presentar') && !D.soloVer && !/\bprint\b/.test(location.search) && !D.editing()) setTimeout(() => { const b = document.querySelector('.ui [data-k=edit]'); b && !D.editing() && b.click(); }, 700);
-  D.editor = { addFree, newSlide, renderFree, paintTable, setStyle, selectFree, limpiarPlantilla };
+  D.editor = { puntaClip, addFree, newSlide, renderFree, paintTable, setStyle, selectFree, limpiarPlantilla };
 })();

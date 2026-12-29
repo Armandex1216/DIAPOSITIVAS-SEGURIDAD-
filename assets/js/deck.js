@@ -27,6 +27,10 @@
   if (store.images) for (const k of Object.keys(store.images)) if (store.images[k] != null && typeof store.images[k] !== 'string') delete store.images[k]; // limpia valores dañados
   /* ---------- láminas creadas por el usuario (en blanco o duplicadas) ---------- */
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // íconos de las láminas importadas: se dibujan solos al entrar (data-draw)
+  const ICO = {"hoja": "<path d=\"M11 53C10 26 28 12 54 10c1 28-13 44-36 40\"/><path d=\"M11 55c6-14 16-24 28-31\"/>", "alerta": "<path d=\"M32 9 57 53H7Z\"/><path d=\"M32 25v14\"/><path d=\"M32 46v1\"/>", "camion": "<path d=\"M5 16h32v28H5Z\"/><path d=\"M37 26h12l10 10v8H37\"/><circle cx=\"17\" cy=\"47\" r=\"6\"/><circle cx=\"47\" cy=\"47\" r=\"6\"/>", "megafono": "<path d=\"M9 26v12h10l28 13V13L19 26Z\"/><path d=\"M19 38l5 15h7l-4-11\"/><path d=\"M53 25c4 4 4 10 0 14\"/>", "libro": "<path d=\"M32 17C24 11 15 10 7 12v38c8-2 17-1 25 5 8-6 17-7 25-5V12c-8-2-17-1-25 5Z\"/><path d=\"M32 17v38\"/>", "lista": "<path d=\"M14 10h36v46H14Z\"/><path d=\"M21 24l3 3 5-6\"/><path d=\"M34 25h10\"/><path d=\"M21 40l3 3 5-6\"/><path d=\"M34 41h10\"/>", "lupa": "<circle cx=\"27\" cy=\"27\" r=\"17\"/><path d=\"M40 40l16 16\"/><path d=\"M19 28l6 6 11-12\"/>", "escudo": "<path d=\"M32 7l22 8v15c0 14-9 23-22 28C19 53 10 44 10 30V15Z\"/><path d=\"M22 31l7 7 13-14\"/>", "barras": "<path d=\"M8 8v48h48\"/><path d=\"M19 47V33\"/><path d=\"M31 47V21\"/><path d=\"M43 47V28\"/><path d=\"M53 14 43 20 31 13 19 25\"/>", "trofeo": "<path d=\"M19 9h26v16c0 9-6 15-13 15s-13-6-13-15Z\"/><path d=\"M19 14H9c0 9 4 14 11 15\"/><path d=\"M45 14h10c0 9-4 14-11 15\"/><path d=\"M32 40v10\"/><path d=\"M21 55h22\"/>", "cruz": "<path d=\"M25 9h14v16h16v14H39v16H25V39H9V25h16Z\"/>", "flujo": "<path d=\"M7 10h18v14H7Z\"/><path d=\"M39 40h18v14H39Z\"/><path d=\"M25 17h23v18\"/><path d=\"M42 30l6 6 6-6\"/>", "foto": "<path d=\"M7 18h12l5-7h16l5 7h12v35H7Z\"/><circle cx=\"32\" cy=\"35\" r=\"10\"/>", "casco": "<path d=\"M9 42C9 25 19 15 32 15s23 10 23 27\"/><path d=\"M5 42h54v7H5Z\"/><path d=\"M26 16v15\"/><path d=\"M38 16v15\"/>"};
+  const icono = k => ICO[k] ? `<div class="sh-ico" data-a="pop" aria-hidden="true"><svg viewBox="0 0 64 64">${ICO[k].replace(/<(path|circle)/g, (() => { let n = 0; return (m, t) => `<${t} data-draw="${(.35 + n++ * .22).toFixed(2)}" data-dur=".8"`; })())}</svg></div>` : '';
+  const CAB = v => { const lg = String(v.title || '').length > 36; return BLANK(v.title, v.kick).replace('<div class="sh">', `<div class="sh${v.ico ? ' ico' : ''}">${v.ico ? icono(v.ico) : ''}`).replace('<h2 ', lg ? '<h2 class="lg" ' : '<h2 '); };
   const BLANK = (t, k) => `<div class="hexbg"></div><div class="topbar" data-a="grow"></div><img class="mark" src="assets/img/logo-mark.png?v=2" alt=""><div class="sh"><div class="kick" data-a="left">${esc(k || 'Sección')}</div><h2 data-a="up">${esc(t || 'Título de la lámina')}</h2></div>`;
   /* lámina vacía: sin contenido, pero con el mismo fondo, colores y adornos (hexágonos, barra dorada, logo) de las láminas de la presentación */
   const DECO = '.hexbg,.topbar,.mark,.logo,[class*=deco],[class*=shade],[class*=band],[class*=frame],[class*=marco],[class*=fondo]';
@@ -47,8 +51,8 @@
       let sl;
       if (v.base && base[v.base]) { sl = base[v.base].cloneNode(true); sl.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); sl.querySelectorAll('[data-slot]').forEach(e => e.dataset.slot = e.dataset.slot + '@' + id); sl.removeAttribute('data-hidden'); sl.dataset.base = v.base; }
       else if (v.empty) { const lk = emptyLook(v.look || v.after); sl = document.createElement('section'); sl.className = 'slide ' + lk.cls + ' vacia'; sl.innerHTML = lk.html + '<p class="vacia-hint" data-noedit>Lámina vacía · use «H Título», «T Texto», «🖼 Imagen» o «＋ Insertar» para diseñarla</p>'; }
-      else { sl = document.createElement('section'); sl.className = 'slide ' + (v.dark ? 'dark' : 'light'); sl.innerHTML = BLANK(v.title, v.kick); }
-      sl.id = id; sl.dataset.title = v.title || (v.base ? 'Copia' : 'Lámina nueva'); sl.dataset.extra = '1';
+      else { sl = document.createElement('section'); sl.className = 'slide ' + (v.dark ? 'dark' : 'light'); sl.innerHTML = v.imp ? CAB(v) : BLANK(v.title, v.kick); }
+      sl.id = id; sl.dataset.title = v.title || (v.base ? 'Copia' : 'Lámina nueva'); sl.dataset.extra = '1'; if (v.imp) sl.dataset.imp = '1';
       const after = v.after && document.getElementById(v.after);
       if (after && after.parentNode === stage) after.after(sl); else stage.appendChild(sl);
     });
@@ -86,7 +90,7 @@
   addEventListener('keydown', e => { if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey && !(document.activeElement && document.activeElement.isContentEditable) && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName)) setProy(!body.classList.contains('proyector')); });
   const persist = () => { if (D.strip) D.strip.refrescar(false); snap(); try { localStorage.setItem(LSK, JSON.stringify(store)); } catch (e) { toast('No hay espacio en el navegador: use «Guardar cambios» para no perderlos'); } if (D.onPersist) try { D.onPersist(); } catch (e) { console.error(e); } };
 
-  const D = window.DECK = { soloVer: SOLO_VER,
+  const D = window.DECK = { soloVer: SOLO_VER, icono,
     i: 0, slides, busy: false, frags: [], store, deckId, LSK, $, $$,
     on(id, ev, fn) { (hooks[id + ':' + ev] = hooks[id + ':' + ev] || []).push(fn); },
     fire(sl, ev) { (hooks[sl.id + ':' + ev] || []).forEach(f => { try { f(sl); } catch (e) { console.error(e); } }); },
