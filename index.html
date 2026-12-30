@@ -237,7 +237,7 @@ h1 span{color:#c39531}
             let n = lu && Array.isArray(lu.arts) && lu.arts.length ? Math.max(...lu.arts) : 0; if (!n) { const mm = String(hdr).match(/ART[ÍI]CULOS?\D*(\d+)(?:\s*y\s*(\d+))?/i); if (mm) n = +(mm[2] || mm[1]); }
             if (!n && lu && lu.esc) { const e = lu.esc.find(x => /^a\d+p/.test(x.id || '')); if (e) n = +e.id.match(/^a(\d+)/)[1]; }
             const A = await cargarArticulos(); let k = n + 1; while (A && !A[k] && k < 1000) k++;
-            if (n && A && A[k]) { const a = A[k], esc2 = a.p.map(([t, svg], i) => ({ id: `a${k}p${i + 1}`, t: (i ? '' : `Buenos días con todos los presentes. [pausa] Hoy vamos a ver el artículo ${k} del Reglamento de Seguridad y Salud Ocupacional en Minería. [pausa] `) + t, tono: 'normal' }));
+            if (n && A && A[k]) { const a = A[k], esc2 = a.p.map(([t, svg], i) => ({ id: `a${k}p${i + 1}`, t: (i ? '' : `${f.id === 'reporte-diario' ? 'Buenas tardes' : 'Buenos días'} con todos los presentes. [pausa] Hoy vamos a ver el artículo ${k} del Reglamento de Seguridad y Salud Ocupacional en Minería. [pausa] `) + t, tono: 'normal' }));
               data.meta = Object.assign({}, data.meta, { lucho: { voz: (lu && lu.voz) || '', vel: (lu && lu.vel) || 1, esc: esc2, arts: [k], modo: 'literal-ds-pdf' } });
               data.images = Object.assign({}, data.images); a.p.forEach(([, svg], i) => { if (svg) data.images[`lucho-a${k}p${i + 1}`] = svg; });
               data.text = Object.assign({}, data.text, { 'd-aprendamos:2': `<b>ARTÍCULO ${k}</b> Capítulo ${a.c}${a.s ? ` <i>›</i> Subcapítulo ${a.s}` : ''}` }); }

@@ -281,13 +281,13 @@
     const cv = renderer.domElement;
     cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, r: miner.rotation.y, t: performance.now() }; cv.setPointerCapture(e.pointerId); e.stopPropagation(); });
     cv.addEventListener('pointermove', e => { if (drag) miner.rotation.y = drag.r + (e.clientX - drag.x) * .012; });
-    cv.addEventListener('pointerup', e => { if (drag && performance.now() - drag.t < 220 && Math.abs(e.clientX - drag.x) < 6) { forced = 'wave'; at = 0; say('¡Buenos días! 👋'); } drag = null; e.stopPropagation(); });
+    cv.addEventListener('pointerup', e => { if (drag && performance.now() - drag.t < 220 && Math.abs(e.clientX - drag.x) < 6) { forced = 'wave'; at = 0; say(`¡${window.SALUDO ? window.SALUDO() : 'Buenos días'}! 👋`); } drag = null; e.stopPropagation(); });
     cv.addEventListener('click', e => e.stopPropagation());
     addEventListener('mousemove', e => { const r = el.getBoundingClientRect(); look.x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (innerWidth / 2))); look.y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height * .25)) / (innerHeight / 2))); });
     const sayB = document.createElement('div'); sayB.className = 'mn-say'; sayB.innerHTML = '<span></span>'; el.appendChild(sayB); const sayT = sayB.firstChild;
     const nm = document.createElement('div'); nm.className = 'mn-name'; nm.innerHTML = '<b>INGENIERO</b><small>Seguridad</small>'; el.appendChild(nm);
     const frases = (el.dataset.frases || '').split('|').map(x => x.trim()).filter(Boolean); let fi = 0, typing = null;
-    const say = txt => { if (!txt) { sayB.classList.remove('on'); return; } if (frases.length) txt = frases[fi++ % frases.length]; typing = { s: txt, n: 0 }; sayT.textContent = ''; sayB.classList.remove('on'); void sayB.offsetWidth; sayB.classList.add('on'); };
+    const say = txt => { if (!txt) { sayB.classList.remove('on'); return; } if (frases.length) txt = frases[fi++ % frases.length]; else if (window.SALUDO) txt = txt.replace(/^Buenos días/, window.SALUDO()); typing = { s: txt, n: 0 }; sayT.textContent = ''; sayB.classList.remove('on'); void sayB.offsetWidth; sayB.classList.add('on'); };
     let talking = false, talkPause = false, talkG = 'point', mouthK = 0, talkT = 0, bob = 0;
     const TALKSEQ = { point: ['point', 'beat', 'explain', 'open', 'count', 'beat'], explain: ['explain', 'beat', 'open', 'point', 'beat', 'count'], listen: ['open', 'beat', 'explain', 'nod'] };
     const clock = new T.Clock(); let blinkT = 2.4;

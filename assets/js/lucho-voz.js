@@ -14,6 +14,11 @@
     if (!slides.length) return;
     const store = () => D.store;
     const cfg = () => { const m = store().meta = store().meta || {}; m.lucho = m.lucho || { voz: '', vel: 1, esc: [] }; m.lucho.esc = m.lucho.esc || []; return m.lucho; };
+    // saludo: el reporte diario de Pallancata siempre empieza con «Buenas tardes»; en Selene se respeta el que ya tenga el guion (si no, «Buenos días»)
+    const carpetaDe = () => { try { return (JSON.parse(localStorage.getItem('decks-cache') || '[]').find(d => d.id === D.deckId) || {}).carpeta || ''; } catch (e) { return ''; } };
+    const saludoGuion = l => { const m = String((l && l.esc && l.esc[0] && l.esc[0].t) || '').match(/^\s*(buenas tardes|buenas noches|buenos d[ií]as)/i); return m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : ''; };
+    const saludoDe = l => { const c = carpetaDe(); return c === 'reporte-diario' ? 'Buenas tardes' : saludoGuion(l) || (c.startsWith('sel-') ? 'Buenos días' : 'Buenas tardes'); };
+    window.SALUDO = () => { const l = (store().meta || {}).lucho; return saludoGuion(l) || saludoDe(l); }; // el globo del minero dice lo mismo que el guion
     const uid = () => 'e' + Math.random().toString(36).slice(2, 9);
     const imgSrc = id => { const v = (store().images || {})['lucho-' + id]; return typeof v === 'string' && v ? v : ''; };
     const resolve = async src => src.startsWith('dbimg:') ? (D.resolveImg ? await D.resolveImg(src) : '') : src;
@@ -240,7 +245,7 @@
       const warn = () => { const w = panel && panel.querySelector('.lp-warn'); if (!w) return; w.style.display = 'none'; };
       voicesReady().then(() => { paintVoices(); warn(); });
       paintVoices(); panel.querySelector('.lp-voz').onchange = e => { C.voz = e.target.value; save(); };
-      panel.querySelector('.lp-test').onclick = async () => { const t = 'Buenos días con todos los presentes. Hoy vamos a ver el artículo del reglamento.';
+      panel.querySelector('.lp-test').onclick = async () => { const t = window.SALUDO() + ' con todos los presentes. Hoy vamos a ver el artículo del reglamento.';
         try { SS && SS.cancel(); au.pause(); } catch (e) { }
         if (useNeural()) { const b = panel.querySelector('.lp-test'); b.textContent = '⏳ Cargando voz…'; try { const o = await getAudio(chunks(t, 'charla')[0]); au.onended = null; au.src = o.a; au.play(); }
           catch (e) { D.toast('No se pudo cargar la voz natural (¿sin internet?). Se usará la voz del equipo.', 5000); } b.textContent = '🔊 Probar voz'; return; }
@@ -276,12 +281,12 @@
       const e = C.esc.find(x => /^a\d+p/.test(x.id || '')); return e ? [+e.id.match(/^a(\d+)/)[1]] : []; };
     const cabecera = (A, nums) => { const a = A[nums[0]]; if (!a) return '';
       const sub = a.s ? ` <i>›</i> Subcapítulo ${esc(a.s)}` : ''; return `<b>${nums.length > 1 ? 'ARTÍCULOS ' + nums.join(' y ') : 'ARTÍCULO ' + nums[0]}</b> Capítulo ${esc(a.c)}${nums.length > 1 && A[nums[1]] && A[nums[1]].c !== a.c ? ' · ' + esc(A[nums[1]].c) : sub}`; };
-    const saludo = nums => `Buenos días con todos los presentes. [pausa] Hoy vamos a ver ${nums.length > 1 ? `los artículos ${nums[0]} y ${nums[1]}` : `el artículo ${nums[0]}`} del Reglamento de Seguridad y Salud Ocupacional en Minería. [pausa] `;
+    const saludo = (nums, hola) => `${hola} con todos los presentes. [pausa] Hoy vamos a ver ${nums.length > 1 ? `los artículos ${nums[0]} y ${nums[1]}` : `el artículo ${nums[0]}`} del Reglamento de Seguridad y Salud Ocupacional en Minería. [pausa] `;
     // arma el guion y las animaciones de los artículos elegidos sobre un «store» (el de esta presentación u otra)
     function armar(A, nums, st, keys) {
-      st.meta = st.meta || {}; const old = st.meta.lucho || {}; st.images = st.images || {}; st.text = st.text || {};
+      st.meta = st.meta || {}; const old = st.meta.lucho || {}, hola = saludoDe(old); st.images = st.images || {}; st.text = st.text || {};
       Object.keys(st.images).forEach(k => { if (k.startsWith('lucho-')) delete st.images[k]; });
-      const out = []; nums.forEach((n, j) => (A[n].p || []).forEach(([t, svg], i) => { const id = `a${n}p${i + 1}`; out.push({ id, t: (i === 0 ? (j === 0 ? saludo(nums) : '[pausa] ') : '') + t, tono: 'normal' }); if (svg) st.images['lucho-' + id] = svg; }));
+      const out = []; nums.forEach((n, j) => (A[n].p || []).forEach(([t, svg], i) => { const id = `a${n}p${i + 1}`; out.push({ id, t: (i === 0 ? (j === 0 ? saludo(nums, hola) : '[pausa] ') : '') + t, tono: 'normal' }); if (svg) st.images['lucho-' + id] = svg; }));
       st.meta.lucho = { voz: old.voz || '', vel: old.vel || 1, esc: out, arts: nums, modo: 'literal-ds-pdf' };
       const h = cabecera(A, nums); keys.forEach(k => { st.text[k] = h; }); return h; }
     let artBox = null;
