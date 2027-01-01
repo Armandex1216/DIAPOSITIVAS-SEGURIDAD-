@@ -5,6 +5,14 @@
    ========================================================== */
 (function () {
   'use strict';
+  window.SALUDO = window.SALUDO || (() => {
+    try {
+      const D = window.DECK, mc = D && D.store && D.store.meta && D.store.meta.carpeta;
+      if (mc) return /^sel-/i.test(String(mc)) ? 'Buenos días' : 'Buenas tardes';
+      if (D && D.deckId) { const d = JSON.parse(localStorage.getItem('decks-cache') || '[]').find(x => x.id === D.deckId); if (d && d.carpeta) return /^sel-/i.test(String(d.carpeta)) ? 'Buenos días' : 'Buenas tardes'; }
+    } catch (e) { }
+    return 'Buenas tardes';
+  });
   const ready = fn => (window.DECK ? fn() : addEventListener('load', () => window.DECK && fn()));
   ready(() => setTimeout(init, 50));
 
@@ -14,15 +22,33 @@
     if (!slides.length) return;
     const store = () => D.store;
     const cfg = () => { const m = store().meta = store().meta || {}; m.lucho = m.lucho || { voz: '', vel: 1, esc: [] }; m.lucho.esc = m.lucho.esc || []; return m.lucho; };
-    // saludo: el reporte diario de Pallancata siempre empieza con «Buenas tardes»; en Selene se respeta el que ya tenga el guion (si no, «Buenos días»)
-    const carpetaDe = () => { try { return (JSON.parse(localStorage.getItem('decks-cache') || '[]').find(d => d.id === D.deckId) || {}).carpeta || ''; } catch (e) { return ''; } };
-    const saludoGuion = l => { const m = String((l && l.esc && l.esc[0] && l.esc[0].t) || '').match(/^\s*(buenas tardes|buenas noches|buenos d[ií]as)/i); return m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : ''; };
-    const saludoDe = l => { const c = carpetaDe(); return c === 'reporte-diario' ? 'Buenas tardes' : saludoGuion(l) || (c.startsWith('sel-') ? 'Buenos días' : 'Buenas tardes'); };
-    window.SALUDO = () => { const l = (store().meta || {}).lucho; return saludoGuion(l) || saludoDe(l); }; // el globo del minero dice lo mismo que el guion
+    // saludo: para Pallancata todos los artículos empiezan con «Buenas tardes»; solo en Selene («sel-…») se mantiene «Buenos días»
+    let carpetaRem = '';
+    const carpetaDe = () => {
+      const mc = (store().meta || {}).carpeta; if (mc) return String(mc);
+      if (carpetaRem) return carpetaRem;
+      try { const d = JSON.parse(localStorage.getItem('decks-cache') || '[]').find(x => x.id === D.deckId); if (d && d.carpeta) return String(d.carpeta); } catch (e) { }
+      return '';
+    };
+    const esSelene = c => /^sel-/i.test(String(c == null ? carpetaDe() : c));
+    const saludoDe = c => esSelene(c) ? 'Buenos días' : 'Buenas tardes';
     const uid = () => 'e' + Math.random().toString(36).slice(2, 9);
     const imgSrc = id => { const v = (store().images || {})['lucho-' + id]; return typeof v === 'string' && v ? v : ''; };
     const resolve = async src => src.startsWith('dbimg:') ? (D.resolveImg ? await D.resolveImg(src) : '') : src;
     const save = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => D.persist(), 350); }; })();
+    const normalizarSaludo = c => {
+      const l = (store().meta || {}).lucho, e0 = l && Array.isArray(l.esc) && l.esc[0];
+      if (!e0 || typeof e0.t !== 'string') return;
+      const want = saludoDe(c), re = /^\s*(buen[oa]s\s+(?:d[ií]as|tardes))/i, m = e0.t.match(re);
+      if (m && m[1] !== want) { e0.t = e0.t.replace(re, want); if (!D.soloVer) save(); }
+    };
+    if (!carpetaDe() && D.sb && D.deckId && !/-plantilla$/.test(D.deckId)) {
+      D.sb.from('diapo_decks').select('carpeta').eq('id', D.deckId).maybeSingle().then(r => {
+        if (r && r.data && r.data.carpeta) { carpetaRem = r.data.carpeta; (store().meta = store().meta || {}).carpeta = carpetaRem; normalizarSaludo(carpetaRem); }
+      }).catch(() => { });
+    } else if (carpetaDe() || /-plantilla$/.test(D.deckId)) normalizarSaludo();
+    if (D.nubeLista) D.nubeLista.then(() => { if (carpetaDe() || /-plantilla$/.test(D.deckId)) normalizarSaludo(); }).catch(() => { });
+    window.SALUDO = () => saludoDe(); // el globo del minero dice el saludo de la unidad
 
     /* ---------- voces ---------- */
     // 1) Voz NATURAL (neural, la misma «Alex Perú» de Edge) generada en /api/tts: suena fluida en cualquier navegador.
@@ -283,8 +309,9 @@
       const sub = a.s ? ` <i>›</i> Subcapítulo ${esc(a.s)}` : ''; return `<b>${nums.length > 1 ? 'ARTÍCULOS ' + nums.join(' y ') : 'ARTÍCULO ' + nums[0]}</b> Capítulo ${esc(a.c)}${nums.length > 1 && A[nums[1]] && A[nums[1]].c !== a.c ? ' · ' + esc(A[nums[1]].c) : sub}`; };
     const saludo = (nums, hola) => `${hola} con todos los presentes. [pausa] Hoy vamos a ver ${nums.length > 1 ? `los artículos ${nums[0]} y ${nums[1]}` : `el artículo ${nums[0]}`} del Reglamento de Seguridad y Salud Ocupacional en Minería. [pausa] `;
     // arma el guion y las animaciones de los artículos elegidos sobre un «store» (el de esta presentación u otra)
-    function armar(A, nums, st, keys) {
-      st.meta = st.meta || {}; const old = st.meta.lucho || {}, hola = saludoDe(old); st.images = st.images || {}; st.text = st.text || {};
+    function armar(A, nums, st, keys, carp) {
+      st.meta = st.meta || {}; if (carp) st.meta.carpeta = carp;
+      const old = st.meta.lucho || {}, hola = saludoDe(carp != null ? carp : st.meta.carpeta); st.images = st.images || {}; st.text = st.text || {};
       Object.keys(st.images).forEach(k => { if (k.startsWith('lucho-')) delete st.images[k]; });
       const out = []; nums.forEach((n, j) => (A[n].p || []).forEach(([t, svg], i) => { const id = `a${n}p${i + 1}`; out.push({ id, t: (i === 0 ? (j === 0 ? saludo(nums, hola) : '[pausa] ') : '') + t, tono: 'normal' }); if (svg) st.images['lucho-' + id] = svg; }));
       st.meta.lucho = { voz: old.voz || '', vel: old.vel || 1, esc: out, arts: nums, modo: 'literal-ds-pdf' };
@@ -335,7 +362,7 @@
         let n = desde, k = 0;
         for (const d of sig) { while (!A[n] && n < 1000) n++; if (!A[n]) break;
           const r = (await sb.from('diapo_cambios').select('data').eq('deck_id', d.id).maybeSingle()).data; const st = (r && r.data) || {};
-          armar(A, [n], st, keys); const up = await sb.from('diapo_cambios').upsert({ deck_id: d.id, data: st, updated_at: new Date().toISOString(), updated_by: 'elegir-articulo' }); if (up.error) throw up.error; n++; k++; }
+          armar(A, [n], st, keys, yo.carpeta); const up = await sb.from('diapo_cambios').upsert({ deck_id: d.id, data: st, updated_at: new Date().toISOString(), updated_by: 'elegir-articulo' }); if (up.error) throw up.error; n++; k++; }
         D.toast(k ? `Días siguientes actualizados: ${k} reporte(s), desde el artículo ${desde}` : 'No hay reportes de días siguientes creados', 5000);
       } catch (e) { console.warn(e); D.toast('No se pudieron correr los días siguientes: ' + (e.message || e), 6000); } }
     // para la descarga: deja todo el audio del guion dentro del archivo (Lucho habla sin internet)

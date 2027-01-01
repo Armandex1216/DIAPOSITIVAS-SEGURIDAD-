@@ -191,7 +191,7 @@
   let mineroP = null;
   function cargarMinero() { if (window.Miner3D && window.THREE) return Promise.resolve(); if (mineroP) return mineroP;
     const sc = src => new Promise((ok, ko) => { if ([...document.scripts].some(x => x.src.includes(src.split('?')[0]))) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = ko; document.head.appendChild(t); });
-    mineroP = sc('assets/lib/three.min.js').then(() => sc('assets/js/miner-ref.js?v=20261117c')).then(() => sc('assets/js/miner3d.js?v=20261117c')).catch(() => { }); return mineroP; }
+    mineroP = sc('assets/lib/three.min.js').then(() => sc('assets/js/miner-ref.js?v=20270101a')).then(() => sc('assets/js/miner3d.js?v=20261117c')).catch(() => { }); return mineroP; }
   function renderFree(fid) {
     const f = store.free[fid]; if (!f) return; const sl = document.getElementById(f.s); if (!sl) return;
     let el = $(`.free[data-fid="${fid}"]`, sl); if (el) el.remove();

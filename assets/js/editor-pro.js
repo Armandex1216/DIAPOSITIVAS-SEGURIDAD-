@@ -204,85 +204,928 @@
     rtbar.addEventListener('click', e => { const b = e.target.closest('[data-ep]'); if (!b) return; e.stopPropagation(); if (b.dataset.ep === 'tcopy') { const tx = caretStyle(); if (!tx) { D.toast('Haga clic dentro del texto'); return; } setFmt({ tx }); D.toast('🖌 Formato del texto copiado · seleccione otro texto y pulse 📋', 2600); } else pasteFormatOnText(); }, true); }
   function toggleLock(fid) { const L = lay(fid); if (L.lock) delete L.lock; else L.lock = 1; const el = elOf(fid); el && D.applyLayout(el, L); D.persist(); D.toast(L.lock ? '🔒 Bloqueado: no se mueve ni se borra' : '🔓 Desbloqueado', 1600); }
 
-  /* ================= copiar / pegar elementos ================= */
+  /* ================= copiar / pegar universal (entre láminas y entre presentaciones distintas) ================= */
   const CLIP = 'diapo-portapapeles';
+  const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const canEdit = () => D.editing() && !D.soloVer;
+  const canCopyView = () => !document.fullscreenElement;
+
+  // almacén auxiliar en IndexedDB para que fotos grandes (data:image/…) nunca fallen por el límite de 5 MB de localStorage
+  const memBlobs = {};
+  let clipIdbP = null;
+  const clipDb = () => clipIdbP || (clipIdbP = new Promise(ok => {
+    try { const r = indexedDB.open('diapo-clip', 1); r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); }
+  }));
+  const clipBlobPut = (k, v) => { memBlobs[k] = v; clipDb().then(db => { if (!db) return; try { db.transaction('b', 'readwrite').objectStore('b').put(v, k); } catch (e) { } }); };
+  const clipBlobGet = k => memBlobs[k] ? Promise.resolve(memBlobs[k]) : clipDb().then(db => !db ? null : new Promise(ok => {
+    try { const q = db.transaction('b').objectStore('b').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); } catch (e) { ok(null); }
+  }));
+  const resolveClipImg = v => (typeof v === 'string' && v.startsWith('clipblob:')) ? clipBlobGet(v).then(u => u || '') : Promise.resolve(v);
+  function offloadImgs(obj, minLen = 80000) {
+    if (!obj || typeof obj !== 'object') return;
+    if (Array.isArray(obj)) { obj.forEach(x => offloadImgs(x, minLen)); return; }
+    for (const k of Object.keys(obj)) {
+      const v = obj[k];
+      if (typeof v === 'string' && v.startsWith('data:') && v.length > minLen) { const bk = 'clipblob:' + uid(); clipBlobPut(bk, v); obj[k] = bk; }
+      else if (v && typeof v === 'object') offloadImgs(v, minLen);
+    }
+  }
+
+  // marca sincrónica en el portapapeles del sistema: tanto Ctrl+C como clic derecho → «Copiar» limpian capturas/textos viejos
+  let inInternalCopy = false;
+  function writeOSClip(id, plain, html) {
+    const marker = 'DIAPO-CLIP:' + id, textOut = plain ? String(plain) : marker;
+    const htmlOut = `<div data-diapo-clip="${id}" data-diapo-rich="${html ? '1' : '0'}">${html || esc(textOut).replace(/\n/g, '<br>')}</div>`;
+    const sel = window.getSelection && window.getSelection(), ranges = [];
+    if (sel) for (let i = 0; i < sel.rangeCount; i++) ranges.push(sel.getRangeAt(i).cloneRange());
+    const act = document.activeElement;
+    let ok = false;
+    const onCopy = ev => {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      try { ev.clipboardData.setData('text/plain', textOut); ev.clipboardData.setData('text/html', htmlOut); ok = true; } catch (err) { }
+    };
+    inInternalCopy = true;
+    document.addEventListener('copy', onCopy, true);
+    const ta = document.createElement('textarea');
+    ta.value = textOut; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    document.body.appendChild(ta);
+    try { ta.focus({ preventScroll: true }); ta.select(); ok = document.execCommand('copy') || ok; } catch (err) { }
+    document.removeEventListener('copy', onCopy, true);
+    ta.remove();
+    inInternalCopy = false;
+    try {
+      if (act && act.focus && act !== document.body && act.isConnected) act.focus({ preventScroll: true });
+      if (sel && ranges.length) { sel.removeAllRanges(); ranges.forEach(r => { try { sel.addRange(r); } catch (e) { } }); }
+    } catch (err) { }
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) { try { navigator.clipboard.writeText(textOut).catch(() => { }); } catch (e) { } }
+    return ok;
+  }
+
+  function saveClip(payload, plain, html) {
+    payload = Object.assign({ id: 'c' + uid(), t: Date.now(), from: D.deckId }, payload);
+    offloadImgs(payload, 80000);
+    try { localStorage.setItem(CLIP, JSON.stringify(payload)); }
+    catch (e) {
+      offloadImgs(payload, 1024);
+      try { localStorage.setItem(CLIP, JSON.stringify(payload)); }
+      catch (e2) { D.toast('No se pudo guardar en el portapapeles (espacio lleno en el navegador)'); return false; }
+    }
+    writeOSClip(payload.id, plain, html);
+    return true;
+  }
+  const readClip = () => { try { return JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (e) { return null; } };
+
+  // limpia HTML enriquecido conservando negritas, colores, tamaños, listas y saltos de línea sin traer basura de animación o controles
+  const SAFE_ST = /^(color|font-weight|font-size|font-style|font-family|background-color|text-decoration|text-decoration-line|text-align|letter-spacing|line-height)$/i;
+  function cleanRichHtml(raw) {
+    if (!raw) return '';
+    try {
+      const doc = new DOMParser().parseFromString(String(raw), 'text/html');
+      let root = doc.body;
+      const wrap = root.querySelector('[data-diapo-clip]');
+      if (wrap && wrap.parentElement === root && root.children.length === 1) root = wrap;
+      root.querySelectorAll('script,style,[data-noedit],.fgrip,.frz,.frot,.fcrop,.box-tg,.mn-tg,.slot-ui,.tbl-tool,.data-btn,.sel-box,.fm-say,.viz-ed').forEach(x => x.remove());
+      root.querySelectorAll('*').forEach(el => {
+        el.removeAttribute('contenteditable'); el.removeAttribute('data-editable'); el.removeAttribute('data-orig'); el.removeAttribute('data-orig0');
+        el.removeAttribute('data-a'); el.removeAttribute('data-d'); el.removeAttribute('data-at'); el.removeAttribute('data-frag'); el.removeAttribute('data-tk');
+        if (el.hasAttribute('class')) {
+          const kc = (el.getAttribute('class') || '').split(/\s+/).filter(c => /^(f-\w+|pc|due)$/.test(c));
+          if (kc.length) el.setAttribute('class', kc.join(' ')); else el.removeAttribute('class');
+        }
+        if (el.hasAttribute('style')) {
+          const ks = (el.getAttribute('style') || '').split(';').map(s => s.trim()).filter(s => { const k = (s.split(':')[0] || '').trim(); return k && SAFE_ST.test(k); });
+          if (ks.length) el.setAttribute('style', ks.join('; ')); else el.removeAttribute('style');
+        }
+      });
+      return root.innerHTML.trim();
+    } catch (e) { return esc(raw); }
+  }
+
+  D.pasteRich = (html, plain, rng) => {
+    if (rng) { try { const ed0 = (rng.startContainer.nodeType === 1 ? rng.startContainer : rng.startContainer.parentElement).closest('[contenteditable="true"]'); if (ed0) { ed0.focus({ preventScroll: true }); const s = getSelection(); s.removeAllRanges(); s.addRange(rng); } } catch (e) { } }
+    const a = document.activeElement, ed = a && a.isContentEditable ? a.closest('[contenteditable="true"]') : null;
+    if (!ed) return false;
+    if (ed.hasAttribute('data-count')) document.execCommand('insertText', false, String(plain || '').trim());
+    else {
+      const clean = cleanRichHtml(html);
+      if (clean) document.execCommand('insertHTML', false, clean);
+      else document.execCommand('insertText', false, String(plain || ''));
+    }
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
+    const sl = ed.closest('.slide'); if (sl && D.commitEdits) D.commitEdits(sl);
+    return true;
+  };
+
+  function hasTextSel() {
+    const s = window.getSelection && window.getSelection();
+    if (!s || s.isCollapsed || !s.rangeCount) return false;
+    if (!String(s).replace(/\u00a0/g, ' ').trim()) return false;
+    const n = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
+    if (n && n.closest('.ui,.rt-bar,.fprops,.ins-menu,.ep-ctx,.ep-align,.filmstrip,.modal,.lp')) return false;
+    return true;
+  }
+  function copySelectedText(cut, rng) {
+    const s = window.getSelection && window.getSelection();
+    const r = rng || (s && s.rangeCount && !s.isCollapsed ? s.getRangeAt(0) : null);
+    if (!r) return false;
+    const boxEl = document.createElement('div'); boxEl.appendChild(r.cloneContents());
+    const plain = boxEl.textContent || String(s || ''), rich = cleanRichHtml(boxEl.innerHTML) || esc(plain).replace(/\n/g, '<br>');
+    if (!plain.replace(/\u00a0/g, ' ').trim()) return false;
+    if (!saveClip({ kind: 'text', plainText: plain, richHtml: rich }, plain, rich)) return false;
+    if (cut && canEdit()) {
+      try {
+        if (rng && s) { s.removeAllRanges(); s.addRange(rng); }
+        const n = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement;
+        const ed = n && n.closest('[contenteditable="true"]');
+        if (ed) { document.execCommand('delete'); ed.dispatchEvent(new Event('input', { bubbles: true })); const sl = ed.closest('.slide'); if (sl && D.commitEdits) D.commitEdits(sl); }
+      } catch (e) { }
+    }
+    D.toast((cut ? '✂ Texto cortado' : '⧉ Texto copiado') + ' · péguelo con Ctrl+V o clic derecho → Pegar', 2200);
+    return true;
+  }
+
+  // sincroniza cambios en vivo de un elemento .free y arma su paquete listo para cualquier presentación
+  function freeToItem(fid) {
+    const f0 = store.free[fid]; if (!f0) return null;
+    const el = elOf(fid);
+    if (el) {
+      if (f0.t === 'text' || f0.t === 'box' || f0.t === 'bubble') { const tx = $('.ftx', el); if (tx) f0.html = tx.innerHTML; }
+      else if (f0.t === 'table') { const tb = $('[data-tbl],table', el); if (tb) f0.html = D.cleanHTML(tb.innerHTML.replace(/ contenteditable="(true|false)"/g, '')); }
+      else if (f0.t === 'card') { $$('[data-k]', el).forEach(x => { f0[x.dataset.k] = x.innerHTML; }); }
+    }
+    const f = JSON.parse(JSON.stringify(f0)), L = Object.assign({}, lay(fid));
+    if (el) { if (!L.w) L.w = el.offsetWidth; if (!L.h && (f.t === 'img' || f.t === 'chart' || f.t === 'box' || f.t === 'bubble' || f.t === 'card')) L.h = el.offsetHeight; }
+    let img = store.images['free-' + fid];
+    if (f.t === 'img' && !img && el) { const slt = $('.slot', el), im = slt && $('img', slt); img = (slt && (slt.dataset.ref || slt.dataset.src)) || (im && im.getAttribute('src')) || undefined; }
+    let chart = store.charts['fc-' + fid] ? JSON.parse(JSON.stringify(store.charts['fc-' + fid])) : undefined;
+    if (f.t === 'chart' && !chart && window.HC && HC.getData && HC.getData['fc-' + fid]) { try { chart = JSON.parse(JSON.stringify(HC.getData['fc-' + fid]())); } catch (e) { } }
+    return { f, L, img, chart };
+  }
+
   function copyEls(ids, cut) {
-    ids = ids || selection(); if (!ids.length) return false;
-    const items = ids.map(fid => ({ f: JSON.parse(JSON.stringify(store.free[fid])), L: Object.assign({}, lay(fid)), img: store.images['free-' + fid], chart: store.charts['fc-' + fid] ? JSON.parse(JSON.stringify(store.charts['fc-' + fid])) : undefined }));
-    try { localStorage.setItem(CLIP, JSON.stringify({ t: Date.now(), from: D.deckId, items })); } catch (e) { D.toast('No se pudo copiar (la imagen es muy grande); use ⧉ Duplicar'); return false; }
-    if (cut) ids.forEach(fid => D.onFreeDelete(fid)); clearMulti();
-    D.toast((cut ? '✂ Cortado' : '⧉ Copiado') + ` (${items.length}) · Ctrl+V lo pega en cualquier lámina o presentación`, 2400); return true;
+    ids = (ids || selection()).filter(fid => store.free[fid]);
+    if (!ids.length) return false;
+    const items = ids.map(freeToItem).filter(Boolean);
+    if (!items.length) return false;
+    let plain = '', rich = '', grid = null, hasHead = false;
+    if (items.length === 1) {
+      const it = items[0], el = elOf(ids[0]);
+      if (it.f.t === 'text' || it.f.t === 'box' || it.f.t === 'bubble') {
+        rich = cleanRichHtml(it.f.html || '');
+        plain = el ? ($('.ftx', el) || el).innerText.trim() : rich.replace(/<[^>]+>/g, ' ').trim();
+      } else if (it.f.t === 'table' && el) {
+        const tb = $('table,[data-tbl]', el);
+        if (tb) { grid = extractTableGrid(tb); hasHead = !!$('thead', tb); plain = gridToTsv(grid); rich = `<table>${cleanTableHtml(tb)}</table>`; }
+      }
+    }
+    const ok = saveClip({ kind: 'els', srcFids: ids.slice(), items, plainText: plain || undefined, richHtml: rich || undefined, grid: grid || undefined, hasHead }, plain, rich);
+    if (!ok) return false;
+    if (cut && canEdit()) { ids.forEach(fid => { if (!lay(fid).lock) D.onFreeDelete(fid); }); clearMulti(); }
+    D.toast((cut ? '✂ Cortado' : '⧉ Copiado') + ` (${items.length}) · Ctrl+V o clic derecho → Pegar en cualquier lámina o presentación`, 2500);
+    return true;
   }
-  function pasteEls() {
-    let c = null; try { c = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (e) { } if (!c || !c.items || !c.items.length) return false;
-    const sl = cur(), same = c.items.every(it => it.f.s === sl.id), off = same ? 40 : 0, ids = [];
-    c.items.forEach(it => { const nf = uid(); store.free[nf] = Object.assign(it.f, { s: sl.id }); const L = Object.assign({}, it.L); L.x = (L.x || 0) + off; L.y = (L.y || 0) + off; delete L.lock; store.layout['free:' + nf] = L;
-      // las imágenes ya subidas viajan como referencia; si vienen de otra presentación se copian tal cual
-      if (it.img !== undefined) store.images['free-' + nf] = it.img; if (it.chart) store.charts['fc-' + nf] = it.chart; E.renderFree(nf); ids.push(nf); });
+
+  function pasteEls(c, atPt) {
+    if (!canEdit()) return false;
+    c = c || readClip(); if (!c || !c.items || !c.items.length) return false;
+    const sl = cur(), ids = [];
+    const same = !atPt && c.from === D.deckId && c.items.every(it => it.f && it.f.s === sl.id);
+    let dx = same ? 36 : 0, dy = same ? 36 : 0;
+    if (atPt) {
+      const minX = Math.min(...c.items.map(it => (it.L && it.L.x) || 0)), minY = Math.min(...c.items.map(it => (it.L && it.L.y) || 0));
+      dx = Math.round(atPt.x - minX); dy = Math.round(atPt.y - minY);
+    }
+    const pendImgs = [];
+    c.items.forEach(raw => {
+      const it = JSON.parse(JSON.stringify(raw)), nf = uid();
+      store.free[nf] = Object.assign(it.f, { s: sl.id });
+      const L = Object.assign({}, it.L);
+      L.x = Math.max(0, Math.min(1860, Math.round((L.x || 0) + dx)));
+      L.y = Math.max(0, Math.min(1030, Math.round((L.y || 0) + dy)));
+      delete L.lock;
+      store.layout['free:' + nf] = L;
+      if (it.img !== undefined) {
+        if (typeof it.img === 'string' && it.img.startsWith('clipblob:')) pendImgs.push([nf, it.img]);
+        else store.images['free-' + nf] = it.img;
+      }
+      if (it.chart) store.charts['fc-' + nf] = it.chart;
+      E.renderFree(nf); ids.push(nf);
+    });
     if (c.items.some(it => it.f.t === 'chart' || it.f.t === 'viz')) D.fire(sl, 'enter');
-    // las copias siguientes se corren un poco más
-    c.items.forEach(it => { it.L.x = (it.L.x || 0) + 40; it.L.y = (it.L.y || 0) + 40; it.f.s = sl.id; }); try { localStorage.setItem(CLIP, JSON.stringify(c)); } catch (e) { }
-    D.persist(); E.selectFree(null); multi.clear(); if (ids.length > 1) { ids.forEach(f => multi.add(f)); paintMulti(); } else E.selectFree(ids[0]);
-    D.toast('📋 Pegado', 1200); return true;
+    if (same) {
+      c.items.forEach(it => { it.L.x = ((it.L && it.L.x) || 0) + 36; it.L.y = ((it.L && it.L.y) || 0) + 36; it.f.s = sl.id; });
+      try { localStorage.setItem(CLIP, JSON.stringify(c)); } catch (e) { }
+    }
+    if (pendImgs.length) {
+      Promise.all(pendImgs.map(([nf, bk]) => resolveClipImg(bk).then(u => {
+        if (!u) return; store.images['free-' + nf] = u;
+        const el = elOf(nf), slt = el && $('.slot', el); if (slt && D.setSlot) D.setSlot(slt, u);
+      }))).then(() => D.persist());
+    }
+    D.persist(); E.selectFree(null); multi.clear();
+    if (ids.length > 1) { ids.forEach(f => multi.add(f)); paintMulti(); } else if (ids[0]) E.selectFree(ids[0]);
+    D.toast(ids.length > 1 ? `📋 ${ids.length} elementos pegados` : '📋 Pegado', 1400);
+    return true;
   }
+
+  /* ---------- convertir elementos fijos de la plantilla (fotos, gráficos, tablas, textos, cuadros) para pegarlos donde sea ---------- */
+  function rectInSlide(el, sl) {
+    const sr = sl.getBoundingClientRect(), k = (sr.width / 1920) || D.scale || 1, r = el.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1880, Math.round((r.left - sr.left) / k))),
+      y: Math.max(0, Math.min(1040, Math.round((r.top - sr.top) / k))),
+      w: Math.max(60, Math.min(1920, Math.round(r.width / k))),
+      h: Math.max(32, Math.min(1080, Math.round(r.height / k)))
+    };
+  }
+  const cleanTableHtml = tb => D.cleanHTML(tb.innerHTML.replace(/ contenteditable="(true|false)"/g, '')).replace(/\b(tt-row|tt-sel|ep-csel)\b/g, '');
+  function extractTableGrid(tb, onlyRows) {
+    const T = tgrid(tb), idxs = onlyRows ? onlyRows.map(r => T.rows.indexOf(r)).filter(i => i >= 0) : T.rows.map((_, i) => i);
+    return idxs.map(r => {
+      const row = [];
+      for (let c = 0; c < T.W; c++) {
+        const cell = T.g[r] && T.g[r][c];
+        if (!cell) { row.push({ text: '', html: '&nbsp;', cls: '' }); continue; }
+        const P = T.pos.get(cell);
+        if (P && (P.r !== r || P.c !== c)) { row.push({ text: '', html: '', cls: '', span: 1 }); continue; }
+        const cls = (cell.className || '').split(/\s+/).filter(k => /^(f-\w+|pc|due)$/.test(k)).join(' ');
+        row.push({ text: cell.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(), html: cleanRichHtml(cell.innerHTML) || '&nbsp;', cls, head: cell.tagName === 'TH' });
+      }
+      return row;
+    });
+  }
+  const gridToTsv = g => (g || []).map(r => r.map(c => c.text || '').join('\t')).join('\n');
+  function guessChartKind(cid) {
+    const k0 = window.HC && HC.kindOf && HC.kindOf(cid); if (k0) return k0;
+    const ch = window.HC && HC.charts && HC.charts[cid], cfg = ch && ch.config, o = (cfg && cfg.options) || {};
+    if (!cfg) return 'bar';
+    if (o.hcWaffle) return 'waffle';
+    if (o.hcGauge) return 'gauge';
+    if (cfg.type === 'doughnut') return 'donut';
+    if (cfg.type === 'pie') return 'pie';
+    if (cfg.type === 'polarArea') return 'polar';
+    if (cfg.type === 'radar') return 'radar';
+    if (cfg.type === 'line') return 'line';
+    const st = !!(o.scales && ((o.scales.x && o.scales.x.stacked) || (o.scales.y && o.scales.y.stacked)));
+    if (o.indexAxis === 'y') return st ? 'hstack' : 'hbar';
+    return st ? 'stack' : 'bar';
+  }
+  function chartDataOf(cid) {
+    if (store.charts && store.charts[cid]) return JSON.parse(JSON.stringify(store.charts[cid]));
+    if (window.HC && HC.getData && HC.getData[cid]) { try { const d = HC.getData[cid](); if (d) return JSON.parse(JSON.stringify(d)); } catch (e) { } }
+    const ch = window.HC && HC.charts && HC.charts[cid];
+    if (ch && ch.data && Array.isArray(ch.data.labels)) {
+      return {
+        labels: ch.data.labels.map(x => Array.isArray(x) ? x.join(' ') : String(x)),
+        series: (ch.data.datasets || []).map(ds => ({ name: ds.label || 'Datos', values: (ds.data || []).map(v => +v || 0) }))
+      };
+    }
+    return null;
+  }
+
+  function findTplCopyTarget(node, sl) {
+    if (!node || !sl || node === sl) return null;
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el || !sl.contains(el) || el.closest('.ui,.rt-bar,.fprops,.ins-menu,.ep-ctx,.ep-align,.filmstrip,.modal,.lp,.sel-box,.tbl-tool')) return null;
+    if (el.closest('.free')) return el.closest('.free');
+    const slot = el.closest('.slot');
+    if (slot && !slot.closest('.cover-bg') && !slot.classList.contains('slot-off')) return slot;
+    const cb = el.closest('.chartbox'); if (cb) return cb;
+    const cv = el.closest('canvas[id]'); if (cv) return cv.closest('.chartbox') || cv;
+    const tb = el.closest('[data-tbl],table'); if (tb) return tb;
+    const mn = el.closest('.miner'); if (mn) return mn;
+    const ins = el.closest('.insight'); if (ins) return ins;
+    const rich = el.closest('.rich,.card,.dm-next,.bubble-dl'); if (rich && sl.contains(rich)) return rich;
+    const im = el.closest('img'); if (im && !im.closest('.cover-bg') && sl.contains(im)) return im;
+    const tx = el.closest('[data-editable],[contenteditable="true"],h1,h2,h3,h4,h5,h6,p,li,dl,ul,ol,.kick,.pill,.sub,.lbl,.lead,.de-sub,.dm-ttl,.dl-tag,[data-tk]');
+    if (tx && sl.contains(tx)) return tx;
+    const sel = D.selectedEl && D.selectedEl();
+    if (sel && sl.contains(sel) && !sel.closest('.cover-bg')) return sel;
+    return null;
+  }
+
+  function tplToItem(el, sl) {
+    if (!el || !sl || !sl.contains(el)) return null;
+    if (el.classList && el.classList.contains('free')) { const it = freeToItem(el.dataset.fid); return it ? Object.assign({ label: 'elemento' }, it) : null; }
+    // 1. casilla de foto o imagen de la plantilla
+    const slot = el.matches('.slot') ? el : (el.querySelector && !el.querySelector('table,canvas,.rich,h1,h2,h3') ? el.querySelector('.slot') : null);
+    if (slot && !slot.closest('.cover-bg')) {
+      const im = $('img', slot), key = slot.dataset.slot;
+      const src = slot.dataset.ref || (key && store.images[key]) || slot.dataset.src || (im && im.getAttribute('src')) || '';
+      if (!src) return null;
+      const B = rectInSlide(slot, sl), L = { x: B.x, y: B.y, w: B.w, h: B.h };
+      if (im && im.naturalWidth) {
+        const cs = getComputedStyle(im), nw = im.naturalWidth, nh = im.naturalHeight;
+        if (cs.objectFit === 'contain') { const q = Math.min(B.w / nw, B.h / nh), iw = nw * q, ih = nh * q; L.x = Math.round(B.x + (B.w - iw) / 2); L.y = Math.round(B.y + (B.h - ih) / 2); L.w = Math.max(40, Math.round(iw)); L.h = Math.max(40, Math.round(ih)); }
+      }
+      const rv = getComputedStyle(slot).borderTopLeftRadius || '0', rad = rv.endsWith('%') ? parseFloat(rv) / 100 * Math.min(L.w, L.h) : parseFloat(rv) || 0;
+      if (Math.round(rad) > 2 && Math.round(rad) !== 18) L.ix = { rad: Math.round(rad) };
+      return { f: { s: sl.id, t: 'img' }, L, img: src, label: 'imagen' };
+    }
+    const onlyImg = el.matches('img') ? el : (el.querySelector && el.children.length === 1 && el.firstElementChild.tagName === 'IMG' ? el.firstElementChild : null);
+    if (onlyImg && onlyImg.getAttribute('src') && !onlyImg.closest('.cover-bg')) {
+      const B = rectInSlide(onlyImg, sl);
+      return { f: { s: sl.id, t: 'img' }, L: { x: B.x, y: B.y, w: B.w, h: B.h }, img: onlyImg.getAttribute('src'), label: 'imagen' };
+    }
+    // 2. gráfico de la plantilla
+    const cv = el.matches('canvas[id]') ? el : (el.querySelector && el.querySelector('canvas[id]'));
+    if (cv && cv.id) {
+      const def = chartDataOf(cv.id);
+      if (def) {
+        const boxEl = el.closest('.chartbox') || cv.closest('.chartbox') || el, B = rectInSlide(boxEl, sl), kind = guessChartKind(cv.id);
+        return { f: { s: sl.id, t: 'chart', kind, def }, L: B, chart: JSON.parse(JSON.stringify(def)), label: 'gráfico' };
+      }
+    }
+    // 3. tabla de la plantilla
+    const tb = el.matches('table,[data-tbl]') ? el : (el.querySelector && el.querySelector('table,[data-tbl]'));
+    if (tb) {
+      const B = rectInSlide(tb, sl), html = cleanTableHtml(tb), grid = extractTableGrid(tb);
+      return { f: { s: sl.id, t: 'table', auto: tb.hasAttribute('data-auto'), html }, L: { x: B.x, y: B.y, w: B.w }, grid, hasHead: !!$('thead', tb), plainText: gridToTsv(grid), richHtml: `<table>${html}</table>`, label: 'tabla' };
+    }
+    // 4. minero 3D de la plantilla
+    const mn = el.matches('.miner') ? el : (el.querySelector && el.querySelector('.miner'));
+    if (mn && !el.querySelector('.bd-head,.rich')) {
+      return { f: { s: sl.id, t: 'miner', pose: mn.dataset.miner || 'wave', santa: mn.hasAttribute('data-santa'), frases: mn.dataset.frases || '' }, L: rectInSlide(mn, sl), label: 'minero 3D' };
+    }
+    // 5. cuadro de texto, título, tarjeta o comentario oscuro de la plantilla
+    const cl = el.cloneNode(true);
+    cl.querySelectorAll('script,style,[data-noedit],.box-tg,.mn-tg,.slot-ui,.tbl-tool,.data-btn,.sel-box,svg.bd-tail').forEach(x => x.remove());
+    const plain = (cl.textContent || '').replace(/\u00a0/g, ' ').trim();
+    if (!plain) return null;
+    const html = cleanRichHtml(cl.matches('li') ? `<ul>${cl.outerHTML}</ul>` : cl.innerHTML) || esc(plain);
+    const cs = getComputedStyle(el), B = rectInSlide(el, sl);
+    const fs = Math.max(12, Math.min(180, Math.round(parseFloat(cs.fontSize) || 28)));
+    const color = rgbHex(cs.color);
+    const al = ['center', 'right', 'justify'].includes(cs.textAlign) ? cs.textAlign : '';
+    const bold = parseInt(cs.fontWeight, 10) >= 650 && !cl.querySelector('p,ul,ol,li,h4,h5');
+    const bgM = String(cs.backgroundColor || '').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+    const bgA = bgM ? (bgM[4] == null ? 1 : +bgM[4]) : 0, bgHex = bgA > 0.15 ? rgbHex(cs.backgroundColor) : '';
+    const bgLum = bgM && bgA > 0.15 ? (+bgM[1] * .299 + +bgM[2] * .587 + +bgM[3] * .114) : 255;
+    const bw = parseFloat(cs.borderTopWidth) || parseFloat(cs.borderLeftWidth) || 0, bc = bw >= 1 ? rgbHex(cs.borderTopColor || cs.borderLeftColor) : '';
+    if (el.classList.contains('insight') || bgLum < 95) {
+      return { f: { s: sl.id, t: 'box', bg: bgHex || '#1a1917', html, st: { fs, color: color || '#ffffff', al, bw: bw >= 1 ? Math.min(8, Math.round(bw)) : 0, bc: bc || '#c39531' } }, L: B, plainText: plain, richHtml: html, fromTplText: true, label: 'cuadro' };
+    }
+    const st = { fs, color, bold, al };
+    if (bgHex) st.bg = bgHex;
+    if (bw >= 1 && bc) { st.bw = Math.min(8, Math.round(bw)); st.bc = bc; }
+    return { f: { s: sl.id, t: 'text', html, st }, L: { x: B.x, y: B.y, w: Math.max(140, B.w) }, plainText: plain, richHtml: html, fromTplText: true, label: bgHex || bw >= 1 ? 'cuadro' : 'texto' };
+  }
+
+  function copyTplEl(el) {
+    const sl = (el && el.closest && el.closest('.slide')) || cur();
+    const it = tplToItem(el, sl);
+    if (!it) { D.toast('No hay contenido que copiar en ese punto'); return false; }
+    const item = { f: it.f, L: it.L, img: it.img, chart: it.chart };
+    const ok = saveClip({
+      kind: it.grid ? 'table' : 'els',
+      items: [item],
+      grid: it.grid || undefined,
+      hasHead: !!it.hasHead,
+      plainText: it.plainText || undefined,
+      richHtml: it.richHtml || undefined,
+      fromTplText: !!it.fromTplText
+    }, it.plainText || '', it.richHtml || '');
+    if (!ok) return false;
+    const cap = it.label ? it.label[0].toUpperCase() + it.label.slice(1) : 'Elemento';
+    D.toast(`⧉ ${cap} copiado · péguelo con Ctrl+V o clic derecho → Pegar en cualquier diapositiva`, 2500);
+    return true;
+  }
+
+  /* ---------- copiar / pegar celdas, filas o tablas enteras ---------- */
+  function copyTablePart(cell, mode) {
+    const tb = cell && cell.closest('table,[data-tbl]'); if (!tb) return false;
+    const sl = tb.closest('.slide') || cur();
+    if (mode === 'table') return copyTplEl(tb);
+    if (mode === 'cell') {
+      const plain = cell.textContent.replace(/\u00a0/g, ' ').trim(), rich = cleanRichHtml(cell.innerHTML) || esc(plain);
+      const cls = (cell.className || '').split(/\s+/).filter(k => /^(f-\w+|pc|due)$/.test(k)).join(' ');
+      if (!saveClip({ kind: 'cells', grid: [[{ text: plain, html: rich || '&nbsp;', cls }]], plainText: plain, richHtml: rich, fromTplText: true }, plain, rich)) return false;
+      D.toast('⧉ Celda copiada · Ctrl+V o clic derecho → Pegar', 2000); return true;
+    }
+    const tr = cell.closest('tr'), sel = $$('tr.tt-sel', tb);
+    const rows = (sel.length > 1 && tr && sel.includes(tr)) ? sel : (tr ? [tr] : []);
+    if (!rows.length) return false;
+    const grid = extractTableGrid(tb, rows), plain = gridToTsv(grid);
+    const headTr = $('thead tr', tb);
+    const headHtml = headTr && !rows.includes(headTr) ? `<thead><tr>${[...headTr.children].map(h => `<th>${cleanRichHtml(h.innerHTML) || '&nbsp;'}</th>`).join('')}</tr></thead>` : '';
+    const bodyHtml = `<tbody>${grid.map(r => `<tr>${r.filter(c => !c.span).map(c => `<td${c.cls ? ` class="${c.cls}"` : ''}>${c.html || '&nbsp;'}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    const fullHtml = (headHtml || `<thead><tr>${grid[0].map((_, j) => `<th>Columna ${j + 1}</th>`).join('')}</tr></thead>`) + bodyHtml;
+    const B = rectInSlide(tb, sl);
+    if (!saveClip({
+      kind: 'rows',
+      grid,
+      plainText: plain,
+      richHtml: `<table>${bodyHtml}</table>`,
+      tableFreeHtml: fullHtml,
+      tableAuto: tb.hasAttribute('data-auto'),
+      tableW: B.w
+    }, plain, `<table>${bodyHtml}</table>`)) return false;
+    D.toast(`⧉ ${rows.length > 1 ? rows.length + ' filas copiadas' : 'Fila copiada'} · péguelas en otra tabla o en cualquier lámina`, 2400);
+    return true;
+  }
+
+  function pasteGridInTable(cell, c) {
+    const t = cell && cell.closest('[data-tbl]'); if (!t || !c || !Array.isArray(c.grid) || !c.grid.length) return false;
+    let rows = c.grid;
+    // si se copió una tabla completa con encabezado y el cursor está en el cuerpo de una tabla con el mismo encabezado, no repetir los títulos
+    if (c.hasHead && rows.length > 1 && cell.closest('tbody') && $('thead tr', t)) {
+      const ths = [...$('thead tr', t).children].map(x => x.textContent.replace(/\s+/g, ' ').trim().toLowerCase());
+      const r0 = rows[0].map(x => (x.text || '').toLowerCase());
+      if (ths.length === r0.length && ths.every((h, i) => !h || h === r0[i])) rows = rows.slice(1);
+    }
+    let T = tgrid(t); const P = T.pos.get(cell); if (!P) return false;
+    const maxCols = Math.max(...rows.map(r => r.length)), needC = P.c + maxCols - T.W;
+    for (let i = 0; i < needC; i++) { T = tgrid(t); tOpRaw(t, T, 'colEnd'); }
+    T = tgrid(t); const needR = P.r + rows.length - T.rows.length;
+    for (let i = 0; i < needR; i++) {
+      const last = $$('tr', t).pop(), nr = last.cloneNode(true);
+      $$('td,th', nr).forEach(x => { x.innerHTML = '&nbsp;'; x.className = x.className.replace(/\bc-\w+|\bf-\w+/g, '').trim(); });
+      nr.classList.remove('tt-row', 'tt-sel'); ($('tbody', t) || t).appendChild(nr);
+    }
+    T = tgrid(t);
+    rows.forEach((row, i) => row.forEach((v, j) => {
+      if (v && v.span) return;
+      const x = T.g[P.r + i] && T.g[P.r + i][P.c + j];
+      if (!x || T.pos.get(x).r !== P.r + i || T.pos.get(x).c !== P.c + j) return;
+      const html = v && typeof v === 'object' ? (v.html || esc(v.text || '') || '&nbsp;') : (esc(v) || '&nbsp;');
+      x.innerHTML = html.trim() || '&nbsp;';
+      if (v && typeof v === 'object' && v.cls != null) {
+        x.className = x.className.replace(/\bf-\w+/g, '').trim();
+        v.cls.split(/\s+/).filter(k => /^f-\w+$/.test(k)).forEach(k => x.classList.add(k));
+      }
+    }));
+    $$('td,th', t).forEach(x => { x.contentEditable = 'true'; });
+    saveT(t);
+    D.toast(rows.length === 1 && rows[0].length === 1 ? '📋 Celda pegada' : `📋 Pegadas ${rows.length} × ${maxCols} celdas`, 1600);
+    return true;
+  }
+
+  function tableFromClipGrid(c, atPt) {
+    if (c.items && c.items.length) return pasteEls(c, atPt);
+    const html = c.tableFreeHtml;
+    if (html) {
+      E.addFree('table', { auto: !!c.tableAuto, html });
+      const fid = Object.keys(store.free).pop(), L = store.layout['free:' + fid];
+      if (L) { if (c.tableW) L.w = c.tableW; if (atPt) { L.x = Math.max(20, Math.round(atPt.x)); L.y = Math.max(20, Math.round(atPt.y)); } D.applyLayout(elOf(fid), L); D.persist(); }
+      return true;
+    }
+    if (Array.isArray(c.grid)) { tableFromRows(c.grid.map(r => r.map(x => (x && typeof x === 'object') ? (x.text || '') : String(x || '')))); return true; }
+    return false;
+  }
+
+  /* ---------- copiar / pegar una lámina entera entre presentaciones ---------- */
+  function copySlide(sl) {
+    sl = sl || cur(); if (!sl) return false;
+    if (D.editing() && D.commitEdits) D.commitEdits(sl);
+    const sDef = store.slides[sl.id] ? JSON.parse(JSON.stringify(store.slides[sl.id])) : null;
+    const baseId = sDef && sDef.base ? sDef.base : (sl.dataset.extra ? null : sl.id);
+    const pre = sl.id + ':', texts = {}, tables = {}, layouts = {}, hidden = {}, slots = {};
+    for (const k of Object.keys(store.text)) if (k.startsWith(pre)) texts[k.slice(pre.length)] = store.text[k];
+    if (D.editablesIn) {
+      const list = D.editablesIn(sl);
+      list.forEach(el => { const full = D.textKey(el); if (full && full.startsWith(pre)) { const sk = full.slice(pre.length); if (texts[sk] == null) texts[sk] = D.cleanHTML(el.innerHTML); } });
+    }
+    $$('[data-tbl]', sl).filter(t => !t.closest('.free')).forEach((t, i) => { tables[String(i)] = store.tables[pre + i] != null ? store.tables[pre + i] : cleanTableHtml(t); });
+    for (const k of Object.keys(store.layout)) if (k.startsWith(pre)) layouts[k.slice(pre.length)] = JSON.parse(JSON.stringify(store.layout[k]));
+    for (const k of Object.keys(store.hidden)) { const m = k.match(/^(el|miner|box|opc|tx):(.+?):(.+)$/); if (m && m[2] === sl.id) hidden[m[1] + ':' + m[3]] = store.hidden[k]; }
+    $$('[data-slot]', sl).forEach(s => {
+      if (s.closest('.free')) return;
+      const base = s.dataset.slot.split('@')[0], im = $('img', s);
+      const src = s.dataset.ref || (store.images[s.dataset.slot] !== undefined ? store.images[s.dataset.slot] : (s.dataset.src || (im && im.getAttribute('src')) || ''));
+      if (src !== undefined) slots[base] = src;
+    });
+    const frees = Object.keys(store.free).filter(fid => store.free[fid] && store.free[fid].s === sl.id).map(freeToItem).filter(Boolean);
+    // respaldo: si se pega en otra plantilla distinta (p. ej. de Reporte Diario a Presentación en Blanco), los bloques viajan como elementos libres
+    const fallbackFrees = [];
+    if (baseId) {
+      const seen = new Set();
+      $$('.sh h1,.sh h2,.dm-ttl,.dl-tag,.de-sub,.g-ttl,[data-tbl],.rich,.insight,.card,.chartbox,.slot.has', sl).forEach(el => {
+        if (el.closest('.free,.cover-bg,[data-noedit],.el-off,.box-off,.slot-off')) return;
+        if ([...seen].some(p => p.contains(el) || el.contains(p))) return;
+        const it = tplToItem(el, sl);
+        if (it) { seen.add(el); fallbackFrees.push({ f: it.f, L: it.L, img: it.img, chart: it.chart }); }
+      });
+    }
+    const title = (sl.dataset.title || ($('h2,h1', sl) || {}).textContent || 'Lámina').trim();
+    const ok = saveClip({
+      kind: 'slide',
+      slide: { baseId, sDef, title, dark: sl.classList.contains('dark'), empty: sl.classList.contains('vacia'), texts, tables, layouts, hidden, slots, frees, fallbackFrees }
+    }, '', '');
+    if (ok) D.toast(`⧉ Lámina «${title.slice(0, 34)}» copiada · péguela con Ctrl+V o clic derecho → Pegar lámina en cualquier presentación`, 3000);
+    return ok;
+  }
+
+  async function pasteSlide(c, afterSlide) {
+    if (D.soloVer) return false;
+    c = c || readClip(); if (!c || c.kind !== 'slide' || !c.slide) return false;
+    const S = c.slide, anchor = afterSlide || cur(), id = 'x' + uid(), n = Date.now();
+    const idx = Math.max(0, D.slides.indexOf(anchor)) + 1;
+    const hasBase = !!(S.baseId && document.getElementById(S.baseId));
+    if (hasBase) {
+      store.slides[id] = { n, after: anchor.id, base: S.baseId, title: S.title || 'Lámina copiada', dark: !!S.dark };
+      for (const [k, v] of Object.entries(S.texts || {})) store.text[id + ':' + k] = v;
+      for (const [k, v] of Object.entries(S.tables || {})) store.tables[id + ':' + k] = v;
+      for (const [k, v] of Object.entries(S.layouts || {})) store.layout[id + ':' + k] = JSON.parse(JSON.stringify(v));
+      for (const [k, v] of Object.entries(S.hidden || {})) { const m = k.match(/^([^:]+):(.+)$/); if (m) store.hidden[m[1] + ':' + id + ':' + m[2]] = v; }
+      for (const [base, raw] of Object.entries(S.slots || {})) { const u = await resolveClipImg(raw); if (u !== undefined) store.images[base + '@' + id] = u; }
+    } else if (S.sDef && !S.baseId && !S.sDef.empty) {
+      store.slides[id] = Object.assign({}, JSON.parse(JSON.stringify(S.sDef)), { n, after: anchor.id });
+      delete store.slides[id].removed;
+      for (const [k, v] of Object.entries(S.texts || {})) store.text[id + ':' + k] = v;
+      for (const [k, v] of Object.entries(S.tables || {})) store.tables[id + ':' + k] = v;
+      for (const [k, v] of Object.entries(S.layouts || {})) store.layout[id + ':' + k] = JSON.parse(JSON.stringify(v));
+    } else {
+      store.slides[id] = { n, after: anchor.id, title: S.title || 'Lámina copiada', empty: true, dark: !!S.dark };
+    }
+    const allFrees = (!hasBase && S.baseId ? (S.fallbackFrees || []) : []).concat(S.frees || []);
+    for (const raw of allFrees) {
+      const it = JSON.parse(JSON.stringify(raw)), nf = uid();
+      store.free[nf] = Object.assign(it.f, { s: id });
+      const L = Object.assign({}, it.L); delete L.lock; store.layout['free:' + nf] = L;
+      if (it.img !== undefined) { const u = await resolveClipImg(it.img); if (u !== undefined) store.images['free-' + nf] = u; }
+      if (it.chart) store.charts['fc-' + nf] = it.chart;
+    }
+    if (Array.isArray(store.meta && store.meta.orden)) {
+      const ord = store.meta.orden.filter(x => x !== id), pos = ord.indexOf(anchor.id);
+      if (pos >= 0) ord.splice(pos + 1, 0, id); else ord.push(id);
+      store.meta.orden = ord;
+    }
+    D.persist();
+    try { sessionStorage.setItem('deck-reedit', JSON.stringify({ i: idx, msg: '📋 Lámina pegada', mv: D.moving && D.moving() })); } catch (e) { }
+    setTimeout(() => { location.hash = '#' + (idx + 1); location.reload(); }, 180);
+    return true;
+  }
+
+  async function pasteIntoSlot(slot, c) {
+    if (!canEdit() || !slot || !slot.dataset.slot) return false;
+    c = c || readClip();
+    const it = c && c.items && c.items.find(x => x.f && x.f.t === 'img' && x.img);
+    if (!it) return false;
+    const u = await resolveClipImg(it.img);
+    if (!u) return false;
+    store.images[slot.dataset.slot] = u;
+    delete store.hidden['slot:' + slot.dataset.slot];
+    slot.classList.remove('slot-off');
+    if (D.setSlot) D.setSlot(slot, u);
+    D.persist();
+    D.toast('🖼 Imagen pegada en la casilla', 1600);
+    return true;
+  }
+
+  /* ---------- despacho inteligente para Ctrl+C / Ctrl+X / Ctrl+V y menú contextual ---------- */
+  function smartCopy(cut) {
+    const a = document.activeElement;
+    if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return false;
+    if ($('.modal.on,.lp')) return false;
+    if (!D.editing() && !canCopyView()) return false;
+    // 1. texto subrayado / seleccionado con el cursor
+    if (hasTextSel()) return copySelectedText(cut);
+    // 2. dentro de una tabla con varias filas marcadas (Ctrl+clic)
+    const cell = a && a.closest && a.closest('[data-tbl] td, [data-tbl] th, table td, table th');
+    if (cell) {
+      const tb = cell.closest('[data-tbl],table'), selR = tb ? $$('tr.tt-sel', tb) : [];
+      if (selR.length > 1) return copyTablePart(cell, 'rows');
+      if (!cell.closest('.free')) return copyTablePart(cell, 'table');
+    }
+    // 3. elemento(s) libre(s) seleccionado(s) o con el cursor adentro (sin texto sombreado)
+    const ids = selection();
+    const frAct = a && a.closest && a.closest('.free');
+    if (ids.length) return copyEls(ids, cut);
+    if (frAct && frAct.dataset.fid) return copyEls([frAct.dataset.fid], cut);
+    // 4. elemento fijo de la plantilla seleccionado (marco .sel-box o bloque editable con el cursor)
+    const selEl = D.selectedEl && D.selectedEl();
+    if (selEl && cur().contains(selEl)) return copyTplEl(selEl);
+    if (a && a.isContentEditable && cur().contains(a)) return copyTplEl(a.closest('[contenteditable="true"]'));
+    // 5. en modo vista: elemento bajo el puntero del mouse
+    if (D.ptr) {
+      const hit = document.elementFromPoint(D.ptr.clientX, D.ptr.clientY);
+      const tgt = findTplCopyTarget(hit, cur());
+      if (tgt) return tgt.classList && tgt.classList.contains('free') ? copyEls([tgt.dataset.fid], false) : copyTplEl(tgt);
+    }
+    return false;
+  }
+
+  function applyDiapoClip(c, opt = {}) {
+    if (!c) return false;
+    if (c.kind === 'slide') { pasteSlide(c, opt.afterSlide); return true; }
+    if (!D.editing()) {
+      if (D.soloVer || document.fullscreenElement) return false;
+      const eb = $('.ui [data-k=edit]'); if (eb) eb.click();
+    }
+    if (opt.intoSlot) { pasteIntoSlot(opt.intoSlot, c); return true; }
+    const cell = opt.cell || (document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-tbl] td, [data-tbl] th'));
+    if (cell && !opt.atPt) {
+      if (c.grid && c.grid.length) return pasteGridInTable(cell, c);
+      if (c.richHtml || c.plainText) return D.pasteRich(c.richHtml, c.plainText, opt.range);
+      if (c.items && c.items.length) return pasteEls(c);
+    }
+    const ed = !opt.atPt && ((opt.ed && opt.ed.isConnected ? opt.ed : null) || (document.activeElement && document.activeElement.isContentEditable ? document.activeElement.closest('[contenteditable="true"]') : null));
+    if (ed) {
+      const fr = ed.closest('.free'), sameSrc = !!(fr && c.srcFids && c.srcFids.includes(fr.dataset.fid));
+      if (!sameSrc && (c.kind === 'text' || c.fromTplText || (!fr && c.items && c.items.length === 1 && c.items[0].f && c.items[0].f.t === 'text' && (c.richHtml || c.plainText)))) {
+        return D.pasteRich(c.richHtml, c.plainText, opt.range);
+      }
+      if (c.items && c.items.length) return pasteEls(c);
+    }
+    if (c.items && c.items.length) return pasteEls(c, opt.atPt);
+    if (c.grid && c.grid.length) return tableFromClipGrid(c, opt.atPt);
+    if (c.richHtml || c.plainText) {
+      const html = c.richHtml || esc(c.plainText || '').replace(/\n/g, '<br>');
+      E.addFree('text', { html, st: { fs: 32 } });
+      if (opt.atPt) { const fid = Object.keys(store.free).pop(), L = store.layout['free:' + fid] = { x: Math.round(opt.atPt.x), y: Math.round(opt.atPt.y), w: 680 }; D.applyLayout(elOf(fid), L); D.persist(); }
+      D.toast('📋 Texto pegado', 1200);
+      return true;
+    }
+    return false;
+  }
+
+  // Pegar desde el menú de clic derecho: usa lo copiado en Diapositivas al instante, y si el navegador tiene permiso o no hay nada interno, lee también imágenes/textos externos
+  async function pasteFromMenu(opt = {}) {
+    if (!D.editing()) { if (D.soloVer) return; const eb = $('.ui [data-k=edit]'); if (eb) eb.click(); }
+    const c = readClip();
+    let perm = 'prompt';
+    if (navigator.permissions && navigator.permissions.query) {
+      try { perm = (await navigator.permissions.query({ name: 'clipboard-read' })).state; } catch (e) { }
+    }
+    if ((perm === 'granted' || !c) && navigator.clipboard) {
+      try {
+        if (navigator.clipboard.read) {
+          const items = await navigator.clipboard.read();
+          for (const item of items) {
+            let txt = '', html = '';
+            if (item.types.includes('text/html')) html = await (await item.getType('text/html')).text();
+            if (item.types.includes('text/plain')) txt = await (await item.getType('text/plain')).text();
+            const mId = (txt.match(/^DIAPO-CLIP:(\S+)/) || html.match(/data-diapo-clip="([^"]+)"/) || [])[1];
+            if (c && mId && c.id === mId) return applyDiapoClip(c, opt);
+            const imgType = item.types.find(t => t.startsWith('image/'));
+            if (imgType && !txt.trim().includes('\t')) {
+              const blob = await item.getType(imgType), file = new File([blob], 'captura.png', { type: imgType });
+              if (opt.intoSlot && opt.intoSlot._put) { opt.intoSlot._put(file); return true; }
+              if (D.addImage) { D.addImage(file, opt.clientPt || null); return true; }
+            }
+            if (txt || html) {
+              if (opt.cell && (/<table/i.test(html) || /\t|\n./.test(txt.trim()))) {
+                const rows = (/<table/i.test(html) && gridFromHtml(html)) || txt.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+                if (rows) return pasteGridInTable(opt.cell, { grid: rows.map(r => r.map(x => ({ text: String(x).trim(), html: esc(String(x).trim()) }))) });
+              }
+              if (opt.ed) return D.pasteRich('', txt, opt.range);
+              if (txt.trim().includes('\t')) { tableFromGrid(txt); return true; }
+              if (/<table/i.test(html)) { const g = gridFromHtml(html); if (g) { tableFromRows(g); return true; } }
+              if (txt.trim()) {
+                E.addFree('text', { html: esc(txt.trim()).replace(/\n/g, '<br>'), st: { fs: 32 } });
+                if (opt.atPt) { const fid = Object.keys(store.free).pop(), L = store.layout['free:' + fid] = { x: Math.round(opt.atPt.x), y: Math.round(opt.atPt.y), w: 680 }; D.applyLayout(elOf(fid), L); D.persist(); }
+                return true;
+              }
+            }
+          }
+        } else if (!c && navigator.clipboard.readText) {
+          const txt = await navigator.clipboard.readText();
+          if (txt && txt.trim()) {
+            if (opt.ed) return D.pasteRich('', txt, opt.range);
+            if (txt.trim().includes('\t')) { tableFromGrid(txt); return true; }
+            E.addFree('text', { html: esc(txt.trim()).replace(/\n/g, '<br>'), st: { fs: 32 } }); return true;
+          }
+        }
+      } catch (e) { }
+    }
+    if (c) return applyDiapoClip(c, opt);
+    D.toast('El portapapeles está vacío · copie primero un elemento, texto o imagen (Ctrl+C o clic derecho → Copiar)', 3000);
+    return false;
+  }
+
   window.addEventListener('keydown', e => {
-    if (!editing()) return; const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
     if (e.key === 'Escape') { if (body.classList.contains('t-tool')) tTool(false); if (body.classList.contains('painting')) painter(false); closeCtx(); if (multi.size) clearMulti(); }
+    if (mod && !e.altKey && !e.shiftKey && (k === 'c' || k === 'x')) {
+      const a = document.activeElement;
+      if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+      if ($('.modal.on,.lp')) return;
+      if (k === 'x' && !canEdit()) return;
+      if (smartCopy(k === 'x')) { e.preventDefault(); e.stopImmediatePropagation(); }
+      return;
+    }
+    if (!D.editing()) return;
     if (mod && e.shiftKey && k === 'c') { e.preventDefault(); e.stopImmediatePropagation(); if (copyFormat() && !typing()) painter(true); return; }
     if (mod && e.shiftKey && k === 'v') { e.preventDefault(); e.stopImmediatePropagation(); if (typing() && document.activeElement.isContentEditable) pasteFormatOnText(); else { const ids = selection(); if (ids.length) ids.forEach(pasteFormatOn); else D.toast('Seleccione el elemento al que quiere pasarle el formato'); } return; }
     if (typing()) return;
-    if (mod && !e.shiftKey && (k === 'c' || k === 'x') && selection().length) { // el evento copy/cut del navegador hace la copia; si no llega, se copia igual
-      e.stopImmediatePropagation(); clipDone = false; const cut = k === 'x'; setTimeout(() => { if (!clipDone) { copyEls(null, cut); try { navigator.clipboard && navigator.clipboard.writeText('DIAPO-ELEM'); } catch (err) { } } }, 60); return; }
     if (mod && !e.shiftKey && k === 'a') { e.preventDefault(); multi.clear(); Object.keys(store.free).filter(f => store.free[f].s === cur().id).forEach(f => multi.add(f)); E.selectFree(null); paintMulti(); return; }
     if (mod && !e.shiftKey && k === 'l' && selection().length) { e.preventDefault(); e.stopImmediatePropagation(); selection().forEach(toggleLock); return; }
     if (multi.size > 1 && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); e.stopImmediatePropagation(); const ids = [...multi].filter(f => !lay(f).lock); clearMulti(); ids.forEach(f => D.onFreeDelete(f)); return; }
     if (multi.size > 1 && /^Arrow/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); const d = e.shiftKey ? 10 : 2; multi.forEach(f => { const L = lay(f); if (L.lock) return; if (e.key === 'ArrowLeft') L.x = (L.x || 0) - d; if (e.key === 'ArrowRight') L.x = (L.x || 0) + d; if (e.key === 'ArrowUp') L.y = (L.y || 0) - d; if (e.key === 'ArrowDown') L.y = (L.y || 0) + d; const el = elOf(f); el && D.applyLayout(el, L); }); saveSoon(); return; }
     const one = selNow(); if (one && lay(one).lock && (e.key === 'Delete' || e.key === 'Backspace' || /^Arrow/.test(e.key))) { e.preventDefault(); e.stopImmediatePropagation(); D.toast('Elemento bloqueado · Ctrl+L lo desbloquea', 1600); }
   }, true);
-  // Ctrl+V: si lo último copiado fue un elemento, se pega; si son celdas de Excel, se crea una tabla; si es una imagen, sigue el pegado normal
-  document.addEventListener('paste', e => {
-    if (!editing() || typing()) return; const cd = e.clipboardData; if (!cd) return;
-    const txt = cd.getData('text/plain') || '', html = cd.getData('text/html') || '';
-    // Excel copia las celdas como texto y además como imagen: se prefiere la tabla
-    if (txt.trim().includes('\t')) { e.preventDefault(); e.stopImmediatePropagation(); tableFromGrid(txt); return; }
-    if ([...cd.items || []].some(i => i.kind === 'file')) return;
-    if (/<table/i.test(html)) { const g = gridFromHtml(html); if (g) { e.preventDefault(); e.stopImmediatePropagation(); tableFromRows(g); return; } }
-    let c = null; try { c = JSON.parse(localStorage.getItem(CLIP) || 'null'); } catch (err) { }
-    if (c && c.items && c.items.length && (!txt.trim() || txt.trim() === 'DIAPO-ELEM')) { e.preventDefault(); e.stopImmediatePropagation(); pasteEls(); return; }
-    if (txt.trim()) { e.preventDefault(); e.stopImmediatePropagation(); E.addFree('text', { html: esc(txt.trim()).replace(/\n/g, '<br>'), st: { fs: 32 } }); }
-  }, true);
-  let clipDone = true;
-  ['copy', 'cut'].forEach(ev => document.addEventListener(ev, e => { if (!editing() || typing() || !selection().length) return; e.preventDefault(); clipDone = true; copyEls(null, ev === 'cut'); try { e.clipboardData.setData('text/plain', 'DIAPO-ELEM'); } catch (err) { } }, true));
-  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-  /* ================= menú con clic derecho ================= */
+  // respaldo si el usuario dispara copy/cut desde el menú del navegador (p. ej. edición del menú superior)
+  ['copy', 'cut'].forEach(ev => document.addEventListener(ev, e => {
+    if (inInternalCopy) return;
+    const a = document.activeElement; if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+    if ($('.modal.on,.lp')) return;
+    if (ev === 'cut' && !canEdit()) return;
+    if (smartCopy(ev === 'cut')) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true));
+
+  // Ctrl+V unificado: reconoce al instante lo copiado desde cualquier otra diapositiva o presentación, además de Excel, Word y capturas
+  document.addEventListener('paste', e => {
+    if (e.defaultPrevented) return;
+    const a = document.activeElement;
+    if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+    if (e.target && e.target.closest && e.target.closest('.modal.on,.lp')) return;
+    const cd = e.clipboardData; if (!cd) return;
+    const txt = cd.getData('text/plain') || '', html = cd.getData('text/html') || '';
+    const clipId = (txt.match(/^DIAPO-CLIP:(\S+)/) || html.match(/data-diapo-clip="([^"]+)"/) || [])[1];
+    const c = readClip();
+    const isDiapo = !!(c && ((clipId && c.id === clipId) || txt.trim() === 'DIAPO-ELEM'));
+    if (isDiapo) {
+      if (D.soloVer || document.fullscreenElement) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      const cell0 = e.target && e.target.closest && e.target.closest('[data-tbl] td, [data-tbl] th');
+      const ed0 = e.target && e.target.closest && e.target.closest('[contenteditable="true"]');
+      applyDiapoClip(c, { cell: cell0, ed: ed0 });
+      return;
+    }
+    if (!D.editing()) return;
+    // pegado externo dentro de una celda de tabla (Excel / Google Sheets / Word)
+    const cell = e.target && e.target.closest && e.target.closest('[data-tbl] td, [data-tbl] th');
+    if (cell) {
+      let rows = null;
+      if (/<table/i.test(html)) rows = gridFromHtml(html);
+      if (!rows && /\t|\n./.test(txt.trim())) rows = txt.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+      if (!rows || (rows.length === 1 && rows[0].length === 1)) return; // texto simple: lo inserta deck.js
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      pasteGridInTable(cell, { grid: rows.map(r => r.map(x => ({ text: String(x).trim(), html: esc(String(x).trim()) }))) });
+      return;
+    }
+    if (typing()) return;
+    if (txt.trim().includes('\t')) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); tableFromGrid(txt); return; }
+    if ([...cd.items || []].some(i => i.kind === 'file')) return;
+    if (/<table/i.test(html)) { const g = gridFromHtml(html); if (g) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); tableFromRows(g); return; } }
+    if (txt.trim()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); E.addFree('text', { html: esc(txt.trim()).replace(/\n/g, '<br>'), st: { fs: 32 } }); }
+  }, true);
+
+  /* ================= menú con clic derecho (funciona en todas las láminas y elementos) ================= */
   let ctx = null; const closeCtx = () => { if (ctx) { ctx.remove(); ctx = null; } };
   const kbd = s => `<small>${s}</small>`;
-  function openCtx(x, y, html, onClick) { closeCtx(); ctx = document.createElement('div'); ctx.className = 'ep-ctx'; ctx.setAttribute('data-noedit', ''); ctx.innerHTML = html; document.body.appendChild(ctx);
-    const r = ctx.getBoundingClientRect(); ctx.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; ctx.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
-    ctx.addEventListener('mousedown', ev => ev.preventDefault()); ctx.addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; ev.stopPropagation(); const c = b.dataset.c; closeCtx(); onClick(c); }); }
+  function openCtx(x, y, html, onClick) {
+    closeCtx(); ctx = document.createElement('div'); ctx.className = 'ep-ctx'; ctx.setAttribute('data-noedit', ''); ctx.innerHTML = html; document.body.appendChild(ctx);
+    const r = ctx.getBoundingClientRect(); ctx.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 8)) + 'px'; ctx.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 8)) + 'px';
+    ctx.addEventListener('mousedown', ev => ev.preventDefault());
+    ctx.addEventListener('click', ev => { const b = ev.target.closest('[data-c]'); if (!b) return; ev.stopPropagation(); const act = b.dataset.c; closeCtx(); onClick(act); });
+  }
   document.addEventListener('pointerdown', e => { if (ctx && !e.target.closest('.ep-ctx')) closeCtx(); }, true);
   addEventListener('resize', closeCtx); addEventListener('blur', closeCtx);
+
   document.addEventListener('contextmenu', e => {
-    if (!editing()) return; const cell = e.target.closest('[data-tbl] td, [data-tbl] th');
-    if (cell) { e.preventDefault(); tableMenu(cell, e.clientX, e.clientY); return; }
-    const fr = e.target.closest('.free'), sl = e.target.closest('.slide');
-    if (fr) { e.preventDefault(); const fid = fr.dataset.fid; if (!multi.has(fid)) { clearMulti(); E.selectFree(fid); } const L = lay(fid), n = selection().length;
-      openCtx(e.clientX, e.clientY, `<h6>${n > 1 ? n + ' elementos' : 'Elemento'}</h6><button data-c="copy">⧉ Copiar ${kbd('Ctrl+C')}</button><button data-c="cut">✂ Cortar ${kbd('Ctrl+X')}</button><button data-c="paste" ${localStorage.getItem(CLIP) ? '' : 'disabled'}>📋 Pegar ${kbd('Ctrl+V')}</button><button data-c="dup">⧉ Duplicar ${kbd('Ctrl+D')}</button><hr>
+    if (e.shiftKey) return; // Shift + clic derecho deja ver el corrector ortográfico del navegador
+    if (e.target.closest('.modal.on,.lp,.ui,.rt-bar,.fprops,.ins-menu,.ep-tpick')) return;
+    if (!D.editing() && !canCopyView()) return;
+
+    const s0 = window.getSelection && window.getSelection();
+    const savedRng = (s0 && s0.rangeCount) ? s0.getRangeAt(0).cloneRange() : null;
+    const hasTxt = hasTextSel();
+    const clipNow = readClip();
+    const hasSlideClip = !!(clipNow && clipNow.kind === 'slide');
+    const hasImgClip = !!(clipNow && clipNow.items && clipNow.items.some(x => x.f && x.f.t === 'img' && x.img));
+    const edNow = D.editing() && !D.soloVer;
+
+    // 1. miniatura en la tira inferior de láminas
+    const fsIt = e.target.closest('.filmstrip .fs-it');
+    if (fsIt) {
+      const slT = D.slides.find(s => s.id === fsIt.dataset.id); if (!slT) return;
+      e.preventDefault();
+      openCtx(e.clientX, e.clientY, `<h6>Lámina ${D.slides.indexOf(slT) + 1}</h6>
+        <button data-c="cslide">⧉ Copiar lámina completa</button>
+        ${edNow ? `<button data-c="pslide" ${hasSlideClip ? '' : 'disabled'}>📋 Pegar lámina después de esta</button><button data-c="dup">⧉ Duplicar lámina</button>` : ''}`,
+        act => {
+          if (act === 'cslide') copySlide(slT);
+          if (act === 'pslide') pasteSlide(clipNow, slT);
+          if (act === 'dup') { const n = D.slides.indexOf(slT); if (n >= 0 && n !== D.i) D.go(n); setTimeout(() => E.newSlide('dup'), n !== D.i ? 350 : 0); }
+        });
+      return;
+    }
+
+    const sl = e.target.closest('.slide');
+    if (!sl || sl !== cur()) return;
+    const p = toSlide(sl, e), clientPt = { clientX: e.clientX, clientY: e.clientY };
+
+    // 2. celda de cualquier tabla (de la plantilla o agregada)
+    const cell = e.target.closest('[data-tbl] td, [data-tbl] th, table td, table th');
+    if (cell) {
+      e.preventDefault();
+      tableMenu(cell, e.clientX, e.clientY, { hasTxt, savedRng, edNow, hasSlideClip });
+      return;
+    }
+
+    // 3. elemento libre (.free: foto, texto, título, tarjeta, nube, cuadro, gráfico, minero)
+    const fr = e.target.closest('.free');
+    if (fr) {
+      e.preventDefault();
+      const fid = fr.dataset.fid;
+      if (edNow && !multi.has(fid) && !hasTxt) { clearMulti(); E.selectFree(fid); }
+      const L = lay(fid), ids0 = edNow ? (selection().length ? selection() : [fid]) : [fid], n = ids0.length;
+      const edIn = e.target.closest('[contenteditable="true"]');
+      if (!edNow) {
+        openCtx(e.clientX, e.clientY, `<h6>Elemento</h6>
+          ${hasTxt ? `<button data-c="ctxt">⧉ Copiar texto seleccionado ${kbd('Ctrl+C')}</button>` : ''}
+          <button data-c="copy">⧉ Copiar ${hasTxt ? 'cuadro completo' : 'elemento'} ${hasTxt ? '' : kbd('Ctrl+C')}</button>
+          <button data-c="cslide">⧉ Copiar toda esta lámina</button>`,
+          act => { if (act === 'ctxt') copySelectedText(false, savedRng); if (act === 'copy') copyEls([fid], false); if (act === 'cslide') copySlide(sl); });
+        return;
+      }
+      openCtx(e.clientX, e.clientY, `<h6>${n > 1 ? n + ' elementos' : 'Elemento'}</h6>
+        ${hasTxt ? `<button data-c="ctxt">⧉ Copiar texto seleccionado ${kbd('Ctrl+C')}</button><button data-c="xtxt">✂ Cortar texto seleccionado ${kbd('Ctrl+X')}</button>` : ''}
+        <button data-c="copy">⧉ Copiar ${n > 1 ? n + ' elementos' : (hasTxt ? 'cuadro completo' : '')} ${hasTxt ? '' : kbd('Ctrl+C')}</button>
+        <button data-c="cut">✂ Cortar ${kbd('Ctrl+X')}</button>
+        <button data-c="paste">📋 Pegar ${kbd('Ctrl+V')}</button>
+        <button data-c="dup">⧉ Duplicar ${kbd('Ctrl+D')}</button><hr>
         <button data-c="fcopy">🖌 Copiar formato ${kbd('Ctrl+Shift+C')}</button><button data-c="fpaste" ${getFmt() ? '' : 'disabled'}>📋 Pegar formato ${kbd('Ctrl+Shift+V')}</button><hr>
-        <button data-c="front">⬆ Traer al frente</button><button data-c="back">⬇ Enviar al fondo</button><button data-c="lock">${L.lock ? '🔓 Desbloquear' : '🔒 Bloquear'} ${kbd('Ctrl+L')}</button>${L.r ? '<button data-c="norot">⟳ Quitar giro</button>' : ''}<hr><button data-c="del" class="danger">🗑 Eliminar ${kbd('Supr')}</button>`,
-        c => { const ids = selection();
-          if (c === 'copy') copyEls(ids); if (c === 'cut') copyEls(ids, true); if (c === 'paste') pasteEls(); if (c === 'dup') { copyEls(ids); pasteEls(); }
-          if (c === 'fcopy') { if (copyFormat()) painter(true); } if (c === 'fpaste') ids.forEach(pasteFormatOn);
-          if (c === 'front' || c === 'back') { const zs = Object.keys(store.free).filter(f => store.free[f].s === cur().id).map(f => lay(f).z || 1); let z = c === 'front' ? Math.max(...zs) + 1 : Math.max(1, Math.min(...zs) - 1); ids.forEach(f => { const L2 = lay(f); L2.z = z; if (c === 'front') z++; const el = elOf(f); el && D.applyLayout(el, L2); }); D.persist(); }
-          if (c === 'lock') ids.forEach(toggleLock); if (c === 'norot') ids.forEach(f => { delete lay(f).r; const el = elOf(f); el && D.applyLayout(el, lay(f)); D.persist(); });
-          if (c === 'del') { const del = ids.filter(f => !lay(f).lock); clearMulti(); E.selectFree(null); del.forEach(f => D.onFreeDelete(f)); } });
-      return; }
-    if (sl && sl === cur() && !e.target.closest('[contenteditable="true"]')) { e.preventDefault(); const p = toSlide(sl, e);
-      openCtx(e.clientX, e.clientY, `<h6>Lámina</h6><button data-c="text">T Texto aquí</button><button data-c="paste" ${localStorage.getItem(CLIP) ? '' : 'disabled'}>📋 Pegar ${kbd('Ctrl+V')}</button><button data-c="table">▦ Tabla…</button><button data-c="all">☐ Seleccionar todo ${kbd('Ctrl+A')}</button>`,
-        c => { if (c === 'paste') pasteEls(); if (c === 'all') { multi.clear(); Object.keys(store.free).filter(f => store.free[f].s === sl.id).forEach(f => multi.add(f)); paintMulti(); }
-          if (c === 'text') { E.addFree('text', { html: 'Escriba aquí', st: { fs: 32 } }); const fid = Object.keys(store.free).pop(), L = store.layout['free:' + fid] = { x: Math.round(p.x), y: Math.round(p.y), w: 640 }; D.applyLayout(elOf(fid), L); D.persist(); }
-          if (c === 'table') tablePicker(e.clientX, e.clientY); }); }
+        <button data-c="front">⬆ Traer al frente</button><button data-c="back">⬇ Enviar al fondo</button>
+        <button data-c="lock">${L.lock ? '🔓 Desbloquear' : '🔒 Bloquear'} ${kbd('Ctrl+L')}</button>${L.r ? '<button data-c="norot">⟳ Quitar giro</button>' : ''}<hr>
+        <button data-c="del" class="danger">🗑 Eliminar ${kbd('Supr')}</button>`,
+        act => {
+          const ids = selection().length ? selection() : [fid];
+          if (act === 'ctxt') copySelectedText(false, savedRng);
+          if (act === 'xtxt') copySelectedText(true, savedRng);
+          if (act === 'copy') copyEls(ids);
+          if (act === 'cut') copyEls(ids, true);
+          if (act === 'paste') pasteFromMenu({ ed: edIn, range: savedRng, clientPt });
+          if (act === 'dup') { copyEls(ids); pasteEls(); }
+          if (act === 'fcopy') { if (copyFormat()) painter(true); }
+          if (act === 'fpaste') ids.forEach(pasteFormatOn);
+          if (act === 'front' || act === 'back') { const zs = Object.keys(store.free).filter(f => store.free[f].s === cur().id).map(f => lay(f).z || 1); let z = act === 'front' ? Math.max(1, ...zs) + 1 : Math.max(1, Math.min(1, ...zs) - 1); ids.forEach(f => { const L2 = lay(f); L2.z = z; if (act === 'front') z++; const el = elOf(f); el && D.applyLayout(el, L2); }); D.persist(); }
+          if (act === 'lock') ids.forEach(toggleLock);
+          if (act === 'norot') ids.forEach(f => { delete lay(f).r; const el = elOf(f); el && D.applyLayout(el, lay(f)); D.persist(); });
+          if (act === 'del') { const del = ids.filter(f => !lay(f).lock); clearMulti(); E.selectFree(null); del.forEach(f => D.onFreeDelete(f)); }
+        });
+      return;
+    }
+
+    // 4. elemento fijo de la plantilla (foto, gráfico, cuadro de texto, observaciones, título, comentario oscuro)
+    const tplEl = findTplCopyTarget(e.target, sl);
+    const edIn = e.target.closest('[contenteditable="true"]');
+    const slotIn = e.target.closest('.slot');
+    if (tplEl) {
+      e.preventDefault();
+      const isSlot = !!(slotIn && !slotIn.closest('.cover-bg'));
+      const hasSlotImg = isSlot && (slotIn.classList.contains('has') || !!(slotIn.dataset.ref || store.images[slotIn.dataset.slot] || slotIn.dataset.src));
+      const lbl = isSlot ? 'imagen' : tplEl.matches('.chartbox,canvas') ? 'gráfico' : tplEl.matches('.miner') ? 'minero 3D' : tplEl.matches('.insight,.card') ? 'cuadro' : 'cuadro / texto';
+      if (!edNow) {
+        openCtx(e.clientX, e.clientY, `<h6>Diapositiva</h6>
+          ${hasTxt ? `<button data-c="ctxt">⧉ Copiar texto seleccionado ${kbd('Ctrl+C')}</button>` : ''}
+          ${(!isSlot || hasSlotImg) ? `<button data-c="ctpl">⧉ Copiar ${hasTxt ? 'cuadro completo' : lbl} ${hasTxt ? '' : kbd('Ctrl+C')}</button>` : ''}
+          <button data-c="cslide">⧉ Copiar toda esta lámina</button>`,
+          act => { if (act === 'ctxt') copySelectedText(false, savedRng); if (act === 'ctpl') copyTplEl(tplEl); if (act === 'cslide') copySlide(sl); });
+        return;
+      }
+      openCtx(e.clientX, e.clientY, `<h6>${lbl[0].toUpperCase() + lbl.slice(1)}</h6>
+        ${hasTxt ? `<button data-c="ctxt">⧉ Copiar texto seleccionado ${kbd('Ctrl+C')}</button>${edIn ? `<button data-c="xtxt">✂ Cortar texto seleccionado ${kbd('Ctrl+X')}</button>` : ''}` : ''}
+        ${(!isSlot || hasSlotImg) ? `<button data-c="ctpl">⧉ Copiar ${hasTxt ? 'cuadro completo' : lbl} ${hasTxt ? '' : kbd('Ctrl+C')}</button>` : ''}
+        <button data-c="paste">📋 Pegar ${kbd('Ctrl+V')}</button>
+        ${(isSlot && hasImgClip) ? '<button data-c="pslot">🖼 Pegar dentro de esta casilla</button>' : ''}
+        ${(clipNow && clipNow.items && clipNow.items.length) ? '<button data-c="phere">📍 Pegar aquí como elemento libre</button>' : ''}
+        ${edIn ? `<hr><button data-c="tcopy">🖌 Copiar formato de texto</button><button data-c="tpaste" ${getFmt() ? '' : 'disabled'}>📋 Pegar formato</button>` : ''}
+        <hr><button data-c="cslide">⧉ Copiar toda esta lámina</button>
+        ${hasSlideClip ? '<button data-c="pslide">📋 Pegar lámina copiada</button>' : ''}`,
+        act => {
+          if (act === 'ctxt') copySelectedText(false, savedRng);
+          if (act === 'xtxt') copySelectedText(true, savedRng);
+          if (act === 'ctpl') copyTplEl(tplEl);
+          if (act === 'paste') pasteFromMenu({ ed: edIn, range: savedRng, intoSlot: isSlot && !hasSlotImg ? slotIn : null, clientPt });
+          if (act === 'pslot' && slotIn) pasteIntoSlot(slotIn, clipNow);
+          if (act === 'phere') pasteFromMenu({ atPt: p, clientPt });
+          if (act === 'tcopy') { if (savedRng && s0) { s0.removeAllRanges(); s0.addRange(savedRng); } const tx = caretStyle(); if (tx) { setFmt({ tx }); D.toast('🖌 Formato del texto copiado', 2000); } }
+          if (act === 'tpaste') { if (savedRng && s0) { s0.removeAllRanges(); s0.addRange(savedRng); } pasteFormatOnText(); }
+          if (act === 'cslide') copySlide(sl);
+          if (act === 'pslide') pasteSlide(clipNow, sl);
+        });
+      return;
+    }
+
+    // 5. espacio libre de la lámina activa
+    e.preventDefault();
+    if (!edNow) {
+      openCtx(e.clientX, e.clientY, `<h6>Lámina</h6>
+        ${hasTxt ? `<button data-c="ctxt">⧉ Copiar texto seleccionado ${kbd('Ctrl+C')}</button>` : ''}
+        <button data-c="cslide">⧉ Copiar toda esta lámina</button>`,
+        act => { if (act === 'ctxt') copySelectedText(false, savedRng); if (act === 'cslide') copySlide(sl); });
+      return;
+    }
+    openCtx(e.clientX, e.clientY, `<h6>Lámina</h6>
+      <button data-c="paste">📋 Pegar ${kbd('Ctrl+V')}</button>
+      ${(clipNow && clipNow.items && clipNow.items.length) ? '<button data-c="phere">📍 Pegar aquí (donde hizo clic)</button>' : ''}
+      ${hasSlideClip ? '<button data-c="pslide">📋 Pegar lámina copiada</button>' : ''}
+      <hr><button data-c="text">T Texto aquí</button><button data-c="table">▦ Tabla…</button>
+      <button data-c="all">☐ Seleccionar todo ${kbd('Ctrl+A')}</button><hr>
+      <button data-c="cslide">⧉ Copiar toda esta lámina</button>`,
+      act => {
+        if (act === 'paste') pasteFromMenu({ clientPt });
+        if (act === 'phere') pasteFromMenu({ atPt: p, clientPt });
+        if (act === 'pslide') pasteSlide(clipNow, sl);
+        if (act === 'cslide') copySlide(sl);
+        if (act === 'all') { multi.clear(); Object.keys(store.free).filter(f => store.free[f].s === sl.id).forEach(f => multi.add(f)); paintMulti(); }
+        if (act === 'text') { E.addFree('text', { html: 'Escriba aquí', st: { fs: 32 } }); const fid = Object.keys(store.free).pop(), L = store.layout['free:' + fid] = { x: Math.round(p.x), y: Math.round(p.y), w: 640 }; D.applyLayout(elOf(fid), L); D.persist(); }
+        if (act === 'table') tablePicker(e.clientX, e.clientY);
+      });
   }, true);
 
   /* ================= tablas ================= */
@@ -304,7 +1147,7 @@
     rows.forEach(r => { const T = tgrid(t), ri = T.rows.indexOf(r); if (ri >= 0) delRow(T, ri); });
     saveT(t); D.toast(rows.length > 1 ? rows.length + ' filas quitadas · Ctrl+Z las devuelve' : 'Fila quitada · Ctrl+Z la devuelve', 1600); return rows.length; };
   function tOp(cell, op) {
-    const t = cell.closest('[data-tbl]'), T = tgrid(t), P = T.pos.get(cell); if (!P) return; const tagAt = r => T.rows[r].parentElement.tagName === 'THEAD' ? 'th' : 'td';
+    const t = cell.closest('[data-tbl]'); if (!t) return; const T = tgrid(t), P = T.pos.get(cell); if (!P) return; const tagAt = r => T.rows[r].parentElement.tagName === 'THEAD' ? 'th' : 'td';
     if (op === 'rowAbove' || op === 'rowBelow') { const r = op === 'rowAbove' ? P.r : P.r + P.rs - 1, tr = document.createElement('tr'), tag = op === 'rowAbove' ? tagAt(r) : (T.rows[r].parentElement.tagName === 'THEAD' ? 'td' : 'td'), done = new Set();
       for (let c = 0; c < T.W; c++) { const x = T.g[r][c]; if (!x) { tr.appendChild(newCell(tag)); continue; } const q = T.pos.get(x);
         const spans = op === 'rowAbove' ? q.r < r : q.r + q.rs - 1 > r; if (spans) { if (!done.has(x)) { x.rowSpan = q.rs + 1; done.add(x); } c = q.c + q.cs - 1; continue; } const n = newCell(tag); if (q.cs > 1) { n.colSpan = q.cs; c = q.c + q.cs - 1; } tr.appendChild(n); }
@@ -335,12 +1178,28 @@
     $$('td,th', t).forEach(c => { if (D.editing()) c.contentEditable = 'true'; }); saveT(t); D.toast('Tabla actualizada', 900);
   }
   const joinHtml = (a, b) => { const tb = b.textContent.replace(/ /g, ' ').trim(); if (tb) a.innerHTML = (a.textContent.replace(/ /g, ' ').trim() ? a.innerHTML + ' ' : '') + b.innerHTML; };
-  function tableMenu(cell, x, y) {
-    openCtx(x, y, `<h6>Tabla</h6><button data-c="rowAbove">⬆ Insertar fila arriba</button><button data-c="rowBelow">⬇ Insertar fila abajo</button><button data-c="colLeft">⬅ Insertar columna a la izquierda</button><button data-c="colRight">➡ Insertar columna a la derecha</button><hr>
+  function tableMenu(cell, x, y, info = {}) {
+    const tb = cell.closest('[data-tbl],table'), isDataTbl = !!cell.closest('[data-tbl]'), selR = tb ? $$('tr.tt-sel', tb) : [], nR = (selR.length > 1 && selR.includes(cell.closest('tr'))) ? selR.length : 1;
+    const edNow = info.edNow !== false && D.editing() && !D.soloVer;
+    const copyBlock = `${info.hasTxt ? `<button data-c="ctxt">⧉ Copiar texto seleccionado ${kbd('Ctrl+C')}</button>` : ''}
+      <button data-c="ccell">⧉ Copiar celda</button>
+      <button data-c="crow">⧉ Copiar ${nR > 1 ? nR + ' filas marcadas' : 'fila'}</button>
+      <button data-c="ctbl">⧉ Copiar toda la tabla ${info.hasTxt ? '' : kbd('Ctrl+C')}</button>
+      ${edNow ? `<button data-c="paste">📋 Pegar ${kbd('Ctrl+V')}</button>` : '<button data-c="cslide">⧉ Copiar toda esta lámina</button>'}`;
+    const editBlock = (edNow && isDataTbl) ? `<hr><button data-c="rowAbove">⬆ Insertar fila arriba</button><button data-c="rowBelow">⬇ Insertar fila abajo</button><button data-c="colLeft">⬅ Insertar columna a la izquierda</button><button data-c="colRight">➡ Insertar columna a la derecha</button><hr>
       <button data-c="rowDel" class="danger">✕ Eliminar fila</button><button data-c="colDel" class="danger">✕ Eliminar columna</button><hr>
       <button data-c="mergeR">⇥ Unir con la celda de la derecha</button><button data-c="mergeD">⤓ Unir con la celda de abajo</button><button data-c="split">⊞ Separar celdas</button><hr>
       <button data-c="alL">⯇ Columna a la izquierda</button><button data-c="alC">≡ Columna centrada</button><button data-c="alR">⯈ Columna a la derecha</button><button data-c="alJ">☰ Columna justificada</button><button data-c="bold">N Negrita en la celda</button><button data-c="hdr">▤ Convertir fila en encabezado</button><button data-c="clear">⌫ Vaciar celda</button>
-      <p class="ep-help">Arrastre el borde derecho de una celda para cambiar el ancho · pegue celdas de Excel con Ctrl+V</p>`, op => tOp(cell, op));
+      <p class="ep-help">Arrastre el borde derecho de una celda para cambiar el ancho · pegue celdas o tablas con Ctrl+V</p>` : '';
+    openCtx(x, y, `<h6>Tabla</h6>${copyBlock}${editBlock}`, op => {
+      if (op === 'ctxt') return copySelectedText(false, info.savedRng);
+      if (op === 'ccell') return copyTablePart(cell, 'cell');
+      if (op === 'crow') return copyTablePart(cell, 'rows');
+      if (op === 'ctbl') return copyTablePart(cell, 'table');
+      if (op === 'cslide') return copySlide(cur());
+      if (op === 'paste') return pasteFromMenu({ cell: isDataTbl ? cell : null, ed: cell.isContentEditable ? cell : null, range: info.savedRng, clientPt: { clientX: x, clientY: y } });
+      tOp(cell, op);
+    });
   }
   // ancho de columnas: arrastrar el borde derecho de cualquier celda
   let rzCell = null;
@@ -350,19 +1209,6 @@
     T.g[0] && T.g[0].forEach(x => { if (x && !x.style.width && (x.colSpan || 1) === 1) x.style.width = Math.round(x.getBoundingClientRect().width / k) + 'px'; });
     const mv = ev => { const dx = (ev.clientX - x0) / k, w = Math.max(40, Math.round(w0 + dx)); cell0.style.width = w + 'px'; firsts.forEach(x => { if ((x.colSpan || 1) === 1) x.style.width = w + 'px'; }); if (nxt) { const nw = Math.max(40, Math.round(n0 - (w - w0))); T.rows.forEach((_, r) => { const y = T.g[r][col + 1]; if (y && (y.colSpan || 1) === 1) y.style.width = nw + 'px'; }); } };
     const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); body.classList.remove('ep-colrz'); rzCell = null; saveT(t); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); }, true);
-  // pegar celdas de Excel dentro de una tabla: llena desde la celda donde está el cursor y agrega filas/columnas si faltan
-  document.addEventListener('paste', e => {
-    if (!D.editing()) return; const cell = e.target.closest && e.target.closest('[data-tbl] td, [data-tbl] th'); if (!cell) return;
-    const cd = e.clipboardData, txt = cd ? cd.getData('text/plain') : ''; let rows = null;
-    if (/<table/i.test(cd.getData('text/html') || '')) rows = gridFromHtml(cd.getData('text/html')); if (!rows && /\t|\n./.test(txt.trim())) rows = txt.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
-    if (!rows || (rows.length === 1 && rows[0].length === 1)) { // texto simple: se pega sin formato
-      e.preventDefault(); document.execCommand('insertText', false, txt); return; }
-    e.preventDefault(); e.stopImmediatePropagation(); const t = cell.closest('[data-tbl]'); let T = tgrid(t); const P = T.pos.get(cell);
-    const needC = P.c + Math.max(...rows.map(r => r.length)) - T.W; for (let i = 0; i < needC; i++) { T = tgrid(t); tOpRaw(t, T, 'colEnd'); }
-    T = tgrid(t); const needR = P.r + rows.length - T.rows.length; for (let i = 0; i < needR; i++) { const last = $$('tr', t).pop(), nr = last.cloneNode(true); $$('td,th', nr).forEach(c => { c.innerHTML = '&nbsp;'; c.className = c.className.replace(/\bc-\w+|\bf-\w+/g, '').trim(); }); ($('tbody', t) || t).appendChild(nr); }
-    T = tgrid(t); rows.forEach((row, i) => row.forEach((v, j) => { const x = T.g[P.r + i] && T.g[P.r + i][P.c + j]; if (x && T.pos.get(x).r === P.r + i && T.pos.get(x).c === P.c + j) x.textContent = v.trim() || ' '; }));
-    $$('td,th', t).forEach(c => c.contentEditable = 'true'); saveT(t); D.toast(`Pegadas ${rows.length} × ${Math.max(...rows.map(r => r.length))} celdas`, 1600);
-  }, true);
   function tOpRaw(t, T, op) { if (op === 'colEnd') T.rows.forEach((tr, r) => { const tag = tr.parentElement.tagName === 'THEAD' ? 'th' : 'td'; tr.appendChild(newCell(tag, tag === 'th' ? 'Columna' : '')); }); }
   function gridFromHtml(html) { try { const doc = new DOMParser().parseFromString(html, 'text/html'), tb = doc.querySelector('table'); if (!tb) return null; const rows = [...tb.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent.replace(/\s+/g, ' ').trim())).filter(r => r.length); return rows.length ? rows : null; } catch (e) { return null; } }
   // tabla nueva desde celdas pegadas (Excel / Google Sheets / Word)
@@ -404,7 +1250,7 @@
 
   /* ---------- ayuda de atajos en el menú ---------- */
   if (menu) menu.insertAdjacentHTML('beforeend', '<p class="ep-help">Atajos: T + clic = texto · Shift+clic o recuadro = varios · Ctrl+C / Ctrl+V copiar y pegar · Ctrl+Shift+C / V formato · Ctrl+L bloquear · clic derecho = más opciones</p>');
-  D.pro = { copyEls, pasteEls, tableFromRows, tablePicker, multi, paintMulti };
+  D.pro = { copyEls, pasteEls, copySlide, pasteSlide, copyTplEl, smartCopy, pasteFromMenu, tableFromRows, tablePicker, multi, paintMulti };
   addEventListener('load', reapply);
   new MutationObserver(() => { if (!D.editing()) { tTool(false); painter(false); clearMulti(); closeCtx(); } else paintMulti(); }).observe(body, { attributes: true, attributeFilter: ['class'] });
 })();

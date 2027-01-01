@@ -1,6 +1,6 @@
 /* Service worker: permite abrir y presentar sin internet desde el dominio.
-   Generado por tools/gen-sw.py — no editar a mano. Versión: d9c5503adf */
-const VERSION = 'd9c5503adf';
+   Generado por tools/gen-sw.py — no editar a mano. Versión: 4621a03db3 */
+const VERSION = '4621a03db3';
 const STATIC = 'diapo-static-' + VERSION, DATA = 'diapo-nube';
 const FILES = [
 "./",

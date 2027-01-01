@@ -274,6 +274,7 @@
   });
   stage.parentElement.addEventListener('click', e => {
     if (D.editing() || e.target.closest('a,button,[data-go],.zoomable,.miner,canvas,[data-noclick],.slot')) return;
+    const sel = window.getSelection && window.getSelection(); if (sel && !sel.isCollapsed && String(sel).trim()) return;
     (e.clientX < innerWidth * .25 ? prev : next)();
   });
   let tx = null; addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
@@ -384,7 +385,15 @@
     if (!on) { resetSlide(slides[D.i]); enterSlide(slides[D.i], .1); }
     fit(); if (on) strip.refrescar(true);
   }
-  document.addEventListener('paste', e => { if (!e.target.isContentEditable) return; e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text'); document.execCommand('insertText', false, t); });
+  document.addEventListener('paste', e => {
+    if (e.defaultPrevented || !e.target.isContentEditable) return;
+    const cd = e.clipboardData || window.clipboardData; if (!cd) return;
+    const t = cd.getData('text/plain') || cd.getData('text') || '', h = cd.getData('text/html') || '';
+    if (t.startsWith('DIAPO-CLIP:')) { e.preventDefault(); return; }
+    e.preventDefault();
+    if (!e.target.hasAttribute('data-count') && /data-diapo-rich="1"/.test(h) && D.pasteRich) { D.pasteRich(h, t); return; }
+    document.execCommand('insertText', false, t);
+  });
   document.addEventListener('blur', e => { if (e.target.isContentEditable) { const sl = e.target.closest('.slide'); if (sl) { if (e.target.hasAttribute('data-count')) syncCount(e.target); commitEdits(sl); D.fire(sl, 'edited'); } } }, true);
 
   /* ---------- casillas de imagen (pegar / soltar / elegir) ---------- */
@@ -402,7 +411,7 @@
     document.addEventListener('pointerover', e => { overSlot = e.target.closest && e.target.closest('.slot'); });
     document.addEventListener('pointermove', e => { D.ptr = { clientX: e.clientX, clientY: e.clientY }; }, { passive: true });
     const isBg = x => !!x.closest('.cover-bg');
-    document.addEventListener('paste', e => { if (!D.editing() || (e.target.closest && e.target.closest('.lp'))) return; const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/')); if (!it) return; e.preventDefault(); e.stopPropagation(); const sl = slides[D.i], f = it.getAsFile() || [...(e.clipboardData.files || [])].find(x => x.type.startsWith('image/')); if (!f) return;
+    document.addEventListener('paste', e => { if (!D.editing() || (e.target.closest && e.target.closest('.lp'))) return; const cd = e.clipboardData || {}, txt = (cd.getData && cd.getData('text/plain')) || '', htm = (cd.getData && cd.getData('text/html')) || ''; if (txt.startsWith('DIAPO-CLIP:') || /data-diapo-clip=/.test(htm) || txt.trim().includes('\t')) return; const it = [...(cd.items || [])].find(i => i.type.startsWith('image/')); if (!it) return; e.preventDefault(); e.stopPropagation(); const sl = slides[D.i], f = it.getAsFile() || [...(cd.files || [])].find(x => x.type.startsWith('image/')); if (!f) return;
       const slot = null; // la foto pegada siempre queda libre (se mueve, se agranda y se recorta donde uno quiera); las casillas se llenan con clic o arrastrando el archivo encima
       if (slot) slot._put(f); else if (D.addImage) { const r = sl.getBoundingClientRect(), p = D.ptr; D.addImage(f, p && p.clientX > r.left && p.clientX < r.right && p.clientY > r.top && p.clientY < r.bottom ? p : null); } }, true);
     // soltar una imagen fuera de las casillas: imagen libre
@@ -666,7 +675,7 @@
   new MutationObserver(toDock).observe(body, { childList: true }); toDock();
   // la alineación actual del texto se ve marcada (izquierda, al medio, derecha o justificado)
   document.addEventListener('selectionchange', () => { if (!D.editing()) return; $$('.rt-bar [data-c^=justify]').forEach(b => { let on = false; try { on = document.queryCommandState(b.dataset.c); } catch (e) { } b.classList.toggle('on', on); }); });
-  D.toggleMove = toggleMove; D.applyLayout = applyLayout; D.ANIM_SEL = ANIM_SEL; D.base = el => ({ x: bx(el), y: by(el) }); D.drawSel = drawSel; D.select = el => { selEl = el; drawSel(); }; D.textKey = el => { const sl = el.closest('.slide'), list = editablesIn(sl); return keyOf(sl, el, list); };
+  D.toggleMove = toggleMove; D.applyLayout = applyLayout; D.ANIM_SEL = ANIM_SEL; D.base = el => ({ x: bx(el), y: by(el) }); D.drawSel = drawSel; D.select = el => { selEl = el; drawSel(); }; D.selectedEl = () => (selEl && (D.moving() || (editSel && D.editing()))) ? selEl : null; D.editablesIn = editablesIn; D.commitEdits = commitEdits; D.setSlot = setSlot; D.textKey = el => { const sl = el.closest('.slide'), list = editablesIn(sl); return keyOf(sl, el, list); };
 
   /* ---------- seguro para proyector (HDMI) ---------- */
   // pantalla negra / blanca: B o . (control remoto) · W o ,

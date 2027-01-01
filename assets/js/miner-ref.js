@@ -287,7 +287,8 @@
     const sayB = document.createElement('div'); sayB.className = 'mn-say'; sayB.innerHTML = '<span></span>'; el.appendChild(sayB); const sayT = sayB.firstChild;
     const nm = document.createElement('div'); nm.className = 'mn-name'; nm.innerHTML = '<b>INGENIERO</b><small>Seguridad</small>'; el.appendChild(nm);
     const frases = (el.dataset.frases || '').split('|').map(x => x.trim()).filter(Boolean); let fi = 0, typing = null;
-    const say = txt => { if (!txt) { sayB.classList.remove('on'); return; } if (frases.length) txt = frases[fi++ % frases.length]; else if (window.SALUDO) txt = txt.replace(/^Buenos días/, window.SALUDO()); typing = { s: txt, n: 0 }; sayT.textContent = ''; sayB.classList.remove('on'); void sayB.offsetWidth; sayB.classList.add('on'); };
+    const saludoDef = () => { if (window.SALUDO) return window.SALUDO(); try { const D = window.DECK, mc = (D && D.store && D.store.meta && D.store.meta.carpeta) || ((JSON.parse(localStorage.getItem('decks-cache') || '[]').find(x => D && x.id === D.deckId) || {}).carpeta) || ''; if (mc) return /^sel-/i.test(String(mc)) ? 'Buenos días' : 'Buenas tardes'; } catch (e) { } return 'Buenas tardes'; };
+    const say = txt => { if (!txt) { sayB.classList.remove('on'); return; } if (frases.length) txt = frases[fi++ % frases.length]; else txt = txt.replace(/^Buenos días/, saludoDef()); typing = { s: txt, n: 0 }; sayT.textContent = ''; sayB.classList.remove('on'); void sayB.offsetWidth; sayB.classList.add('on'); };
     let talking = false, talkPause = false, talkG = 'point', mouthK = 0, talkT = 0, bob = 0;
     const TALKSEQ = { point: ['point', 'beat', 'explain', 'open', 'count', 'beat'], explain: ['explain', 'beat', 'open', 'point', 'beat', 'count'], listen: ['open', 'beat', 'explain', 'nod'] };
     const clock = new T.Clock(); let blinkT = 2.4;
